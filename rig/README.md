@@ -25,11 +25,14 @@ make rig-citrineos
 `make rig-citrineos` runs [run.sh](run.sh), which:
 
 1. builds Octane at the commit in [octane.commit](octane.commit);
-2. starts the target and waits until every service is healthy;
-3. runs the stories against `ws://localhost:8081`;
-4. stores the report in `results/citrineos-v2.1.0/<run id>/`
+2. builds the control adapter, starts the target and waits until every
+   service is healthy;
+3. checks that the control adapter answers the control contract
+   ([smoke-control.sh](smoke-control.sh));
+4. runs the stories against `ws://localhost:8081`;
+5. stores the report in `results/citrineos-v2.1.0/<run id>/`
    (`octane.json` and `output.xml`);
-5. saves the target's logs in `.cache/rig/citrineos-v2.1.0/logs/` and
+6. saves the target's logs in `.cache/rig/citrineos-v2.1.0/logs/` and
    stops the target.
 
 The command exits with Octane's exit code: 0 when every story passes.
@@ -38,6 +41,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | --- | --- | --- |
 | `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story` | Story files, relative to the Octane checkout |
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
+| `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
 
@@ -54,21 +58,35 @@ make rig-down   # stop it and remove its data
 | --- | --- |
 | 8080 | CitrineOS REST API |
 | 8081 | OCPP-J WebSocket, security profile 0 |
+| 8090 | CitrineOS GraphQL API (the Hasura engine that ships with CitrineOS) |
+| 8100 | The control adapter: Octane's control contract, version 1 |
 
 CitrineOS v2.1.0 accepts unknown stations on port 8081 and answers their
 BootNotification with `Accepted` (its defaults: `allowUnknownChargingStations`
 in `websocket-servers.json`, and `ocpp.unknownChargerStatus`). So the
 default stories need no control adapter and no seed data.
 
+The control adapter (`cmd/citrineos-adapter`) serves Octane's control
+contract (Octane ADR 0021) for the stories that need an operator step. It
+uses only CitrineOS's public APIs: the REST API and the GraphQL API. The
+[package documentation](../citrineos/doc.go) lists the CitrineOS call
+behind each contract operation.
+
+CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow and
+CancelReservation. For these two commands the adapter answers
+`501 not_supported`, so a story that needs them cannot pass against this
+target.
+
 Every run starts from an empty database: the compose file has no volumes.
 
 ## In CI
 
 The workflow
-[rig-citrineos.yml](../.github/workflows/rig-citrineos.yml) runs the rig
-by hand (`workflow_dispatch`), every Monday at 05:00 UTC, and on pull
-requests that change the rig. It uploads the report and the logs as the
-artifact `rig-citrineos-v2.1.0`. A recorded result is added to
+[rig-citrineos.yml](../.github/workflows/rig-citrineos.yml) tests the
+control adapter (`go test -race`) and runs the rig. It runs by hand
+(`workflow_dispatch`), every Monday at 05:00 UTC, and on pull requests
+that change the rig or the adapter. It uploads the report and the logs as
+the artifact `rig-citrineos-v2.1.0`. A recorded result is added to
 `results/citrineos-v2.1.0/` by pull request.
 
 ## The M0 story

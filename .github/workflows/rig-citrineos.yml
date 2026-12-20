@@ -9,6 +9,12 @@ on:
   pull_request:
     paths:
       - "rig/**"
+      - "cmd/**"
+      - "citrineos/**"
+      - "control/**"
+      - "go.mod"
+      - "go.sum"
+      - "Dockerfile"
       - "Makefile"
       - ".github/workflows/rig-citrineos.yml"
 
@@ -20,6 +26,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  adapter:
+    name: Control adapter tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: |
+          go vet ./...
+          go test -race -count=1 ./...
+
   run:
     name: Octane stories against CitrineOS v2.1.0
     runs-on: ubuntu-latest
