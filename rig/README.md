@@ -72,6 +72,11 @@ uses only CitrineOS's public APIs: the REST API and the GraphQL API. The
 [package documentation](../citrineos/doc.go) lists the CitrineOS call
 behind each contract operation.
 
+CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow and
+CancelReservation. For these two commands the adapter answers
+`501 not_supported`, so a story that needs them cannot pass against this
+target.
+
 Every run starts from an empty database: the compose file has no volumes.
 
 ## In CI

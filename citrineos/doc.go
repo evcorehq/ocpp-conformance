@@ -20,10 +20,10 @@
 // engine that ships with CitrineOS, the same data API the CitrineOS
 // operator UI uses.
 //
-// CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for some actions that a
-// Central System sends, such as ReserveNow and CancelReservation.
-// A transport error (connection refused, timeout) is
+// CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow and
+// CancelReservation. [Target.SendCommand] returns
+// [github.com/evcorehq/ocpp-conformance/control.ErrNotSupported] for them,
+// so the control contract answers 501 not_supported. A transport error
+// (connection refused, timeout) is
 // [github.com/evcorehq/ocpp-conformance/control.ErrCSMSUnavailable].
-// [Target.SendCommand] answers the missing endpoints with
-// [github.com/evcorehq/ocpp-conformance/control.ErrNotSupported].
 package citrineos

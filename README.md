@@ -81,7 +81,7 @@ modules:
 
 | Module | Why |
 | --- | --- |
-| None yet | |
+| [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract checks every value against the spec with them |
 
 ## Documentation
 
