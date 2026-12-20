@@ -46,6 +46,7 @@ with the section names of Conventional Changelog. The project follows
   and `postgres` build tags are gone. The rig runs are the end-to-end level:
   `rig/rig_e2e_test.go` (`//go:build e2e`) and `make test-e2e`, which the
   `rig-citrineos.yml` workflow now runs.
+  ([#8](https://github.com/evcorehq/ocpp-conformance/pull/8))
 - Add the shared tooling of the evcore Go repositories: CI (lint, tests with
   the race detector, API diff), Makefile, release script, docs layout,
   AGENTS.md and the license files.
