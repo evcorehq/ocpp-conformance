@@ -37,7 +37,7 @@ and remote trigger.
 | Test case | The test case id, as in the source |
 | Profile | The certification profile: Core, Smart Charging or Advanced Security |
 | Mandatory | M: mandatory. O: optional. C: conditional; the condition is in the source |
-| Story | The id of the Octane story that covers the case, or `-` when none exists yet |
+| Story | The id of the Octane story that covers the case, or `-` when none exists yet. "(partial)" means the story checks only part of the message sequence; [Partial coverage](#partial-coverage) says what is missing |
 | CitrineOS | The result of the story against the pinned CitrineOS (v2.1.0) |
 | Engine | The result of the story against the engine |
 
@@ -61,24 +61,24 @@ transaction ids and intervals).
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_001 | Core | M | - | not started | not started |
-| TC_003 | Core | M | - | not started | not started |
-| TC_004_1 | Core | M | - | not started | not started |
-| TC_004_2 | Core | M | - | not started | not started |
-| TC_005_1 | Core | M | - | not started | not started |
+| TC_001 | Core | M | `boot_sequence_accepted` | story written | story written |
+| TC_003 | Core | M | `transaction_pluginfirst_accepted` | story written | story written |
+| TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | story written |
+| TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | story written |
+| TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | story written |
 | TC_007 | Core | M | - | not started | not started |
-| TC_061 | Core | M | - | not started | not started |
-| TC_010 | Core | M | - | not started | not started |
-| TC_011_1 | Core | M | - | not started | not started |
-| TC_011_2 | Core | M | - | not started | not started |
-| TC_012 | Core | M | - | not started | not started |
-| TC_013 | Core | M | - | not started | not started |
-| TC_014 | Core | M | - | not started | not started |
-| TC_017_1 | Core | M | - | not started | not started |
+| TC_061 | Core | M | `cache_clear_accepted` | story written | story written |
+| TC_010 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
+| TC_011_1 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
+| TC_011_2 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
+| TC_012 | Core | M | `transaction_remotestop_accepted` (partial) | story written | story written |
+| TC_013 | Core | M | `station_reset_hard_accepted` (partial) | story written | story written |
+| TC_014 | Core | M | `station_reset_soft_accepted` (partial) | story written | story written |
+| TC_017_1 | Core | M | `connector_unlock_accepted` | story written | story written |
 | TC_017_2 | Core | M | - | not started | not started |
-| TC_019_1 | Core | M | - | not started | not started |
+| TC_019_1 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
 | TC_019_2 | Core | M | - | not started | not started |
-| TC_021 | Core | M | - | not started | not started |
+| TC_021 | Core | M | `configuration_change_accepted` | story written | story written |
 | TC_023_1 | Core | M | - | not started | not started |
 | TC_023_2 | Core | M | - | not started | not started |
 | TC_023_3 | Core | M | - | not started | not started |
@@ -87,7 +87,7 @@ transaction ids and intervals).
 | TC_042_1 | Core | O | - | not started | not started |
 | TC_026 | Core | M | - | not started | not started |
 | TC_028 | Core | O | - | not started | not started |
-| TC_030 | Core | M | - | not started | not started |
+| TC_030 | Core | M | `connector_unlock_failed` | story written | story written |
 | TC_031 | Core | O | - | not started | not started |
 | TC_032_1 | Core | M | - | not started | not started |
 | TC_037_1 | Core | M | - | not started | not started |
@@ -122,7 +122,7 @@ transaction ids and intervals).
 | TC_048_3 | Core | O | - | not started | not started |
 | TC_048_4 | Core | M | - | not started | not started |
 | TC_049 | Core | M | - | not started | not started |
-| TC_051 | Core | M | - | not started | not started |
+| TC_051 | Core | M | `connector_cancelreservation_accepted` (partial) | story written | story written |
 | TC_052 | Core | O | - | not started | not started |
 | TC_053 | Core | O | - | not started | not started |
 
@@ -143,6 +143,40 @@ transaction ids and intervals).
 | TC_074 | Advanced Security | M | - | not started | not started |
 | TC_077 | Advanced Security | M | - | not started | not started |
 | TC_087 | Advanced Security | M | - | not started | not started |
+
+## Partial coverage
+
+A partial story checks the CSMS side of one exchange, but not the whole
+message sequence around it. Each line says what a full story must add, in
+spec terms. The case stays "story written" until a story covers it fully.
+
+| Story | Test cases | What a full story must add |
+| --- | --- | --- |
+| `transaction_remotestart_accepted` | TC_010, TC_011_1, TC_011_2 | After RemoteStartTransaction: Authorize, StatusNotification (Preparing), and either StartTransaction and StatusNotification (Charging), or StatusNotification (Available) after ConnectionTimeOut. TC_010 also needs the cable plugged in first |
+| `transaction_remotestop_accepted` | TC_012 | A running transaction first; after RemoteStopTransaction: StopTransaction with reason Remote, then StatusNotification (Finishing, then Available) |
+| `station_reset_hard_accepted` | TC_013 | After Reset: a new BootNotification and one StatusNotification (Available) per connector and for connector 0 |
+| `station_reset_soft_accepted` | TC_014 | The same as for the hard reset |
+| `configuration_get_accepted` | TC_019_1 | A GetConfiguration.req with no key, answered with every configuration key of the Core profile |
+| `connector_cancelreservation_accepted` | TC_051 | A ReserveNow accepted first and StatusNotification (Reserved); after CancelReservation, StatusNotification (Available) |
+
+`configuration_change_accepted` covers TC_021 fully when it runs with
+key `MeterValueSampleInterval` and value `60`.
+
+## Stories with no test case
+
+These Octane stories cover no certification test case for a Central
+System. They stay useful as building blocks or as spec checks.
+
+| Story | Why no test case |
+| --- | --- |
+| `station_connection_established` | Building block: the WebSocket connection only |
+| `station_boot_accepted` | Building block: `boot_sequence_accepted` covers the boot case |
+| `connector_status_available` | Building block: one StatusNotification |
+| `meter_values_periodic_accepted` | Sampled meter values are a Charge Point case only |
+| `transaction_stop_accepted` | A local stop is a Charge Point case only |
+| `connector_availability_operative` | ChangeAvailability has no case of its own for a Central System |
+| `connector_availability_inoperative` | ChangeAvailability has no case of its own for a Central System |
+| `connector_reservation_faulted` | Its case is not a certification case for a Central System |
 
 ## How to update this file
 
