@@ -1,0 +1,28 @@
+// Package control serves the Octane control contract, version 1.
+//
+// The control contract lets a test tool ask a Central System (CSMS) to do
+// what an operator does: register a station, set the BootNotification
+// answer, provision an id token, and send a command to a station. Octane
+// defines the contract in its ADR 0021. The verdict of a test never comes
+// from this contract; it comes from the OCPP-J wire.
+//
+// A control adapter is a program that serves the contract for one CSMS.
+// [NewHandler] turns a [Target], the CSMS-specific part, into an
+// [net/http.Handler] that serves the contract:
+//
+//   - Register a station:
+//     PUT /v1/stations/{stationId}, answer 204.
+//   - Set the BootNotification answer:
+//     PUT /v1/stations/{stationId}/boot-notification, answer 204.
+//   - Provision an id token:
+//     PUT /v1/id-tokens/{idTag}, answer 204.
+//   - Ask the CSMS to send a command:
+//     POST /v1/stations/{stationId}/commands/{action}, answer 202.
+//
+// The handler checks every request against the OCPP 1.6 rules before it
+// calls the [Target], with the types of github.com/evcorehq/ocpp16types.
+// An error answer has the JSON body
+// {"error": "<code>", "message": "<text>"}.
+// A [Target] reports why it failed with the sentinel errors of this package:
+// [ErrUnknownStation], [ErrNotSupported] and [ErrCSMSRefused].
+package control

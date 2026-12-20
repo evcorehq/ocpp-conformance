@@ -6,14 +6,17 @@
 # Steps:
 #   1. Build Octane at the commit in rig/octane.commit.
 #   2. Start the target with its compose file and wait until it is healthy.
-#   3. Run the stories in RIG_STORIES against the target.
-#   4. Store the report in results/<target>/<run id>/.
+#   3. When the target has a control adapter, check that it serves the
+#      control contract (rig/smoke-control.sh).
+#   4. Run the stories in RIG_STORIES against the target and store the
+#      report in results/<target>/<run id>/.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
 #                  (default: station_boot_accepted and its prerequisite)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
+#   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   OCTANE_REPO    Octane repository URL (default: https://github.com/evcorehq/octane)
 set -euo pipefail
@@ -38,6 +41,7 @@ octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
 octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
 stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/station_boot_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
+control="${RIG_CONTROL:-http://localhost:8100}"
 cache="${root}/.cache/rig"
 octane_dir="${cache}/octane"
 octane_bin="${cache}/bin/octane"
@@ -71,9 +75,14 @@ stop_target() {
 
 # 2. Start the target.
 trap stop_target EXIT
-"${compose[@]}" up --detach --wait --quiet-pull
+"${compose[@]}" up --detach --wait --quiet-pull --build
 
-# 3 and 4. Run the stories and store the report.
+# 3. Check the control adapter.
+if "${compose[@]}" config --services | grep -qx control-adapter; then
+  "${root}/rig/smoke-control.sh" "${control}"
+fi
+
+# 4. Run the stories and store the report.
 mkdir -p "${report_dir}"
 "${octane_bin}" \
   --config "${root}/rig/octane.yml" \

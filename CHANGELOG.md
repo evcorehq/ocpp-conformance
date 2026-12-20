@@ -19,3 +19,11 @@ with the section names of Conventional Changelog. The project follows
   and store the report in `results/citrineos-v2.1.0/`.
 - CI workflow `rig-citrineos.yml`: runs the rig by hand, every week, and
   on pull requests that change the rig.
+- `control`: serves Octane's control contract, version 1 (Octane ADR 0021),
+  for any CSMS. It checks every request against OCPP 1.6 with
+  `ocpp16types` before it calls the CSMS-specific `Target`.
+- `citrineos`: the `Target` for CitrineOS v2.1.0, through its REST API and
+  its GraphQL API only.
+- `cmd/citrineos-adapter` and its `Dockerfile`: the control adapter
+  program. The CitrineOS v2.1.0 rig target now runs it with the GraphQL
+  engine, and `rig/smoke-control.sh` checks it on every rig run.

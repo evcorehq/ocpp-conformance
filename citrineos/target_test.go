@@ -1,0 +1,512 @@
+package citrineos_test
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/evcorehq/ocpp-conformance/citrineos"
+	"github.com/evcorehq/ocpp-conformance/control"
+	"github.com/evcorehq/ocpp16types"
+)
+
+const (
+	stationID    = "CP01"
+	adminSecret  = "s3cret"
+	tenantID     = 1
+	bootInterval = 300
+	wantTokens   = 2
+	wantRequests = 3
+	wantAuths    = 2
+	actionReset  = "Reset"
+	payloadReset = `{"type":"Hard"}`
+	childTag     = "CHILD"
+	parentTag    = "PARENT"
+	refusedFmt   = "%s: error = %v, want ErrCSMSRefused"
+	successBody  = `[{"success":true}]`
+	fieldStatus  = "status"
+	exchangeBoot = 1
+)
+
+// fixedNow is 2026-12-20T17:00:00Z.
+func fixedNow() time.Time {
+	const unixSeconds = 1797786000
+
+	return time.Unix(unixSeconds, notSet).UTC()
+}
+
+func newTarget(t *testing.T, fake *fakeCitrine) *citrineos.Target {
+	t.Helper()
+
+	srv := httptest.NewServer(fake)
+	t.Cleanup(srv.Close)
+
+	target, err := citrineos.New(citrineos.Config{
+		HTTPClient:         srv.Client(),
+		Now:                fixedNow,
+		APIURL:             srv.URL,
+		GraphQLURL:         srv.URL + pathGraphQL,
+		GraphQLAdminSecret: adminSecret,
+		TenantID:           tenantID,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return target
+}
+
+// closedTarget returns a Target whose CitrineOS cannot be reached.
+func closedTarget(t *testing.T) *citrineos.Target {
+	t.Helper()
+
+	srv := httptest.NewServer(http.NotFoundHandler())
+	srv.Close()
+
+	return plainTarget(t, srv.URL)
+}
+
+func plainTarget(t *testing.T, base string) *citrineos.Target {
+	t.Helper()
+
+	target, err := citrineos.New(citrineos.Config{
+		HTTPClient:         nil,
+		Now:                nil,
+		APIURL:             base,
+		GraphQLURL:         base + pathGraphQL,
+		GraphQLAdminSecret: "",
+		TenantID:           tenantID,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return target
+}
+
+func idToken(t *testing.T, value string) ocpp16types.IdToken {
+	t.Helper()
+
+	text, err := ocpp16types.NewCiString20Type(value)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return ocpp16types.NewIdToken(text)
+}
+
+func accepted() control.BootNotification {
+	return control.BootNotification{
+		Status:   ocpp16types.RegistrationStatusAccepted,
+		Interval: nil,
+	}
+}
+
+func tokenInfo(
+	status ocpp16types.AuthorizationStatus,
+	parent *ocpp16types.IdToken,
+) control.IDToken {
+	return control.IDToken{Status: status, ExpiryDate: nil, ParentIDTag: parent}
+}
+
+func TestNew(t *testing.T) {
+	t.Parallel()
+
+	bad := []citrineos.Config{
+		{nil, nil, "", "http://g/v1/graphql", "", tenantID},
+		{nil, nil, "http://c:8080", "graphql", "", tenantID},
+		{nil, nil, "http://c:8080", "http://g/v1/graphql", "", notSet},
+	}
+	for _, cfg := range bad {
+		_, err := citrineos.New(cfg)
+		if !errors.Is(err, citrineos.ErrConfig) {
+			t.Errorf("New(%+v) error = %v, want ErrConfig", cfg, err)
+		}
+	}
+}
+
+func TestRegisterStation(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	target := newTarget(t, fake)
+
+	for range wantTokens {
+		err := target.RegisterStation(t.Context(), stationID)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// read, insert, read: the second call inserts nothing.
+	if len(fake.stations) != tenantID || len(fake.exchanges) != wantRequests {
+		t.Fatalf("stations = %v, requests = %d; want one station, 3 calls",
+			fake.stations, len(fake.exchanges))
+	}
+
+	checkStationInsert(t, fake.exchanges[exchangeBoot])
+}
+
+func checkStationInsert(t *testing.T, insert exchange) {
+	t.Helper()
+
+	object := insert.object()
+	if object["protocol"] != "ocpp1.6" ||
+		object["tenantId"] != float64(tenantID) ||
+		object["createdAt"] != "2026-12-20T17:00:00Z" {
+		t.Fatalf("object = %v", object)
+	}
+
+	if insert.header.Get("X-Hasura-Admin-Secret") != adminSecret {
+		t.Fatal("admin secret header missing")
+	}
+}
+
+func TestSetBootNotification(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	target := newTarget(t, fake)
+	interval := bootInterval
+	answer := control.BootNotification{
+		Status:   ocpp16types.RegistrationStatusPending,
+		Interval: &interval,
+	}
+
+	err := target.SetBootNotification(t.Context(), stationID, answer)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := fake.last()
+	if got.line != "PUT /commands/bootConfig?ocppConnectionName=CP01"+
+		"&tenantId=1" || got.body[fieldStatus] != "Pending" ||
+		got.body["heartbeatInterval"] != float64(bootInterval) {
+		t.Fatalf("request = %s %v", got.line, got.body)
+	}
+
+	if got.header.Get("Authorization") != "Bearer tok1" {
+		t.Fatalf("Authorization = %q", got.header.Get("Authorization"))
+	}
+
+	err = target.SetBootNotification(t.Context(), stationID, accepted())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, hasInterval := fake.last().body["heartbeatInterval"]
+	if hasInterval || fake.tokens != tenantID {
+		t.Fatalf("body = %v, tokens = %d; want no interval, cached token",
+			fake.last().body, fake.tokens)
+	}
+}
+
+func TestSetBootNotificationErrors(t *testing.T) {
+	t.Parallel()
+
+	tests := map[int]error{
+		http.StatusNotFound:            control.ErrUnknownStation,
+		http.StatusInternalServerError: control.ErrCSMSRefused,
+	}
+
+	for status, want := range tests {
+		fake := newFake()
+		fake.restStatus = status
+		target := newTarget(t, fake)
+
+		err := target.SetBootNotification(t.Context(), stationID, accepted())
+		if !errors.Is(err, want) {
+			t.Errorf("HTTP %d: error = %v, want %v", status, err, want)
+		}
+	}
+
+	err := closedTarget(t).SetBootNotification(
+		t.Context(), stationID, accepted())
+	if !errors.Is(err, control.ErrCSMSRefused) {
+		t.Errorf(refusedFmt, "unreachable", err)
+	}
+}
+
+func TestTokenRenewedOn401(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.reject = true
+	target := newTarget(t, fake)
+
+	err := target.SetBootNotification(t.Context(), stationID, accepted())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if fake.tokens != wantTokens {
+		t.Fatalf("tokens = %d, want 2", fake.tokens)
+	}
+}
+
+func TestTokenRefused(t *testing.T) {
+	t.Parallel()
+
+	answers := map[string]http.HandlerFunc{
+		"forbidden": func(writer http.ResponseWriter, _ *http.Request) {
+			writer.WriteHeader(http.StatusForbidden)
+		},
+		"empty": func(writer http.ResponseWriter, _ *http.Request) {
+			_, _ = writer.Write([]byte(`{}`))
+		},
+	}
+
+	for name, answer := range answers {
+		srv := httptest.NewServer(answer)
+		t.Cleanup(srv.Close)
+
+		err := plainTarget(t, srv.URL).SendCommand(t.Context(), stationID,
+			actionReset, json.RawMessage(payloadReset))
+		if !errors.Is(err, control.ErrCSMSRefused) {
+			t.Errorf(refusedFmt, name, err)
+		}
+	}
+}
+
+func TestProvisionIDToken(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	target := newTarget(t, fake)
+	parent := idToken(t, parentTag)
+	child := idToken(t, childTag)
+
+	err := target.ProvisionIDToken(t.Context(), parent,
+		tokenInfo(ocpp16types.AuthorizationStatusAccepted, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expiry, err := ocpp16types.NewDateTime("2030-01-02T03:04:05Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	info := tokenInfo(ocpp16types.AuthorizationStatusExpired, &parent)
+	info.ExpiryDate = &expiry
+
+	err = target.ProvisionIDToken(t.Context(), child, info)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	checkInsert(t, fake.last().object())
+
+	// Provisioning again updates the row.
+	err = target.ProvisionIDToken(t.Context(), child,
+		tokenInfo(ocpp16types.AuthorizationStatusBlocked, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	query := fake.last().query()
+	if !strings.Contains(query, "update_Authorizations_by_pk") ||
+		len(fake.auths) != wantAuths {
+		t.Fatalf("query = %q, auths = %v; want an update, 2 rows",
+			query, fake.auths)
+	}
+}
+
+func checkInsert(t *testing.T, insert map[string]any) {
+	t.Helper()
+
+	if insert[varIDToken] != childTag || insert[fieldStatus] != "Expired" ||
+		insert["groupAuthorizationId"] != float64(firstRowID) {
+		t.Fatalf("insert = %v, want CHILD Expired with parent 1", insert)
+	}
+
+	if insert["idTokenType"] != "Central" ||
+		insert["isPrepaid"] != any(false) ||
+		insert["cacheExpiryDateTime"] != "2030-01-02T03:04:05Z" {
+		t.Fatalf("insert = %v, want Central, not prepaid, expiry", insert)
+	}
+}
+
+func TestProvisionIDTokenUnknownParent(t *testing.T) {
+	t.Parallel()
+
+	target := newTarget(t, newFake())
+	parent := idToken(t, "NOPE")
+
+	err := target.ProvisionIDToken(t.Context(), idToken(t, childTag),
+		tokenInfo(ocpp16types.AuthorizationStatusAccepted, &parent))
+	if !errors.Is(err, control.ErrCSMSRefused) {
+		t.Fatalf(refusedFmt, "unknown parent", err)
+	}
+}
+
+func graphQLFailures() map[string]func(*fakeCitrine) {
+	return map[string]func(*fakeCitrine){
+		"http": func(fake *fakeCitrine) {
+			fake.gqlStatus = http.StatusInternalServerError
+		},
+		"errors": func(fake *fakeCitrine) {
+			fake.graphQL = func(graphQLRequest) string {
+				return `{"errors":[{"message":"no"}]}`
+			}
+		},
+		"data": func(fake *fakeCitrine) {
+			fake.graphQL = func(graphQLRequest) string {
+				return `{"data":[1]}`
+			}
+		},
+	}
+}
+
+func TestGraphQLErrors(t *testing.T) {
+	t.Parallel()
+
+	for name, set := range graphQLFailures() {
+		fake := newFake()
+		set(fake)
+		target := newTarget(t, fake)
+		parent := idToken(t, parentTag)
+		child := idToken(t, childTag)
+
+		errs := []error{
+			target.RegisterStation(t.Context(), stationID),
+			target.ProvisionIDToken(t.Context(), child,
+				tokenInfo(ocpp16types.AuthorizationStatusAccepted, nil)),
+			target.ProvisionIDToken(t.Context(), child,
+				tokenInfo(ocpp16types.AuthorizationStatusAccepted, &parent)),
+		}
+
+		for _, err := range errs {
+			if !errors.Is(err, control.ErrCSMSRefused) {
+				t.Errorf(refusedFmt, name, err)
+			}
+		}
+	}
+}
+
+func TestSendCommand(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.restBody = successBody
+	target := newTarget(t, fake)
+
+	err := target.SendCommand(t.Context(), stationID,
+		"RemoteStartTransaction", json.RawMessage(`{"idTag":"AABBCC"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := fake.last()
+	if got.line != "POST /ocpp/1.6/evdriver/remoteStartTransaction"+
+		"?identifier=CP01&tenantId=1" || got.body["idTag"] != "AABBCC" {
+		t.Fatalf("request = %s %v", got.line, got.body)
+	}
+}
+
+type commandCase struct {
+	want    error
+	name    string
+	action  string
+	body    string
+	payload string
+	status  int
+}
+
+func commandCases() []commandCase {
+	return []commandCase{
+		{
+			control.ErrNotSupported, "no endpoint", "ReserveNow", "",
+			payloadReset, notSet,
+		},
+		{
+			control.ErrCSMSRefused, "http", actionReset, "", payloadReset,
+			http.StatusBadRequest,
+		},
+		{
+			control.ErrCSMSRefused, "unreadable", actionReset, "{",
+			payloadReset, notSet,
+		},
+		{
+			control.ErrCSMSRefused,
+			"refused",
+			actionReset,
+			`[{"success":false,"payload":"not connected"}]`,
+			payloadReset,
+			notSet,
+		},
+		{
+			control.ErrCSMSRefused, "modules", "GetDiagnostics", "[{}]",
+			payloadReset, notSet,
+		},
+	}
+}
+
+func TestSendCommandErrors(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range commandCases() {
+		fake := newFake()
+		fake.restBody = test.body
+		fake.restStatus = test.status
+		target := newTarget(t, fake)
+
+		err := target.SendCommand(t.Context(), stationID, test.action,
+			json.RawMessage(test.payload))
+		if !errors.Is(err, test.want) {
+			t.Errorf("%s: error = %v, want %v", test.name, err, test.want)
+		}
+	}
+
+	err := newTarget(t, newFake()).SendCommand(t.Context(), stationID,
+		actionReset, json.RawMessage(`{`))
+	if err == nil {
+		t.Error("broken payload: error = nil, want an error")
+	}
+}
+
+func TestCommandModules(t *testing.T) {
+	t.Parallel()
+
+	actions := map[string]string{
+		"ChangeConfiguration":  "configuration",
+		"ClearCache":           "evdriver",
+		"GetDiagnostics":       "reporting",
+		"SetChargingProfile":   "smartcharging",
+		"SignedUpdateFirmware": "configuration",
+	}
+
+	for action, module := range actions {
+		fake := newFake()
+		fake.restBody = successBody
+		target := newTarget(t, fake)
+
+		err := target.SendCommand(t.Context(), stationID, action,
+			json.RawMessage(`{}`))
+		if err != nil || !strings.Contains(fake.last().line, "/"+module+"/") {
+			t.Errorf("%s: error = %v, request = %s; want module %s",
+				action, err, fake.last().line, module)
+		}
+	}
+}
+
+func TestUnreachable(t *testing.T) {
+	t.Parallel()
+
+	target := closedTarget(t)
+
+	err := target.RegisterStation(t.Context(), stationID)
+	if !errors.Is(err, control.ErrCSMSRefused) {
+		t.Errorf(refusedFmt, "RegisterStation", err)
+	}
+
+	err = target.SendCommand(t.Context(), stationID, actionReset,
+		json.RawMessage(payloadReset))
+	if !errors.Is(err, control.ErrCSMSRefused) {
+		t.Errorf(refusedFmt, "SendCommand", err)
+	}
+}

@@ -6,12 +6,20 @@
 # that release, without the operator UI, the OCPI server and the data
 # volumes: every run starts from an empty database.
 #
+# The control adapter (cmd/citrineos-adapter in this repository) serves
+# Octane's control contract. It calls the CitrineOS REST API and the
+# GraphQL API of the Hasura engine that ships with CitrineOS. The Hasura
+# metadata comes from the CitrineOS image itself, so no CitrineOS file is
+# copied into this repository.
+#
 # Test credentials only (guest/guest, citrine/citrine). Never put real
 # credentials in this file.
 #
 # Ports on the host:
 #   8080  CitrineOS REST API (the control adapter calls it)
 #   8081  OCPP-J WebSocket, security profile 0, unknown stations allowed
+#   8090  CitrineOS GraphQL API (Hasura)
+#   8100  control adapter (Octane control contract, version 1)
 #
 # Start it with `make rig-up`, or through `make rig-citrineos`.
 
@@ -79,3 +87,55 @@ services:
       timeout: 10s
       retries: 10
       start_period: 30s
+
+  # Copies the Hasura metadata out of the CitrineOS image, for the
+  # graphql-engine service.
+  hasura-metadata:
+    image: ghcr.io/citrineos/citrineos-server:v2.1.0
+    pull_policy: missing
+    entrypoint:
+      - "sh"
+      - "-c"
+      - "cp -R /usr/local/apps/citrineos/apps/ocpp-server/db/hasura-metadata/. /metadata/"
+    volumes:
+      - hasura-metadata:/metadata
+
+  graphql-engine:
+    image: hasura/graphql-engine:v2.40.3.cli-migrations-v3
+    volumes:
+      - hasura-metadata:/hasura-metadata:ro
+    depends_on:
+      citrine:
+        condition: service_healthy
+      hasura-metadata:
+        condition: service_completed_successfully
+    ports:
+      - "8090:8080"
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://citrine:citrine@ocpp-db:5432/citrine
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "false"
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+
+  control-adapter:
+    build:
+      context: ../..
+    environment:
+      CITRINEOS_API_URL: "http://citrine:8080"
+      CITRINEOS_GRAPHQL_URL: "http://graphql-engine:8080/v1/graphql"
+      CITRINEOS_TENANT_ID: "1"
+    depends_on:
+      citrine:
+        condition: service_healthy
+      graphql-engine:
+        condition: service_healthy
+    ports:
+      - "8100:8100"
+
+volumes:
+  hasura-metadata:
