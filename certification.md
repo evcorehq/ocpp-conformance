@@ -14,7 +14,8 @@ only place that links the two.
 The ids, profiles and requirement levels come from Appendix C, column
 "Conf. test for Central System", of
 [OCPP 1.6 Test Procedure & Test Plans](https://github.com/aasanchez/ocpp.md/blob/main/certification/test-plans-ocpp-16.md#appendix-c-list-of-conformance-tests)
-(v2.4.1). Read the condition of a conditional case there.
+(v2.4.1), at aasanchez/ocpp.md commit `27ff505`. Read the condition of a
+conditional case there.
 
 ## Summary
 
