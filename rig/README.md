@@ -1,0 +1,78 @@
+# The rig
+
+The rig starts one target CSMS, runs Octane stories against it over the
+OCPP-J wire, and stores the run report in `results/<target>/`.
+
+## Targets
+
+| Target | Folder | State |
+| --- | --- | --- |
+| CitrineOS v2.1.0 | [citrineos-v2.1.0/](citrineos-v2.1.0/) | Runs |
+| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Comes in M1 |
+
+Each target has one compose file. The CitrineOS images are the ones that
+[evcorehq/CitrineOS-Server](https://github.com/evcorehq/CitrineOS-Server)
+pins in `docker-compose.pin.yml`. The rig never changes CitrineOS code.
+
+## Run it
+
+Requirements: Docker with Docker Compose v2, Go, and Git.
+
+```sh
+make rig-citrineos
+```
+
+`make rig-citrineos` runs [run.sh](run.sh), which:
+
+1. builds Octane at the commit in [octane.commit](octane.commit);
+2. starts the target and waits until every service is healthy;
+3. runs the stories against `ws://localhost:8081`;
+4. stores the report in `results/citrineos-v2.1.0/<run id>/`
+   (`octane.json` and `output.xml`);
+5. saves the target's logs in `.cache/rig/citrineos-v2.1.0/logs/` and
+   stops the target.
+
+The command exits with Octane's exit code: 0 when every story passes.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story` | Story files, relative to the Octane checkout |
+| `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
+| `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
+| `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
+
+To keep the target running while you work on it:
+
+```sh
+make rig-up     # start CitrineOS v2.1.0
+make rig-down   # stop it and remove its data
+```
+
+## The CitrineOS v2.1.0 target
+
+| Port | What it is |
+| --- | --- |
+| 8080 | CitrineOS REST API |
+| 8081 | OCPP-J WebSocket, security profile 0 |
+
+CitrineOS v2.1.0 accepts unknown stations on port 8081 and answers their
+BootNotification with `Accepted` (its defaults: `allowUnknownChargingStations`
+in `websocket-servers.json`, and `ocpp.unknownChargerStatus`). So the
+default stories need no control adapter and no seed data.
+
+Every run starts from an empty database: the compose file has no volumes.
+
+## In CI
+
+The workflow
+[rig-citrineos.yml](../.github/workflows/rig-citrineos.yml) runs the rig
+by hand (`workflow_dispatch`), every Monday at 05:00 UTC, and on pull
+requests that change the rig. It uploads the report and the logs as the
+artifact `rig-citrineos-v2.1.0`. A recorded result is added to
+`results/citrineos-v2.1.0/` by pull request.
+
+## Update Octane
+
+1. Put the new Octane commit in [octane.commit](octane.commit).
+2. Run `make rig-citrineos`.
+3. Open a pull request with the new commit and the new report.

@@ -117,6 +117,16 @@ format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs golines -w
 	@gofmt -w .
 
+##@ Conformance rig
+rig-citrineos: ## Run the rig stories against CitrineOS v2.1.0 and store the report in results/.
+	@rig/run.sh citrineos-v2.1.0
+
+rig-up: ## Start the CitrineOS v2.1.0 target and leave it running.
+	@docker compose --file rig/citrineos-v2.1.0/compose.yaml up --detach --wait
+
+rig-down: ## Stop the CitrineOS v2.1.0 target and remove its data.
+	@docker compose --file rig/citrineos-v2.1.0/compose.yaml down --volumes --remove-orphans
+
 ##@ Documentation
 pkgsite: ## Start a local pkgsite server to browse Go documentation interactively.
 	@echo "Stopping any running pkgsite processes..."
@@ -125,4 +135,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help build test test-coverage test-example test-all test-race test-postgres test-fuzz test-bench api-diff release-check lint lint-md format pkgsite
+.PHONY: help build test test-coverage test-example test-all test-race test-postgres test-fuzz test-bench api-diff release-check lint lint-md format pkgsite rig-citrineos rig-up rig-down

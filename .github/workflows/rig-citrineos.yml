@@ -1,0 +1,57 @@
+name: Rig CitrineOS v2.1.0
+
+# Runs the rig stories against CitrineOS v2.1.0 and keeps the run report.
+# It runs by hand, once a week, and on pull requests that change the rig.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+  pull_request:
+    paths:
+      - "rig/**"
+      - "Makefile"
+      - ".github/workflows/rig-citrineos.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rig-citrineos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Octane stories against CitrineOS v2.1.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the Octane commit
+        id: octane
+        run: echo "commit=$(tr -d '[:space:]' < rig/octane.commit)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out Octane
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: evcorehq/octane
+          ref: ${{ steps.octane.outputs.commit }}
+          path: .cache/rig/octane
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .cache/rig/octane/go.mod
+          cache-dependency-path: .cache/rig/octane/go.sum
+
+      - name: Run the rig
+        run: make rig-citrineos
+
+      - name: Keep the report and the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-citrineos-v2.1.0
+          path: |
+            results/citrineos-v2.1.0/
+            .cache/rig/citrineos-v2.1.0/logs/
+          if-no-files-found: warn
