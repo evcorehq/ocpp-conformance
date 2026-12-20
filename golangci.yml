@@ -34,9 +34,7 @@ linters:
     - gomodguard_v2
   settings:
     exhaustruct_v5:
-      # TEMPLATE: list here the value types of the primitive libraries whose
-      # zero value is a test input on purpose, for example
-      # '^github\.com/evcorehq/ocpp16types\.(Integer|DateTime)$'.
+      # No type is listed yet: this module uses no primitive library.
       allow-empty-patterns: []
     wsl_v5:
       allow-first-in-block: true
@@ -84,14 +82,10 @@ linters:
           allow:
             - $gostd
             - github.com/evcorehq/ocpp-conformance
-            # TEMPLATE: add the evcorehq pieces and the outside modules this
-            # repository may import, for example:
-            # - github.com/evcorehq/ocppcore
-            # - github.com/evcorehq/ocpp16types
-            # - github.com/coder/websocket
-            # - google.golang.org/grpc
-            # - google.golang.org/protobuf
-            # - github.com/jackc/pgx/v5
+            # The module imports only the standard library. The rig runs
+            # Octane and CitrineOS as programs and imports no Go package
+            # from them. Add an entry, with its reason, in the commit that
+            # first imports it.
   exclusions:
     # Generated code (sqlc, buf, protoc) is not linted.
     generated: lax
