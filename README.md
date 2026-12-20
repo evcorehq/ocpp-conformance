@@ -22,7 +22,7 @@ the draft PICS.
 make rig-citrineos
 ```
 
-This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
+This starts CitrineOS v2.1.0, runs Octane's `station_boot_accepted` story
 against it, and stores the report in `results/citrineos-v2.1.0/`. The
 [rig README](rig/README.md) has the detail.
 

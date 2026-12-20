@@ -12,7 +12,7 @@
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
-#                  (default: boot_sequence_accepted and its prerequisite)
+#                  (default: station_boot_accepted and its prerequisite)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   OCTANE_REPO    Octane repository URL (default: https://github.com/evcorehq/octane)
@@ -36,7 +36,7 @@ done
 
 octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
 octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
-stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story}"
+stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/station_boot_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 cache="${root}/.cache/rig"
 octane_dir="${cache}/octane"
