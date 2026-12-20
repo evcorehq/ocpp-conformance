@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "octaneVersion": "dev",
+  "runId": "18f30831c8b1d1e7",
+  "startedAt": "2026-12-20T18:01:26Z",
+  "finishedAt": "2026-12-20T18:01:28Z",
+  "summary": {
+    "total": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "cacheHits": 0
+  },
+  "stories": [
+    {
+      "testId": "boot_sequence_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-20T18:01:27Z",
+      "finishedAt": "2026-12-20T18:01:28Z",
+      "durationMs": 1231,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received Heartbeat.conf",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent Heartbeat (msgID=octane-heartbeat-4)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": false
+    },
+    {
+      "testId": "station_connection_established",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-20T18:01:26Z",
+      "finishedAt": "2026-12-20T18:01:27Z",
+      "durationMs": 1420,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": false
+    }
+  ]
+}
