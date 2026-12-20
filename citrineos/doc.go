@@ -5,7 +5,8 @@
 // [Target] implements [github.com/evcorehq/ocpp-conformance/control.Target]:
 //
 //   - Register a station: GraphQL ChargingStations, read by
-//     ocppConnectionName, insert when absent.
+//     ocppConnectionName, insert when absent. A basicAuthPassword goes
+//     to REST POST /commands/setStationPassword with setOnCharger true.
 //   - Set the BootNotification answer: REST
 //     PUT /commands/bootConfig?tenantId=&ocppConnectionName=.
 //   - Provision an id token: GraphQL Authorizations, read by idToken,
@@ -21,6 +22,8 @@
 //
 // CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for some actions that a
 // Central System sends, such as ReserveNow and CancelReservation.
-// [Target.SendCommand] answers those with
+// A transport error (connection refused, timeout) is
+// [github.com/evcorehq/ocpp-conformance/control.ErrCSMSUnavailable].
+// [Target.SendCommand] answers the missing endpoints with
 // [github.com/evcorehq/ocpp-conformance/control.ErrNotSupported].
 package citrineos

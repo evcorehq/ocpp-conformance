@@ -43,6 +43,7 @@ const (
 // Column and variable names of the GraphQL requests.
 const (
 	fieldTenantID  = "tenantId"
+	fieldConnName  = "ocppConnectionName"
 	fieldCreatedAt = "createdAt"
 	fieldUpdatedAt = "updatedAt"
 	varObject      = "object"
@@ -127,25 +128,21 @@ func checkURL(name, raw string) error {
 }
 
 // RegisterStation creates the charging station in CitrineOS unless it
-// exists already.
-func (t *Target) RegisterStation(ctx context.Context, stationID string) error {
-	rowID, err := t.stationRowID(ctx, stationID)
-	if err != nil || rowID != noID {
+// exists already. When station sets a basic-auth password, it stores the
+// password with POST /commands/setStationPassword, with setOnCharger set:
+// the password is stored for the station's authentication and nothing is
+// sent to the station.
+func (t *Target) RegisterStation(
+	ctx context.Context,
+	stationID string,
+	station control.Station,
+) error {
+	err := t.ensureStation(ctx, stationID)
+	if err != nil || station.BasicAuthPassword == nil {
 		return err
 	}
 
-	now := t.timestamp()
-	object := map[string]any{
-		"ocppConnectionName":       stationID,
-		"isOnline":                 false,
-		"protocol":                 protocol,
-		"use16StatusNotification0": true,
-		fieldTenantID:              t.cfg.TenantID,
-		fieldCreatedAt:             now,
-		fieldUpdatedAt:             now,
-	}
-
-	return t.graphQL(ctx, insertStation, map[string]any{varObject: object}, nil)
+	return t.setPassword(ctx, stationID, *station.BasicAuthPassword)
 }
 
 // SetBootNotification sets the boot configuration of the station, which
@@ -162,7 +159,7 @@ func (t *Target) SetBootNotification(
 
 	query := url.Values{}
 	query.Set(fieldTenantID, strconv.Itoa(t.cfg.TenantID))
-	query.Set("ocppConnectionName", stationID)
+	query.Set(fieldConnName, stationID)
 
 	const path = "/commands/bootConfig"
 
@@ -279,6 +276,63 @@ func (t *Target) authorizationColumns(
 	set["groupAuthorizationId"] = parentID
 
 	return set, nil
+}
+
+// ensureStation inserts the station unless CitrineOS knows it.
+func (t *Target) ensureStation(ctx context.Context, stationID string) error {
+	rowID, err := t.stationRowID(ctx, stationID)
+	if err != nil || rowID != noID {
+		return err
+	}
+
+	now := t.timestamp()
+	object := map[string]any{
+		fieldConnName:              stationID,
+		"isOnline":                 false,
+		"protocol":                 protocol,
+		"use16StatusNotification0": true,
+		fieldTenantID:              t.cfg.TenantID,
+		fieldCreatedAt:             now,
+		fieldUpdatedAt:             now,
+	}
+
+	return t.graphQL(ctx, insertStation, map[string]any{varObject: object}, nil)
+}
+
+// setPassword stores the station's basic-auth password in CitrineOS.
+func (t *Target) setPassword(
+	ctx context.Context,
+	stationID, password string,
+) error {
+	const path = "/commands/setStationPassword"
+
+	query := url.Values{}
+	query.Set(fieldTenantID, strconv.Itoa(t.cfg.TenantID))
+
+	body := map[string]any{
+		fieldConnName:  stationID,
+		"password":     password,
+		"setOnCharger": true,
+	}
+
+	status, answer, err := t.rest(ctx, http.MethodPost, path, query, body)
+	if err != nil {
+		return err
+	}
+
+	err = checkStatus(http.MethodPost, path, status, answer)
+	if err != nil {
+		return err
+	}
+
+	var result confirmation
+
+	if json.Unmarshal(answer, &result) != nil || !result.Success {
+		return fmt.Errorf("%w: POST %s: %s",
+			control.ErrCSMSRefused, path, answer)
+	}
+
+	return nil
 }
 
 // confirmation is one item of the answer of a CitrineOS message
@@ -456,7 +510,7 @@ func (t *Target) do(
 	resp, err := t.client.Do(req)
 	if err != nil {
 		return noStatus, nil, fmt.Errorf("%w: %s %s: %w",
-			control.ErrCSMSRefused, method, req.URL.Path, err)
+			control.ErrCSMSUnavailable, method, req.URL.Path, err)
 	}
 
 	answer, err := io.ReadAll(resp.Body)
@@ -465,7 +519,7 @@ func (t *Target) do(
 	err = errors.Join(err, closeErr)
 	if err != nil {
 		return noStatus, nil, fmt.Errorf("%w: %s %s: read answer: %w",
-			control.ErrCSMSRefused, method, req.URL.Path, err)
+			control.ErrCSMSUnavailable, method, req.URL.Path, err)
 	}
 
 	return resp.StatusCode, answer, nil

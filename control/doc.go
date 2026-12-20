@@ -24,5 +24,7 @@
 // An error answer has the JSON body
 // {"error": "<code>", "message": "<text>"}.
 // A [Target] reports why it failed with the sentinel errors of this package:
-// [ErrUnknownStation], [ErrNotSupported] and [ErrCSMSRefused].
+// [ErrUnknownStation], [ErrNotSupported], [ErrCSMSRefused] and
+// [ErrCSMSUnavailable]. A request body with a field the contract does not
+// define gets 400 invalid_request.
 package control

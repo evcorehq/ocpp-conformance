@@ -21,9 +21,12 @@ with the section names of Conventional Changelog. The project follows
   on pull requests that change the rig.
 - `control`: serves Octane's control contract, version 1 (Octane ADR 0021),
   for any CSMS. It checks every request against OCPP 1.6 with
-  `ocpp16types` before it calls the CSMS-specific `Target`.
+  `ocpp16types` before it calls the CSMS-specific `Target`. It answers
+  503 `csms_unavailable` when the CSMS cannot be reached, and 400 for an
+  unknown field, trailing data or the `ConcurrentTx` token status.
 - `citrineos`: the `Target` for CitrineOS v2.1.0, through its REST API and
-  its GraphQL API only.
+  its GraphQL API only. It stores a station's `basicAuthPassword` through
+  `setStationPassword`.
 - `cmd/citrineos-adapter` and its `Dockerfile`: the control adapter
   program. The CitrineOS v2.1.0 rig target now runs it with the GraphQL
   engine, and `rig/smoke-control.sh` checks it on every rig run.

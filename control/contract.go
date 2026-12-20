@@ -16,11 +16,23 @@ var (
 	// ErrNotSupported means the adapter cannot do the operation for
 	// this CSMS. The answer is 501 not_supported.
 	ErrNotSupported = errors.New("control: not supported")
-	// ErrCSMSRefused means the CSMS refused the operator request, or
-	// could not be reached. The answer is 502 csms_refused. Any other
-	// error from a [Target] gets the same answer.
+	// ErrCSMSRefused means the CSMS refused the operator request. The
+	// answer is 502 csms_refused. Any other error from a [Target] gets
+	// the same answer.
 	ErrCSMSRefused = errors.New("control: CSMS refused the request")
+	// ErrCSMSUnavailable means the adapter cannot reach the CSMS. The
+	// answer is 503 csms_unavailable.
+	ErrCSMSUnavailable = errors.New("control: CSMS unavailable")
 )
+
+// Station is what the CSMS learns about a station when the station is
+// registered.
+type Station struct {
+	// BasicAuthPassword is the station's password for HTTP Basic
+	// authentication (OCPP 1.6 Security Whitepaper, AuthorizationKey).
+	// It is nil when the request did not set it.
+	BasicAuthPassword *string
+}
 
 // BootNotification is how the CSMS answers the BootNotification of one
 // station (OCPP 1.6 section 6.4, BootNotification.conf).
@@ -48,8 +60,14 @@ type IDToken struct {
 // rules. Every method must be idempotent: two calls with the same values
 // leave the same state.
 type Target interface {
-	// RegisterStation makes the station known to the CSMS.
-	RegisterStation(ctx context.Context, stationID string) error
+	// RegisterStation makes the station known to the CSMS. A Target that
+	// cannot set a field of station returns [ErrNotSupported]; it never
+	// ignores the field.
+	RegisterStation(
+		ctx context.Context,
+		stationID string,
+		station Station,
+	) error
 	// SetBootNotification sets how the CSMS answers the station's
 	// BootNotification.
 	SetBootNotification(

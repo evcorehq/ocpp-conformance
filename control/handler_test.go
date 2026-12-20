@@ -36,17 +36,19 @@ const (
 	methodBoot    = "SetBootNotification"
 	actionResetTo = "Reset"
 	want204       = "status = %d, want 204"
+	password      = "0123456789abcdef"
 	jsonEnd       = `"}`
 )
 
 type call struct {
-	boot    *control.BootNotification
-	token   *control.IDToken
-	method  string
-	station string
-	idTag   string
-	action  string
-	payload string
+	station2 *control.Station
+	boot     *control.BootNotification
+	token    *control.IDToken
+	method   string
+	station  string
+	idTag    string
+	action   string
+	payload  string
 }
 
 type fakeTarget struct {
@@ -58,9 +60,13 @@ func newFakeTarget(err error) *fakeTarget {
 	return &fakeTarget{err: err, calls: nil}
 }
 
-func (f *fakeTarget) RegisterStation(_ context.Context, station string) error {
+func (f *fakeTarget) RegisterStation(
+	_ context.Context,
+	station string,
+	info control.Station,
+) error {
 	f.calls = append(f.calls, call{
-		method: "RegisterStation", station: station,
+		method: "RegisterStation", station: station, station2: &info,
 		boot: nil, idTag: "", token: nil, action: "", payload: "",
 	})
 
@@ -73,7 +79,7 @@ func (f *fakeTarget) SetBootNotification(
 	answer control.BootNotification,
 ) error {
 	f.calls = append(f.calls, call{
-		method: methodBoot, station: station, boot: &answer,
+		method: methodBoot, station2: nil, station: station, boot: &answer,
 		idTag: "", token: nil, action: "", payload: "",
 	})
 
@@ -86,7 +92,7 @@ func (f *fakeTarget) ProvisionIDToken(
 	info control.IDToken,
 ) error {
 	f.calls = append(f.calls, call{
-		method: "ProvisionIDToken", station: "",
+		method: "ProvisionIDToken", station2: nil, station: "",
 		boot: nil, idTag: tag.String(), token: &info,
 		action: "", payload: "",
 	})
@@ -100,7 +106,7 @@ func (f *fakeTarget) SendCommand(
 	payload json.RawMessage,
 ) error {
 	f.calls = append(f.calls, call{
-		method: "SendCommand", station: station,
+		method: "SendCommand", station2: nil, station: station,
 		boot: nil, idTag: "", token: nil, action: action,
 		payload: string(payload),
 	})
@@ -150,8 +156,33 @@ func TestRegisterStation(t *testing.T) {
 	}
 
 	if len(target.calls) != wantOneCall ||
-		target.calls[firstCall].station != stationID {
+		target.calls[firstCall].station != stationID ||
+		target.calls[firstCall].station2.BasicAuthPassword != nil {
 		t.Fatalf("calls = %+v, want RegisterStation CP01", target.calls)
+	}
+
+	got = serve(t, handler, http.MethodPut, pathStation,
+		`{"ocppVersion":"1.6","basicAuthPassword":"`+password+jsonEnd)
+
+	sent := target.calls[secondCall].station2.BasicAuthPassword
+	if got.code != http.StatusNoContent || sent == nil || *sent != password {
+		t.Fatalf("status = %d, password = %v; want 204 and the password",
+			got.code, sent)
+	}
+}
+
+func TestEscapedIDToken(t *testing.T) {
+	t.Parallel()
+
+	target := newFakeTarget(nil)
+	handler := control.NewHandler(target, "")
+
+	got := serve(t, handler, http.MethodPut, "/v1/id-tokens/a%2Fb",
+		bodyAccepted)
+	if got.code != http.StatusNoContent ||
+		target.calls[firstCall].idTag != "a/b" {
+		t.Fatalf("status = %d, calls = %+v; want 204 and a/b",
+			got.code, target.calls)
 	}
 }
 
@@ -370,6 +401,10 @@ func TestTargetErrors(t *testing.T) {
 		},
 		{control.ErrNotSupported, "not_supported", http.StatusNotImplemented},
 		{control.ErrCSMSRefused, "csms_refused", http.StatusBadGateway},
+		{
+			control.ErrCSMSUnavailable, "csms_unavailable",
+			http.StatusServiceUnavailable,
+		},
 		{context.Canceled, "csms_refused", http.StatusBadGateway},
 	}
 

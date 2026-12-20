@@ -15,21 +15,24 @@ import (
 )
 
 const (
-	stationID    = "CP01"
-	adminSecret  = "s3cret"
-	tenantID     = 1
-	bootInterval = 300
-	wantTokens   = 2
-	wantRequests = 3
-	wantAuths    = 2
-	actionReset  = "Reset"
-	payloadReset = `{"type":"Hard"}`
-	childTag     = "CHILD"
-	parentTag    = "PARENT"
-	refusedFmt   = "%s: error = %v, want ErrCSMSRefused"
-	successBody  = `[{"success":true}]`
-	fieldStatus  = "status"
-	exchangeBoot = 1
+	stationID      = "CP01"
+	adminSecret    = "s3cret"
+	tenantID       = 1
+	bootInterval   = 300
+	wantTokens     = 2
+	wantRequests   = 3
+	wantAuths      = 2
+	actionReset    = "Reset"
+	payloadReset   = `{"type":"Hard"}`
+	childTag       = "CHILD"
+	parentTag      = "PARENT"
+	refusedFmt     = "%s: error = %v, want ErrCSMSRefused"
+	unavailableFmt = "%s: error = %v, want ErrCSMSUnavailable"
+	requestFmt     = "request = %s %v"
+	emptyObject    = `{}`
+	successBody    = `[{"success":true}]`
+	fieldStatus    = "status"
+	exchangeBoot   = 1
 )
 
 // fixedNow is 2026-12-20T17:00:00Z.
@@ -99,6 +102,10 @@ func idToken(t *testing.T, value string) ocpp16types.IdToken {
 	return ocpp16types.NewIdToken(text)
 }
 
+func noPassword() control.Station {
+	return control.Station{BasicAuthPassword: nil}
+}
+
 func accepted() control.BootNotification {
 	return control.BootNotification{
 		Status:   ocpp16types.RegistrationStatusAccepted,
@@ -136,7 +143,7 @@ func TestRegisterStation(t *testing.T) {
 	target := newTarget(t, fake)
 
 	for range wantTokens {
-		err := target.RegisterStation(t.Context(), stationID)
+		err := target.RegisterStation(t.Context(), stationID, noPassword())
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -186,7 +193,7 @@ func TestSetBootNotification(t *testing.T) {
 	if got.line != "PUT /commands/bootConfig?ocppConnectionName=CP01"+
 		"&tenantId=1" || got.body[fieldStatus] != "Pending" ||
 		got.body["heartbeatInterval"] != float64(bootInterval) {
-		t.Fatalf("request = %s %v", got.line, got.body)
+		t.Fatalf(requestFmt, got.line, got.body)
 	}
 
 	if got.header.Get("Authorization") != "Bearer tok1" {
@@ -226,8 +233,8 @@ func TestSetBootNotificationErrors(t *testing.T) {
 
 	err := closedTarget(t).SetBootNotification(
 		t.Context(), stationID, accepted())
-	if !errors.Is(err, control.ErrCSMSRefused) {
-		t.Errorf(refusedFmt, "unreachable", err)
+	if !errors.Is(err, control.ErrCSMSUnavailable) {
+		t.Errorf(unavailableFmt, "unreachable", err)
 	}
 }
 
@@ -256,7 +263,7 @@ func TestTokenRefused(t *testing.T) {
 			writer.WriteHeader(http.StatusForbidden)
 		},
 		"empty": func(writer http.ResponseWriter, _ *http.Request) {
-			_, _ = writer.Write([]byte(`{}`))
+			_, _ = writer.Write([]byte(emptyObject))
 		},
 	}
 
@@ -373,7 +380,7 @@ func TestGraphQLErrors(t *testing.T) {
 		child := idToken(t, childTag)
 
 		errs := []error{
-			target.RegisterStation(t.Context(), stationID),
+			target.RegisterStation(t.Context(), stationID, noPassword()),
 			target.ProvisionIDToken(t.Context(), child,
 				tokenInfo(ocpp16types.AuthorizationStatusAccepted, nil)),
 			target.ProvisionIDToken(t.Context(), child,
@@ -404,7 +411,7 @@ func TestSendCommand(t *testing.T) {
 	got := fake.last()
 	if got.line != "POST /ocpp/1.6/evdriver/remoteStartTransaction"+
 		"?identifier=CP01&tenantId=1" || got.body["idTag"] != "AABBCC" {
-		t.Fatalf("request = %s %v", got.line, got.body)
+		t.Fatalf(requestFmt, got.line, got.body)
 	}
 }
 
@@ -486,7 +493,7 @@ func TestCommandModules(t *testing.T) {
 		target := newTarget(t, fake)
 
 		err := target.SendCommand(t.Context(), stationID, action,
-			json.RawMessage(`{}`))
+			json.RawMessage(emptyObject))
 		if err != nil || !strings.Contains(fake.last().line, "/"+module+"/") {
 			t.Errorf("%s: error = %v, request = %s; want module %s",
 				action, err, fake.last().line, module)
@@ -499,14 +506,66 @@ func TestUnreachable(t *testing.T) {
 
 	target := closedTarget(t)
 
-	err := target.RegisterStation(t.Context(), stationID)
-	if !errors.Is(err, control.ErrCSMSRefused) {
-		t.Errorf(refusedFmt, "RegisterStation", err)
+	err := target.RegisterStation(t.Context(), stationID, noPassword())
+	if !errors.Is(err, control.ErrCSMSUnavailable) {
+		t.Errorf(unavailableFmt, "RegisterStation", err)
 	}
 
 	err = target.SendCommand(t.Context(), stationID, actionReset,
 		json.RawMessage(payloadReset))
-	if !errors.Is(err, control.ErrCSMSRefused) {
-		t.Errorf(refusedFmt, "SendCommand", err)
+	if !errors.Is(err, control.ErrCSMSUnavailable) {
+		t.Errorf(unavailableFmt, "SendCommand", err)
+	}
+}
+
+func TestRegisterStationPassword(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.restBody = `{"success":true,"payload":"Updated 1 attributes"}`
+	target := newTarget(t, fake)
+	password := "0123456789abcdef"
+
+	err := target.RegisterStation(t.Context(), stationID,
+		control.Station{BasicAuthPassword: &password})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := fake.last()
+	if got.line != "POST /commands/setStationPassword?tenantId=1" ||
+		got.body["password"] != password ||
+		got.body["setOnCharger"] != any(true) ||
+		got.body["ocppConnectionName"] != stationID {
+		t.Fatalf(requestFmt, got.line, got.body)
+	}
+}
+
+func TestRegisterStationPasswordRefused(t *testing.T) {
+	t.Parallel()
+
+	password := "short"
+	answers := map[string]int{
+		`{"success":false,"payload":"Invalid password"}`: notSet,
+		emptyObject: http.StatusInternalServerError,
+	}
+
+	for body, status := range answers {
+		fake := newFake()
+		fake.restBody = body
+		fake.restStatus = status
+		target := newTarget(t, fake)
+
+		err := target.RegisterStation(t.Context(), stationID,
+			control.Station{BasicAuthPassword: &password})
+		if !errors.Is(err, control.ErrCSMSRefused) {
+			t.Errorf(refusedFmt, body, err)
+		}
+	}
+
+	err := closedTarget(t).RegisterStation(t.Context(), stationID,
+		noPassword())
+	if !errors.Is(err, control.ErrCSMSUnavailable) {
+		t.Errorf(unavailableFmt, "unreachable", err)
 	}
 }

@@ -1,7 +1,6 @@
 package control
 
 import (
-	"bytes"
 	"crypto/subtle"
 	"encoding/json"
 	"errors"
@@ -23,6 +22,7 @@ const (
 	codeUnknownStation = "unknown_station"
 	codeNotSupported   = "not_supported"
 	codeCSMSRefused    = "csms_refused"
+	codeUnavailable    = "csms_unavailable"
 )
 
 // Path parameters.
@@ -39,6 +39,10 @@ const (
 	// minInterval is the lowest BootNotification interval, in seconds.
 	minInterval = 0
 )
+
+// errConcurrentTx is the answer to a token status of ConcurrentTx.
+var errConcurrentTx = errors.New(
+	"status: ConcurrentTx is not a stored token status")
 
 // supportedVersion is the only OCPP version of the contract, version 1.
 const supportedVersion = "1.6"
@@ -98,7 +102,8 @@ type handler struct {
 }
 
 type registerStationBody struct {
-	OCPPVersion string `json:"ocppVersion"`
+	BasicAuthPassword *string `json:"basicAuthPassword"`
+	OCPPVersion       string  `json:"ocppVersion"`
 }
 
 func (h *handler) registerStation(
@@ -118,10 +123,9 @@ func (h *handler) registerStation(
 		return
 	}
 
+	station := Station{BasicAuthPassword: body.BasicAuthPassword}
 	err := h.target.RegisterStation(
-		req.Context(),
-		req.PathValue(paramStationID),
-	)
+		req.Context(), req.PathValue(paramStationID), station)
 	writeResult(writer, http.StatusNoContent, err)
 }
 
@@ -202,6 +206,12 @@ func parseIDTokenBody(body idTokenBody) (IDToken, error) {
 		return IDToken{}, fmt.Errorf("status: %w", err)
 	}
 
+	// ConcurrentTx comes from a running transaction, not from token
+	// data, so the contract leaves it out (Octane ADR 0021).
+	if status == ocpp16types.AuthorizationStatusConcurrentTx {
+		return IDToken{}, errConcurrentTx
+	}
+
 	expiry, err := parseExpiryDate(body.ExpiryDate)
 	if err != nil {
 		return IDToken{}, err
@@ -251,15 +261,8 @@ func (h *handler) sendCommand(writer http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	var payload json.RawMessage
-	if !readJSON(writer, req, &payload) {
-		return
-	}
-
-	if !bytes.HasPrefix(bytes.TrimSpace(payload), []byte("{")) {
-		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
-			"body: must be a JSON object")
-
+	payload, ok := readObject(writer, req)
+	if !ok {
 		return
 	}
 
@@ -277,12 +280,50 @@ func parseIDToken(value string) (ocpp16types.IdToken, error) {
 	return ocpp16types.NewIdToken(text), nil
 }
 
-// readJSON decodes the request body into dst. On failure it writes the
-// 400 answer and returns false.
-func readJSON(writer http.ResponseWriter, req *http.Request, dst any) bool {
+// readObject reads a request body that must be one JSON object, of any
+// shape. On failure it writes the 400 answer and returns false.
+func readObject(
+	writer http.ResponseWriter,
+	req *http.Request,
+) (json.RawMessage, bool) {
 	body, err := io.ReadAll(http.MaxBytesReader(writer, req.Body, maxBodyBytes))
+
+	var object map[string]json.RawMessage
 	if err == nil {
-		err = json.Unmarshal(body, dst)
+		err = json.Unmarshal(body, &object)
+	}
+
+	if err == nil && object == nil {
+		err = errNotObject
+	}
+
+	if err != nil {
+		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
+			"body: "+err.Error())
+
+		return nil, false
+	}
+
+	return body, true
+}
+
+// errTrailingData is the answer to a body with more than one JSON value.
+var errTrailingData = errors.New("unexpected data after the JSON value")
+
+// errNotObject is the answer to a command body that is JSON null.
+var errNotObject = errors.New("must be a JSON object")
+
+// readJSON decodes the request body into dst and refuses fields that
+// dst does not define. On failure it writes the 400 answer and returns
+// false.
+func readJSON(writer http.ResponseWriter, req *http.Request, dst any) bool {
+	decoder := json.NewDecoder(
+		http.MaxBytesReader(writer, req.Body, maxBodyBytes))
+	decoder.DisallowUnknownFields()
+
+	err := decoder.Decode(dst)
+	if err == nil && decoder.More() {
+		err = errTrailingData
 	}
 
 	if err != nil {
@@ -303,6 +344,9 @@ func writeResult(writer http.ResponseWriter, success int, err error) {
 		writer.WriteHeader(success)
 	case errors.Is(err, ErrUnknownStation):
 		writeError(writer, http.StatusNotFound, codeUnknownStation, err.Error())
+	case errors.Is(err, ErrCSMSUnavailable):
+		writeError(writer, http.StatusServiceUnavailable, codeUnavailable,
+			err.Error())
 	case errors.Is(err, ErrNotSupported):
 		writeError(writer, http.StatusNotImplemented, codeNotSupported,
 			err.Error())
