@@ -48,7 +48,7 @@ and remote trigger.
 | --- | --- |
 | not started | No story covers the case yet |
 | story written | A story exists, but it has not run against this target |
-| passes | The story passes against this target |
+| passes | The story passes against this target. A row marked "(partial)" never reaches "passes" |
 | fails | The story fails against this target |
 | discrepancy | The target breaks the spec; the entry in [discrepancies.md](discrepancies.md) says how |
 | not claimed | An optional or conditional case that the engine does not claim in its PICS |
@@ -78,7 +78,7 @@ transaction ids and intervals).
 | TC_017_1 | Core | M | `connector_unlock_accepted` | story written | story written |
 | TC_017_2 | Core | M | - | not started | not started |
 | TC_019_1 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
-| TC_019_2 | Core | M | - | not started | not started |
+| TC_019_2 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
 | TC_021 | Core | M | `configuration_change_accepted` | story written | story written |
 | TC_023_1 | Core | M | - | not started | not started |
 | TC_023_2 | Core | M | - | not started | not started |
@@ -147,21 +147,23 @@ transaction ids and intervals).
 
 ## Partial coverage
 
-A partial story checks the CSMS side of one exchange, but not the whole
-message sequence around it. Each line says what a full story must add, in
-spec terms. The case stays "story written" until a story covers it fully.
+A partial story checks the CSMS side of one exchange, but not every exchange
+of the case. Each line names, by OCPP 1.6 section, what a full story must
+also exercise. A partial row stays "story written" until a story covers the
+case fully.
 
-| Story | Test cases | What a full story must add |
+| Story | Test cases | Spec sections a full story must also exercise |
 | --- | --- | --- |
-| `transaction_remotestart_accepted` | TC_010, TC_011_1, TC_011_2 | After RemoteStartTransaction: Authorize, StatusNotification (Preparing), and either StartTransaction and StatusNotification (Charging), or StatusNotification (Available) after ConnectionTimeOut. TC_010 also needs the cable plugged in first |
-| `transaction_remotestop_accepted` | TC_012 | A running transaction first; after RemoteStopTransaction: StopTransaction with reason Remote, then StatusNotification (Finishing, then Available) |
-| `station_reset_hard_accepted` | TC_013 | After Reset: a new BootNotification and one StatusNotification (Available) per connector and for connector 0 |
+| `transaction_remotestart_accepted` | TC_010, TC_011_1, TC_011_2 | 5.11 Remote Start Transaction, 4.1 Authorize, 4.8 Start Transaction, 4.9 Status Notification, 9.1 ConnectionTimeOut |
+| `transaction_remotestop_accepted` | TC_012 | 5.12 Remote Stop Transaction, 4.10 Stop Transaction, 4.9 Status Notification |
+| `station_reset_hard_accepted` | TC_013 | 5.14 Reset, 4.2 Boot Notification, 4.9 Status Notification, 3.8 Connector numbering |
 | `station_reset_soft_accepted` | TC_014 | The same as for the hard reset |
-| `configuration_get_accepted` | TC_019_1 | A GetConfiguration.req with no key, answered with every configuration key of the Core profile |
-| `connector_cancelreservation_accepted` | TC_051 | A ReserveNow accepted first and StatusNotification (Reserved); after CancelReservation, StatusNotification (Available) |
+| `configuration_get_accepted` | TC_019_1, TC_019_2 | 5.8 Get Configuration, and the `key` field of 6.23 GetConfiguration.req: one full story checks it absent, the other present |
+| `connector_cancelreservation_accepted` | TC_051 | 5.13 Reserve Now, 5.1 Cancel Reservation, 4.9 Status Notification, 3.11 Reservations |
 
-`configuration_change_accepted` covers TC_021 fully when it runs with
-key `MeterValueSampleInterval` and value `60`.
+`configuration_change_accepted` covers TC_021 fully when it runs with a
+configuration key that section 9 defines as writable, and a valid value for
+it.
 
 ## Stories with no test case
 
@@ -173,11 +175,11 @@ System. They stay useful as building blocks or as spec checks.
 | `station_connection_established` | Building block: the WebSocket connection only |
 | `station_boot_accepted` | Building block: `boot_sequence_accepted` covers the boot case |
 | `connector_status_available` | Building block: one StatusNotification |
-| `meter_values_periodic_accepted` | Sampled meter values are a Charge Point case only |
-| `transaction_stop_accepted` | A local stop is a Charge Point case only |
-| `connector_availability_operative` | ChangeAvailability has no case of its own for a Central System |
-| `connector_availability_inoperative` | ChangeAvailability has no case of its own for a Central System |
-| `connector_reservation_faulted` | Its case is not a certification case for a Central System |
+| `meter_values_periodic_accepted` | No Central System case exercises it |
+| `transaction_stop_accepted` | No Central System case exercises it |
+| `connector_availability_operative` | No Central System case exercises it |
+| `connector_availability_inoperative` | No Central System case exercises it |
+| `connector_reservation_faulted` | No Central System case exercises it |
 
 ## How to update this file
 

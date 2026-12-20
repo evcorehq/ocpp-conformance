@@ -15,7 +15,7 @@ with the section names of Conventional Changelog. The project follows
 - `discrepancies.md`: the empty discrepancy log, its columns and the rule
   that tells a simple discrepancy from a complex one.
 - `certification.md` maps the 23 Octane 1.6 stories to the test cases they
-  cover: 9 cases in full, 8 in part, and lists the 8 stories that cover no
+  cover: 9 cases in full, 9 in part, and lists the 8 stories that cover no
   case.
 
 ### Build System
