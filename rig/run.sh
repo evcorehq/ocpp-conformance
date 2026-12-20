@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Runs Octane stories against one rig target and stores the run report.
+#
+# Usage: rig/run.sh <target>
+#
+# Steps:
+#   1. Build Octane at the commit in rig/octane.commit.
+#   2. Start the target with its compose file and wait until it is healthy.
+#   3. Run the stories in RIG_STORIES against the target.
+#   4. Store the report in results/<target>/<run id>/.
+#   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
+#
+# Settings (environment):
+#   RIG_STORIES    story files, relative to the Octane checkout
+#                  (default: boot_sequence_accepted and its prerequisite)
+#   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
+#   RIG_KEEP_UP    set to 1 to leave the target running after the run
+#   OCTANE_REPO    Octane repository URL (default: https://github.com/evcorehq/octane)
+set -euo pipefail
+
+target="${1:?usage: rig/run.sh <target>}"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+compose_file="${root}/rig/${target}/compose.yaml"
+
+if [[ ! -f "${compose_file}" ]]; then
+  echo "rig: unknown target ${target}: ${compose_file} does not exist" >&2
+  exit 2
+fi
+
+for tool in git go docker; do
+  if ! command -v "${tool}" >/dev/null 2>&1; then
+    echo "rig: ${tool} is required" >&2
+    exit 2
+  fi
+done
+
+octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
+octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
+stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story}"
+endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
+cache="${root}/.cache/rig"
+octane_dir="${cache}/octane"
+octane_bin="${cache}/bin/octane"
+logs_dir="${cache}/${target}/logs"
+report_dir="${root}/results/${target}"
+
+# 1. Build Octane at the pinned commit.
+if [[ ! -d "${octane_dir}/.git" ]]; then
+  git clone --quiet --filter=blob:none "${octane_repo}" "${octane_dir}"
+fi
+if ! git -C "${octane_dir}" cat-file -e "${octane_commit}^{commit}" 2>/dev/null; then
+  git -C "${octane_dir}" fetch --quiet origin
+fi
+git -C "${octane_dir}" -c advice.detachedHead=false checkout --quiet "${octane_commit}"
+(cd "${octane_dir}" && go build -o "${octane_bin}" ./cmd/octane)
+
+story_paths=()
+for story in ${stories}; do
+  story_paths+=("${octane_dir}/${story}")
+done
+
+compose=(docker compose --file "${compose_file}")
+
+stop_target() {
+  mkdir -p "${logs_dir}"
+  "${compose[@]}" logs --no-color >"${logs_dir}/compose.log" 2>&1 || true
+  if [[ "${RIG_KEEP_UP:-0}" != "1" ]]; then
+    "${compose[@]}" down --volumes --remove-orphans >/dev/null 2>&1 || true
+  fi
+}
+
+# 2. Start the target.
+trap stop_target EXIT
+"${compose[@]}" up --detach --wait --quiet-pull
+
+# 3 and 4. Run the stories and store the report.
+mkdir -p "${report_dir}"
+"${octane_bin}" \
+  --config "${root}/rig/octane.yml" \
+  --no-cache \
+  run "${story_paths[@]}" \
+  --csms-endpoint "${endpoint}" \
+  --report-dir "${report_dir}"

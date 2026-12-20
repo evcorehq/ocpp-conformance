@@ -10,9 +10,21 @@ stories as the test tool and CitrineOS as the behaviour baseline.
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
 | [discrepancies.md](discrepancies.md) | The discrepancy log: every place where CitrineOS or the engine breaks the spec, and the rule that tells a simple discrepancy from a complex one |
+| [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
+| [results/](results/) | Recorded Octane run reports, one folder per target |
 
-Still to come: the rig (one compose file per target), the control adapters
-(one per CSMS), the recorded CitrineOS results and the draft PICS.
+Still to come: the control adapters (one per CSMS), the engine target and
+the draft PICS.
+
+## Run the rig
+
+```sh
+make rig-citrineos
+```
+
+This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
+against it, and stores the report in `results/citrineos-v2.1.0/`. The
+[rig README](rig/README.md) has the detail.
 
 ## Rules
 

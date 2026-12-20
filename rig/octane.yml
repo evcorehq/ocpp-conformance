@@ -1,0 +1,11 @@
+# Octane settings for rig runs. The rig passes the story paths, the CSMS
+# endpoint and the report directory on the command line.
+storiesDir: scenarios/v16
+ocppVersion: "1.6"
+maxParallel: 1
+parameters:
+  connectorId: "1"
+  valid_idTag: "AABBCC"
+  connectionTimeOut: "30s"
+  meterStart: "0"
+  meterStop: "1000"
