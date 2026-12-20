@@ -41,3 +41,6 @@ go.work.sum
 
 # Agent working files
 .claude/
+
+# Local rig runs; a recorded run is added with git add -f
+results/*/*/

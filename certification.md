@@ -62,7 +62,7 @@ transaction ids and intervals).
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_001 | Core | M | `boot_sequence_accepted` | story written | story written |
+| TC_001 | Core | M | `boot_sequence_accepted` | passes | story written |
 | TC_003 | Core | M | `transaction_pluginfirst_accepted` | story written | story written |
 | TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | story written |
 | TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | story written |

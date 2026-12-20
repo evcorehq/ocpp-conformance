@@ -39,9 +39,11 @@ own adapter here, so no CSMS carries test-only code.
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
+| [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
+| [results/](results/) | Recorded Octane run reports, one folder per target |
 
-Still to come: the rig (one compose file per target), the control adapters,
-the recorded CitrineOS results and the draft PICS.
+Still to come: the control adapters (one per CSMS), the engine target and
+the draft PICS.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
@@ -58,9 +60,16 @@ go get github.com/evcorehq/ocpp-conformance
 
 ## Usage
 
-The rig, its `make` target and the control adapters come in the next
-pull requests. Until then, read [certification.md](certification.md) for
-the state of each test case.
+Run the rig against CitrineOS v2.1.0 (needs Docker and Go):
+
+```sh
+make rig-citrineos
+```
+
+This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
+against it, and stores the report in `results/citrineos-v2.1.0/`. The
+[rig README](rig/README.md) has the detail. Read
+[certification.md](certification.md) for the state of each test case.
 
 ## Dependencies
 

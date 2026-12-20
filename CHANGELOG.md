@@ -17,6 +17,11 @@ with the section names of Conventional Changelog. The project follows
 - `certification.md` maps the 23 Octane 1.6 stories to the test cases they
   cover: 9 cases in full, 9 in part, and lists the 8 stories that cover no
   case.
+- The rig: a compose file for the CitrineOS v2.1.0 target, `rig/run.sh`
+  and `make rig-citrineos`. They run Octane stories against the target
+  and store the report in `results/citrineos-v2.1.0/`.
+- CI workflow `rig-citrineos.yml`: runs the rig by hand, every week, and
+  on pull requests that change the rig.
 
 ### Build System
 
