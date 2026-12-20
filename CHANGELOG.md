@@ -14,6 +14,9 @@ with the section names of Conventional Changelog. The project follows
   Central System, by profile, all "not started".
 - `discrepancies.md`: the empty discrepancy log, its columns and the rule
   that tells a simple discrepancy from a complex one.
+- `certification.md` maps the 23 Octane 1.6 stories to the test cases they
+  cover: 9 cases in full, 9 in part, and lists the 8 stories that cover no
+  case.
 - The rig: a compose file for the CitrineOS v2.1.0 target, `rig/run.sh`
   and `make rig-citrineos`. They run Octane stories against the target
   and store the report in `results/citrineos-v2.1.0/`.
@@ -30,3 +33,9 @@ with the section names of Conventional Changelog. The project follows
 - `cmd/citrineos-adapter` and its `Dockerfile`: the control adapter
   program. The CitrineOS v2.1.0 rig target now runs it with the GraphQL
   engine, and `rig/smoke-control.sh` checks it on every rig run.
+
+### Build System
+
+- Add the shared tooling of the evcore Go repositories: CI (lint, tests with
+  the race detector, API diff), Makefile, release script, docs layout,
+  AGENTS.md and the license files.

@@ -8,13 +8,13 @@
 #   2. Start the target with its compose file and wait until it is healthy.
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh).
-#   4. Run the stories in RIG_STORIES against the target and store the
-#      report in results/<target>/<run id>/.
+#   4. Run the stories in RIG_STORIES against the target, store the
+#      report in results/<target>/<run id>/ and print it.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
-#                  (default: station_boot_accepted and its prerequisite)
+#                  (default: boot_sequence_accepted and its prerequisite)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
@@ -39,7 +39,7 @@ done
 
 octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
 octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
-stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/station_boot_accepted.story}"
+stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 control="${RIG_CONTROL:-http://localhost:8100}"
 cache="${root}/.cache/rig"
@@ -84,9 +84,21 @@ fi
 
 # 4. Run the stories and store the report.
 mkdir -p "${report_dir}"
+status=0
 "${octane_bin}" \
   --config "${root}/rig/octane.yml" \
   --no-cache \
   run "${story_paths[@]}" \
   --csms-endpoint "${endpoint}" \
-  --report-dir "${report_dir}"
+  --report-dir "${report_dir}" || status=$?
+
+# Print the report, so a CI log holds the whole verdict of the run.
+latest="$(ls -td "${report_dir}"/*/ 2>/dev/null | head -n 1)"
+for file in octane.json output.xml; do
+  if [[ -n "${latest}" && -f "${latest}${file}" ]]; then
+    echo "--- ${latest#"${root}/"}${file}"
+    cat "${latest}${file}"
+    echo
+  fi
+done
+exit "${status}"

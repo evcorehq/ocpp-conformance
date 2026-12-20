@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generated="20261220 18:01:26.164" generator="octane/0.1.0">
+  <suite id="s1" name="OCTANE Conformance" source="">
+    <test id="s1-t1" name="boot_sequence_accepted (CP01)">
+      <status status="PASS" starttime="20261220 18:01:27.585" endtime="20261220 18:01:28.816">
+        <msg level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg level="WARN">station &#34;CP01&#34; sent Heartbeat (msgID=octane-heartbeat-4)</msg>
+        <msg level="WARN">station &#34;CP01&#34; received Heartbeat.conf</msg>
+        <msg level="WARN">station &#34;CP01&#34; disconnected</msg>
+      </status>
+    </test>
+    <test id="s1-t2" name="station_connection_established (CP01)">
+      <status status="PASS" starttime="20261220 18:01:26.164" endtime="20261220 18:01:27.585">
+        <msg level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+      </status>
+    </test>
+    <status status="PASS" starttime="20261220 18:01:26.164" endtime="20261220 18:01:28.816"></status>
+  </suite>
+  <statistics></statistics>
+  <errors></errors>
+</robot>

@@ -1,15 +1,44 @@
 # ocpp-conformance
 
-The conformance kit of the EVCore OCPP engine. It checks a Central System
-(CSMS) against the OCPP spec, with [Octane](https://github.com/evcorehq/octane)
-stories as the test tool and CitrineOS as the behaviour baseline.
+[![CI](https://github.com/evcorehq/ocpp-conformance/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpp-conformance/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpp-conformance.svg)](https://pkg.go.dev/github.com/evcorehq/ocpp-conformance)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpp-conformance?logo=go)](#requirements)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+`ocpp-conformance` holds the conformance kit of the evcore OCPP engine: the
+test rig, the control adapters, the certification map and the discrepancy
+log.
+
+> **Status:** in development, before v1.0.0. The API can change in any
+> commit. Other repositories pin this module by commit until v1.0.0.
+> [CHANGELOG.md](CHANGELOG.md) lists each change.
+
+## Overview
+
+This repository checks a Central System (CSMS) against the OCPP spec. The
+test tool is [Octane](https://github.com/evcorehq/octane): its stories drive
+a simulated Charging Station over OCPP-J. CitrineOS is the behaviour
+baseline. The same stories run against CitrineOS and against the engine, and
+the results are compared.
+
+Some certification test cases need an operator step, such as provisioning
+an id token or asking the CSMS to send a command. A control adapter does
+that step through the public API of one CSMS. Each CSMS under test gets its
+own adapter here, so no CSMS carries test-only code.
+
+| It does | It never does |
+| --- | --- |
+| Starts each target with its control adapter (the rig) | Change CitrineOS code: a gap goes into the discrepancy log |
+| Records the CitrineOS result of each story, per CitrineOS version | Hold OCPP logic: that belongs to the engine pieces |
+| Maps each certification test case id to the story that covers it | Copy a test case title or text: the documents belong to the Open Charge Alliance |
+| Logs every place where a target breaks the spec | Hold stories: they live in Octane |
 
 ## What is here
 
-| File | What it holds |
+| Path | What it holds |
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
-| [discrepancies.md](discrepancies.md) | The discrepancy log: every place where CitrineOS or the engine breaks the spec, and the rule that tells a simple discrepancy from a complex one |
+| [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
 | [control/](control/doc.go) | Go package that serves Octane's control contract for any CSMS, given a CSMS-specific target |
 | [citrineos/](citrineos/doc.go) | The CitrineOS v2.1.0 target of the control contract, through CitrineOS's public REST and GraphQL APIs |
@@ -19,19 +48,54 @@ stories as the test tool and CitrineOS as the behaviour baseline.
 Still to come: the engine target with its control adapter, and the draft
 PICS.
 
-## Run the rig
+`ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
+used alone, by any project.
+
+## Requirements
+
+- Go 1.26 or later.
+
+## Install
+
+```sh
+go get github.com/evcorehq/ocpp-conformance
+```
+
+## Usage
+
+Run the rig against CitrineOS v2.1.0 (needs Docker and Go):
 
 ```sh
 make rig-citrineos
 ```
 
-This starts CitrineOS v2.1.0, runs Octane's `station_boot_accepted` story
+This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
 against it, and stores the report in `results/citrineos-v2.1.0/`. The
-[rig README](rig/README.md) has the detail.
+[rig README](rig/README.md) has the detail. Read
+[certification.md](certification.md) for the state of each test case.
 
-## Rules
+## Dependencies
 
-- The certification map lists test case ids only. No test case title or
-  text is copied: the test case documents belong to the Open Charge
-  Alliance.
-- CitrineOS code is never changed. A gap goes into the discrepancy log.
+The standard library comes first. This module uses only these outside
+modules:
+
+| Module | Why |
+| --- | --- |
+| None yet | |
+
+## Documentation
+
+- [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp-conformance): the
+  API reference and the runnable examples.
+- [docs/](docs/README.md): design notes and architecture decision records.
+- [AGENTS.md](AGENTS.md): the commands and rules for people and coding
+  agents who change this repository.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). By opening a pull request you accept
+the [Contributor License Agreement](CLA.md).
+
+## License
+
+[MIT](LICENSE), copyright Alexis Sánchez.

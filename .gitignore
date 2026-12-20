@@ -1,3 +1,46 @@
-.cache/
-# Local rig runs. Add a recorded run with git add -f.
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+/bin/
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+
+# Reports of make test, make lint and the other make targets
+reports/
+*-benchmarks.txt
+
+# Go workspace file and caches
+go.work
+go.work.sum
+.cache
+.gocache
+
+# Local environment
+.env
+*.zip
+
+# Editors
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+*~
+.idea/
+.history/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# macOS
+.DS_Store
+
+# Agent working files
+.claude/
+
+# Local rig runs; a recorded run is added with git add -f
 results/*/*/
