@@ -1,1 +1,3 @@
 .cache/
+# Local rig runs. Add a recorded run with git add -f.
+results/*/*/
