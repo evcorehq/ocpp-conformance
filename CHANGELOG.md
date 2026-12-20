@@ -14,3 +14,9 @@ with the section names of Conventional Changelog. The project follows
   Central System, by profile, all "not started".
 - `discrepancies.md`: the empty discrepancy log, its columns and the rule
   that tells a simple discrepancy from a complex one.
+
+### Build System
+
+- Add the shared tooling of the evcore Go repositories: CI (lint, tests with
+  the race detector, API diff), Makefile, release script, docs layout,
+  AGENTS.md and the license files.
