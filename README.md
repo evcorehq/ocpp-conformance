@@ -66,7 +66,7 @@ Run the rig against CitrineOS v2.1.0 (needs Docker and Go):
 make rig-citrineos
 ```
 
-This starts CitrineOS v2.1.0, runs Octane's `station_boot_accepted` story
+This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
 against it, and stores the report in `results/citrineos-v2.1.0/`. The
 [rig README](rig/README.md) has the detail. Read
 [certification.md](certification.md) for the state of each test case.

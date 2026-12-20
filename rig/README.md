@@ -36,7 +36,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/station_boot_accepted.story` | Story files, relative to the Octane checkout |
+| `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story` | Story files, relative to the Octane checkout |
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
@@ -71,13 +71,12 @@ requests that change the rig. It uploads the report and the logs as the
 artifact `rig-citrineos-v2.1.0`. A recorded result is added to
 `results/citrineos-v2.1.0/` by pull request.
 
-## Why `station_boot_accepted`
+## The M0 story
 
-M0 needs one Octane story to pass through this rig. `boot_sequence_accepted`
-is the first choice, but Octane reads its BootNotification.conf interval
-from a field named `heartbeatInterval`. OCPP 1.6 section 6.4 names that
-field `interval`, so the story fails against any CSMS that follows the
-spec. Until Octane fixes that keyword, the rig runs `station_boot_accepted`.
+M0 needs one Octane story to pass through this rig: `boot_sequence_accepted`
+(test case TC_001 in [certification.md](../certification.md)). It runs after
+its prerequisite `station_connection_established`. `rig/run.sh` prints the
+report at the end, so the CI log holds the whole verdict.
 
 ## Update Octane
 
