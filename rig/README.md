@@ -40,7 +40,9 @@ Every command runs [run.sh](run.sh) for one target, which:
    connections;
 3. checks that the control adapter answers the control contract
    ([smoke-control.sh](smoke-control.sh));
-4. runs the stories against the target's OCPP-J endpoint;
+4. runs the stories against the target's OCPP-J endpoint, with the
+   control adapter as Octane's `--control-endpoint` when the target has
+   one, so the stories' operator steps reach the CSMS;
 5. stores the report in `results/<target>/<run id>/`
    (`octane.json` and `output.xml`);
 6. saves the target's logs in `.cache/rig/<target>/logs/` and
@@ -83,6 +85,9 @@ CitrineOS v2.1.0 accepts unknown stations on port 8081 and answers their
 BootNotification with `Accepted` (its defaults: `allowUnknownChargingStations`
 in `websocket-servers.json`, and `ocpp.unknownChargerStatus`). So the
 default stories need no control adapter and no seed data.
+
+[octane.yml](octane.yml) sets every parameter that Octane's OCPP 1.6
+stories declare, so any of them can run through the rig.
 
 The control adapter (`cmd/citrineos-adapter`) serves Octane's control
 contract (Octane ADR 0021) for the stories that need an operator step. It
