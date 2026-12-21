@@ -32,9 +32,11 @@ stories, same Octane commit) finds two differences:
 - `datatransfer_vendor_unknown`: CitrineOS answers `Rejected`, the engine
   `UnknownVendorId`, as section 4.3 requires (D-001).
 - `configuration_get_accepted`: CitrineOS sends GetConfiguration with
-  `"key": []`, the engine with no `key`. The story asks for no key, and
-  both forms are valid: `key` is optional (section 6.25), and the JSON
-  schema sets no minimum length on the array.
+  `"key": []`, the engine with no `key`. Both ask for the same thing. The
+  field is optional (section 6.23), and section 5.8 says: "If the list of
+  keys in the request PDU is empty or missing (it is optional), the Charge
+  Point SHALL return a list of all configuration settings in
+  GetConfiguration.conf."
 
 Every other story has the same status, the same message sequence and the
 same payloads once the free values are removed.
