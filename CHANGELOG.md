@@ -19,6 +19,9 @@ with the section names of Conventional Changelog. The project follows
   the station waits in the queue (it fails when none came within 27
   seconds); the Heartbeat the station sent meanwhile must be answered on
   the same socket once the core is back. `rig-engine.yml` runs it too.
+- The engine target pins the gateway at e00d8f7 and the core at 42ac81f,
+  their first merged programs, and the gateway waits until the core is
+  healthy.
 
 - The engine target of the rig: `rig/engine/compose.yaml` starts
   PostgreSQL 19, `ocpp-gateway`, the core (`ocpp`) and `reference-csms`,
