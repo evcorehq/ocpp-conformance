@@ -63,14 +63,17 @@ go get github.com/evcorehq/ocpp-conformance
 
 ## Usage
 
-Run the rig against CitrineOS v2.1.0 (needs Docker and Go):
+Run the end-to-end tests: the rig against CitrineOS v2.1.0 (needs Docker
+and Go):
 
 ```sh
-make rig-citrineos
+make test-e2e
 ```
 
 This starts CitrineOS v2.1.0, runs Octane's `boot_sequence_accepted` story
-against it, and stores the report in `results/citrineos-v2.1.0/`. The
+against it, stores the report in `results/citrineos-v2.1.0/` and fails
+unless every story passed. `make rig-citrineos` does the same run without
+the Go test around it. The
 [rig README](rig/README.md) has the detail. Read
 [certification.md](certification.md) for the state of each test case.
 
@@ -88,6 +91,8 @@ modules:
 - [pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp-conformance): the
   API reference and the runnable examples.
 - [docs/](docs/README.md): design notes and architecture decision records.
+- [docs/testing.md](docs/testing.md): the testing policy: the test
+  levels, what a change owes, and how to run each level.
 - [AGENTS.md](AGENTS.md): the commands and rules for people and coding
   agents who change this repository.
 

@@ -19,10 +19,17 @@ pins in `docker-compose.pin.yml`. The rig never changes CitrineOS code.
 Requirements: Docker with Docker Compose v2, Go, and Git.
 
 ```sh
-make rig-citrineos
+make test-e2e        # the end-to-end tests: every target, report checked
+make rig-citrineos   # the CitrineOS v2.1.0 run alone
 ```
 
-`make rig-citrineos` runs [run.sh](run.sh), which:
+The rig runs are the end-to-end tests of
+[docs/testing.md](../docs/testing.md). `make test-e2e` runs
+[rig_e2e_test.go](rig_e2e_test.go) (build tag `e2e`): one test per
+target, which runs [run.sh](run.sh) and then checks that the new report
+holds only passed stories. Plain `go test ./...` never runs it.
+
+Both commands run [run.sh](run.sh), which:
 
 1. builds Octane at the commit in [octane.commit](octane.commit);
 2. builds the control adapter, starts the target and waits until every
@@ -83,7 +90,8 @@ Every run starts from an empty database: the compose file has no volumes.
 
 The workflow
 [rig-citrineos.yml](../.github/workflows/rig-citrineos.yml) tests the
-control adapter (`go test -race`) and runs the rig. It runs by hand
+control adapter (`go test -race`) and runs the end-to-end tests
+(`make test-e2e`). It runs by hand
 (`workflow_dispatch`), every Monday at 05:00 UTC, and on pull requests
 that change the rig or the adapter. It uploads the report and the logs as
 the artifact `rig-citrineos-v2.1.0`. A recorded result is added to
