@@ -20,7 +20,8 @@ with the section names of Conventional Changelog. The project follows
   It provisions an id token with its status through the token API of the
   reference CSMS. Registering a station, the BootNotification answer and
   commands answer `501 not_supported` until the engine's 1.6 Command API
-  exists. The engine target runs it on port 8100.
+  exists. The engine target runs it on port 8100, and points the core's
+  `OCPP_DECIDER_ADDRESS` at the reference CSMS Decider (port 8082).
 - The `Dockerfile` builds either adapter, chosen with the build argument
   `ADAPTER` (default `citrineos-adapter`).
 - `rig/smoke-control.sh` accepts `501 not_supported` as well as 204 when

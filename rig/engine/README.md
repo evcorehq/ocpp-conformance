@@ -15,7 +15,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | `database` | `postgres:19` | The one database of the engine (engine ADR 0027). It also carries the queue between the gateway and the core (engine ADR 0011) |
 | `gateway` | [evcorehq/ocpp-gateway](https://github.com/evcorehq/ocpp-gateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
-| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its token API listens on port 8081 inside the rig network |
+| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its token API listens on port 8081 and its 1.6 Decider (gRPC) on port 8082, inside the rig network. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
 
 | Port on the host | What it is |
