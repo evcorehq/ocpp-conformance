@@ -64,11 +64,23 @@ RIG_OCPP_GATEWAY_REF=refs/pull/9/head make rig-engine  # an open pull request
 To move a pin, change the commit in `compose.yaml`, run `make rig-engine`
 and open a pull request with the new report.
 
+## The core-restart test
+
+`TestEngineKeepsSocketWhileCoreRestarts` (in
+[core_restart_e2e_test.go](../core_restart_e2e_test.go)) checks that a
+station keeps its socket while the core restarts (engine ADR 0030). Octane
+runs `station_heartbeat_after_idle`: the station boots, idles for a
+minute on its open connection, then sends a Heartbeat. Twenty seconds
+after the gateway opens port 9000, the test runs
+`docker compose restart core`. The story passes only if the socket stayed
+open and the Heartbeat after the restart got its answer.
+
 ## Run it
 
 ```sh
 make rig-engine                      # run the stories, store the report
 make test-e2e E2E_RUN=TestEngineStoriesPass   # the same, and check the report
+make test-e2e E2E_RUN=TestEngineKeepsSocketWhileCoreRestarts  # the core-restart test
 make rig-up RIG_TARGET=engine        # start the target and leave it running
 make rig-down RIG_TARGET=engine      # stop it and remove its data
 ```
