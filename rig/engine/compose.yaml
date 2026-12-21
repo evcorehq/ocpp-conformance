@@ -54,7 +54,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-461b6c96972f0daeb01a7890455b89430b99d9b0}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-42ac81fbbd12f4638a2d93fd54754917e639987c}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
@@ -70,7 +70,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-ea51bc71a8012273f55fac86ed407e057389526c}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-e00d8f75a9d8d2cb9917dd7397f4b11a17f4d77f}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -79,8 +79,10 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      # The core runs the migrations that create the queue tables, and its
+      # image has a health check.
       core:
-        condition: service_started
+        condition: service_healthy
     ports:
       - "9000:9000"
 

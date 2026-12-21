@@ -13,6 +13,16 @@ with the section names of Conventional Changelog. The project follows
 - `discrepancies.md`: D-002 (CitrineOS v2.1.0 answers every 1.6 schema
   fault with FormationViolation) and D-003 (it answers HTTP 401 to a
   station that reconnects at once), both simple.
+- `TestEngineKeepsSocketWhileCoreRestarts`: the end-to-end test of the
+  gateway's recovery rule. Octane holds a station on the gateway while the
+  test stops the engine's core, and starts it again only once a frame of
+  the station waits in the queue (it fails when none came within 27
+  seconds); the Heartbeat the station sent meanwhile must be answered on
+  the same socket once the core is back. `rig-engine.yml` runs it too.
+- The engine target pins the gateway at e00d8f7 and the core at 42ac81f,
+  their first merged programs, and the gateway waits until the core is
+  healthy.
+
 - The engine target of the rig: `rig/engine/compose.yaml` starts
   PostgreSQL 19, `ocpp-gateway`, the core (`ocpp`) and `reference-csms`,
   each built from its repository at a pinned commit, or at the ref in

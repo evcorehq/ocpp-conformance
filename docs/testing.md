@@ -229,16 +229,23 @@ CI runs the same commands. Run `make check` before pushing.
   `cmd/citrineos-adapter/main_functional_test.go` and
   `cmd/engine-adapter/main_functional_test.go` start each program on a
   real listener and stop it.
-- End-to-end tests: `rig/rig_e2e_test.go`, run by `make test-e2e`. Each
+- End-to-end tests: `rig/rig_e2e_test.go` and
+  `rig/core_restart_e2e_test.go`, run by `make test-e2e`. Each
   test runs `rig/run.sh` for one rig target: it starts the target in
   Docker, runs the Octane stories at the commit in `rig/octane.commit`
   over a real websocket, and checks that the stored report holds only
   passed stories. There is one test per target: the pinned CitrineOS
   v2.1.0 (`TestCitrineOSStoriesPass`) and the engine
-  (`TestEngineStoriesPass`). `make test-e2e E2E_RUN=<test>` runs one.
-  Plain `go test ./...` never runs them: the `rig` folder holds no other
-  Go file. CI runs each in its own workflow: `rig-citrineos.yml` and,
-  by hand until the engine passes, `rig-engine.yml`. `make rig-citrineos`
+  (`TestEngineStoriesPass`). `TestEngineKeepsSocketWhileCoreRestarts`
+  stops the engine's core while a station idles on the gateway, starts
+  it again only once a frame of the station waits in the queue (20 to 27
+  seconds), and checks that the Heartbeat the station sent meanwhile is
+  answered once the core is back, on the same socket (engine ADR 0030).
+  `make test-e2e E2E_RUN=<test>` runs one.
+  Plain `go test ./...` never runs them: every Go file in the `rig`
+  folder has the `e2e` build tag. CI runs each target in its own
+  workflow: `rig-citrineos.yml` and, by hand until the engine passes,
+  `rig-engine.yml`. `make rig-citrineos`
   and `make rig-engine` run the same script without the report check.
 - Fuzz targets: none yet. Owed: the control contract decodes API input
   (`control` request bodies); the change that next touches that decoding
