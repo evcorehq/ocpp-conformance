@@ -10,8 +10,10 @@ parameters:
   valid_idTag: "AABBCC"
   # idTag of RemoteStartTransaction.req (OCPP 1.6 section 6.33).
   idTag: "AABBCC"
-  # Provisioned with status Invalid, Expired and Blocked (section 7.2).
+  # Never provisioned: unknown to the CSMS, which answers Invalid
+  # (section 7.2).
   unknown_idTag: "UNKNOWN01"
+  # Provisioned with status Expired and Blocked (section 7.2).
   expired_idTag: "EXPIRED01"
   blocked_idTag: "BLOCKED01"
   connectionTimeOut: "30s"
