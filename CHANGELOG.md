@@ -10,10 +10,13 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
-- `results/engine`: the first recorded engine run (18f35c399d8ac2b6, local).
-  30 of the 31 stories in `certification.md` pass; TC_051 fails in its
-  prerequisite story. The Engine column of `certification.md` is set, with
-  the new value "passes, not compared".
+- `results/engine`: the first recorded engine run (18f35d75fc4cf83f, from
+  the `Rig engine` workflow). 34 of 36 stories pass; TC_051 fails in its
+  prerequisite story. `octane compare` against CitrineOS finds only D-001
+  and an empty GetConfiguration `key` list. The Engine column of
+  `certification.md` is set.
+- `rig-engine.yml` takes the inputs `stories` and `tests`. `rig/octane.commit`
+  moves to dcbc78b, where each story result carries its wire trace.
 - `discrepancies.md`: D-002 (CitrineOS v2.1.0 answers every 1.6 schema
   fault with FormationViolation) and D-003 (it answers HTTP 401 to a
   station that reconnects at once), both simple.
