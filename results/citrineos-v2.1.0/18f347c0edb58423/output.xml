@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="octane/0.1.0" generated="2026-12-21T13:26:10.198344" rpa="false" schemaversion="5">
+  <suite id="s1" name="OCTANE Conformance">
+    <test id="s1-t1" name="authorize_idtag_blocked (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">operator step done through the control contract: provision idTag &#34;BLOCKED01&#34; with status &#34;Blocked&#34;</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; sent Authorize (idTag=&#34;BLOCKED01&#34;, msgID=octane-authorize-2)</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Blocked&#34;</msg>
+        <msg time="2026-12-21T13:26:11.426378" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:11.426378" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:10.202289" elapsed="1.224089">operator step done through the control contract: provision idTag &#34;BLOCKED01&#34; with status &#34;Blocked&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent Authorize (idTag=&#34;BLOCKED01&#34;, msgID=octane-authorize-2)&#xA;station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Blocked&#34;&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t2" name="authorize_idtag_expired (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">operator step done through the control contract: provision idTag &#34;EXPIRED01&#34; with status &#34;Expired&#34;</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; sent Authorize (idTag=&#34;EXPIRED01&#34;, msgID=octane-authorize-2)</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Expired&#34;</msg>
+        <msg time="2026-12-21T13:26:12.521481" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:12.521481" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:11.426397" elapsed="1.095084">operator step done through the control contract: provision idTag &#34;EXPIRED01&#34; with status &#34;Expired&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent Authorize (idTag=&#34;EXPIRED01&#34;, msgID=octane-authorize-2)&#xA;station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Expired&#34;&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t3" name="authorize_idtag_invalid (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; sent Authorize (idTag=&#34;UNKNOWN01&#34;, msgID=octane-authorize-2)</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Invalid&#34;</msg>
+        <msg time="2026-12-21T13:26:13.646640" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:13.646640" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:12.521559" elapsed="1.125082">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent Authorize (idTag=&#34;UNKNOWN01&#34;, msgID=octane-authorize-2)&#xA;station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Invalid&#34;&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t4" name="connector_lock_faulted (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent Authorize (idTag=&#34;AABBCC&#34;, msgID=octane-authorize-4)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Faulted&#34; errorCode=&#34;ConnectorLockFailure&#34;</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:15.042714" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:15.042714" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:13.646685" elapsed="1.396029">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent Authorize (idTag=&#34;AABBCC&#34;, msgID=octane-authorize-4)&#xA;station &#34;CP01&#34; received Authorize.conf idTagInfo.status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Faulted&#34; errorCode=&#34;ConnectorLockFailure&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t5" name="connector_unlock_notsupported (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">operator step done through the control contract: ask the CSMS to send UnlockConnector to station &#34;CP01&#34; with payload {&#34;connectorId&#34;:1}</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; received UnlockConnector CALL (uniqueID=8dc26762-d963-4d5c-b3d0-5cf65f7e3379, connector=1)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; sent UnlockConnector.conf (uniqueID=8dc26762-d963-4d5c-b3d0-5cf65f7e3379, status=&#34;NotSupported&#34;)</msg>
+        <msg time="2026-12-21T13:26:16.271990" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:16.271990" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:15.042750" elapsed="1.229240">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;operator step done through the control contract: ask the CSMS to send UnlockConnector to station &#34;CP01&#34; with payload {&#34;connectorId&#34;:1}&#xA;station &#34;CP01&#34; received UnlockConnector CALL (uniqueID=8dc26762-d963-4d5c-b3d0-5cf65f7e3379, connector=1)&#xA;station &#34;CP01&#34; sent UnlockConnector.conf (uniqueID=8dc26762-d963-4d5c-b3d0-5cf65f7e3379, status=&#34;NotSupported&#34;)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t6" name="datatransfer_vendor_unknown (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:17.404008" level="ERROR">step &#34;the CSMS responds to DataTransfer with status \&#34;UnknownVendorId\&#34; within 30 seconds&#34;: ocpp16: station &#34;CP01&#34;: DataTransfer.conf status: want &#34;UnknownVendorId&#34;, got &#34;Rejected&#34;</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">station &#34;CP01&#34; sent DataTransfer (vendorId=&#34;org.example.octane.unknown&#34;, msgID=octane-datatransfer-2)</msg>
+        <msg time="2026-12-21T13:26:17.404008" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="FAIL" start="2026-12-21T13:26:17.404008" elapsed="0.000000"></status>
+      </kw>
+      <status status="FAIL" start="2026-12-21T13:26:16.272016" elapsed="1.131992">step &#34;the CSMS responds to DataTransfer with status \&#34;UnknownVendorId\&#34; within 30 seconds&#34;: ocpp16: station &#34;CP01&#34;: DataTransfer.conf status: want &#34;UnknownVendorId&#34;, got &#34;Rejected&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent DataTransfer (vendorId=&#34;org.example.octane.unknown&#34;, msgID=octane-datatransfer-2)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t7" name="station_subprotocol_negotiated (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:18.533100" level="WARN">station &#34;CP01&#34; offered subprotocols [ocpp0.1]: handshake did not complete: transport: subprotocol mismatch: requested [ocpp0.1], CSMS returned none</msg>
+        <msg time="2026-12-21T13:26:18.533100" level="WARN">station &#34;CP01&#34; offered subprotocols [ocpp0.1 ocpp1.6]: CSMS selected &#34;ocpp1.6&#34;</msg>
+        <msg time="2026-12-21T13:26:18.533100" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:18.533100" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:18.533100" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:18.533100" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:17.404033" elapsed="1.129067">station &#34;CP01&#34; offered subprotocols [ocpp0.1]: handshake did not complete: transport: subprotocol mismatch: requested [ocpp0.1], CSMS returned none&#xA;station &#34;CP01&#34; offered subprotocols [ocpp0.1 ocpp1.6]: CSMS selected &#34;ocpp1.6&#34;&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t8" name="transaction_cachedidtag_accepted (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-5)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; sent StopTransaction (transactionId=1, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-7)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; received StopTransaction.conf (accepted)</msg>
+        <msg time="2026-12-21T13:26:19.931230" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:19.931230" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:18.533128" elapsed="1.398102">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-5)&#xA;station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StopTransaction (transactionId=1, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-7)&#xA;station &#34;CP01&#34; received StopTransaction.conf (accepted)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t9" name="transaction_offline_accepted (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">waited 5s</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-4)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; sent StopTransaction (transactionId=2, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-5)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; received StopTransaction.conf (accepted)</msg>
+        <msg time="2026-12-21T13:26:26.223033" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:26.223033" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:19.931265" elapsed="6.291767">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected&#xA;waited 5s&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-4)&#xA;station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StopTransaction (transactionId=2, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-5)&#xA;station &#34;CP01&#34; received StopTransaction.conf (accepted)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t10" name="transaction_offlinestart_accepted (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">waited 5s</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-4)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; sent StopTransaction (transactionId=3, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-6)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; received StopTransaction.conf (accepted)</msg>
+        <msg time="2026-12-21T13:26:32.545969" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:32.545969" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:26.223054" elapsed="6.322915">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected&#xA;waited 5s&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-4)&#xA;station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StopTransaction (transactionId=3, meterStop=1000, reason=&#34;Local&#34;, msgID=octane-stoptransaction-6)&#xA;station &#34;CP01&#34; received StopTransaction.conf (accepted)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t11" name="transaction_offlinestart_deauthorized (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">waited 5s</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;UNKNOWN01&#34;, meterStart=0, msgID=octane-starttransaction-4)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Invalid&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StopTransaction (transactionId=1, meterStop=1000, reason=&#34;DeAuthorized&#34;, msgID=octane-stoptransaction-6)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StopTransaction.conf (accepted)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Finishing&#34;</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:38.978586" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:38.978586" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:32.546119" elapsed="6.432467">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected&#xA;waited 5s&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;UNKNOWN01&#34;, meterStart=0, msgID=octane-starttransaction-4)&#xA;station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Invalid&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StopTransaction (transactionId=1, meterStop=1000, reason=&#34;DeAuthorized&#34;, msgID=octane-stoptransaction-6)&#xA;station &#34;CP01&#34; received StopTransaction.conf (accepted)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Finishing&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t12" name="transaction_powerloss_stopped (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-5)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">waited 5s</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-7)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Finishing&#34;</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; sent StopTransaction (transactionId=4, meterStop=1000, reason=&#34;PowerLoss&#34;, msgID=octane-stoptransaction-10)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; received StopTransaction.conf (accepted)</msg>
+        <msg time="2026-12-21T13:26:45.490072" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:45.490072" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:38.978620" elapsed="6.511451">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Preparing&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StartTransaction (connector=1, idTag=&#34;AABBCC&#34;, meterStart=0, msgID=octane-starttransaction-5)&#xA;station &#34;CP01&#34; received StartTransaction.conf idTagInfo.status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Charging&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; disconnected&#xA;waited 5s&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-7)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Finishing&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;station &#34;CP01&#34; sent StopTransaction (transactionId=4, meterStop=1000, reason=&#34;PowerLoss&#34;, msgID=octane-stoptransaction-10)&#xA;station &#34;CP01&#34; received StopTransaction.conf (accepted)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <test id="s1-t13" name="transaction_remotestart_rejected (CP01)">
+      <kw name="findings" owner="octane">
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=0)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; received StatusNotification.conf (connector=1)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">operator step done through the control contract: ask the CSMS to send RemoteStartTransaction to station &#34;CP01&#34; with payload {&#34;connectorId&#34;:1,&#34;idTag&#34;:&#34;AABBCC&#34;}</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; received RemoteStartTransaction CALL (uniqueID=50bf71d0-a06d-41f2-98e6-078d9df27983, connector=1, idTag=&#34;AABBCC&#34;)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; sent RemoteStartTransaction.conf (uniqueID=50bf71d0-a06d-41f2-98e6-078d9df27983, status=&#34;Rejected&#34;)</msg>
+        <msg time="2026-12-21T13:26:46.749259" level="WARN">station &#34;CP01&#34; disconnected</msg>
+        <status status="PASS" start="2026-12-21T13:26:46.749259" elapsed="0.000000"></status>
+      </kw>
+      <status status="PASS" start="2026-12-21T13:26:45.490091" elapsed="1.259168">operator step done through the control contract: provision idTag &#34;AABBCC&#34; with status &#34;Accepted&#34;&#xA;station &#34;CP01&#34; connected via OCPP-J to ws://localhost:8081/CP01&#xA;OCPP-J handshake complete for station &#34;CP01&#34; (within 5s)&#xA;station &#34;CP01&#34; sent BootNotification (reason=&#34;PowerUp&#34;, msgID=octane-bootnotification-1)&#xA;station &#34;CP01&#34; received BootNotification.conf status=&#34;Accepted&#34;&#xA;station &#34;CP01&#34; sent StatusNotification connector=0 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=0)&#xA;station &#34;CP01&#34; sent StatusNotification connector=1 status=&#34;Available&#34;&#xA;station &#34;CP01&#34; received StatusNotification.conf (connector=1)&#xA;operator step done through the control contract: ask the CSMS to send RemoteStartTransaction to station &#34;CP01&#34; with payload {&#34;connectorId&#34;:1,&#34;idTag&#34;:&#34;AABBCC&#34;}&#xA;station &#34;CP01&#34; received RemoteStartTransaction CALL (uniqueID=50bf71d0-a06d-41f2-98e6-078d9df27983, connector=1, idTag=&#34;AABBCC&#34;)&#xA;station &#34;CP01&#34; sent RemoteStartTransaction.conf (uniqueID=50bf71d0-a06d-41f2-98e6-078d9df27983, status=&#34;Rejected&#34;)&#xA;station &#34;CP01&#34; disconnected</status>
+    </test>
+    <status status="FAIL" start="2026-12-21T13:26:10.198344" elapsed="36.550955"></status>
+  </suite>
+  <statistics>
+    <total>
+      <stat pass="12" fail="1" skip="0">All Tests</stat>
+    </total>
+    <tag></tag>
+    <suite>
+      <stat pass="12" fail="1" skip="0" id="s1" name="OCTANE Conformance">OCTANE Conformance</stat>
+    </suite>
+  </statistics>
+  <errors></errors>
+</robot>

@@ -3,8 +3,6 @@
 This file records every place where a target under test and the OCPP spec
 disagree. A target is CitrineOS (the behaviour baseline) or the engine.
 
-The log is empty: no discrepancy is known yet.
-
 ## The rule
 
 When CitrineOS and the spec disagree, the engine follows the spec. The
@@ -47,3 +45,4 @@ cover it instead.
 
 | Id | Date | Version | Spec reference | Target | What the spec says | What the target does | Kind | Test case | Story | State |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-001 | 2026-12-21 | 1.6 | OCPP 1.6 Edition 2, section 4.3 Data Transfer; section 7.23 DataTransferStatus | CitrineOS v2.1.0 | When the recipient has no implementation for the vendorId, it SHALL answer with status UnknownVendorId and no data | Answers a station's DataTransfer with an unknown vendorId with status Rejected | simple | TC_064 | `datatransfer_vendor_unknown` | open |
