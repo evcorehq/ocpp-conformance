@@ -7,6 +7,8 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 > stories yet. The gateway, the core and the reference CSMS are built in
 > M1. The control adapter provisions id tokens today; its other
 > operations answer `501 not_supported` until the 1.6 Command API exists.
+> The pinned reference CSMS does not serve the Decider yet, so the core
+> sends the spec fallback of each message (engine ADR 0017) until it does.
 
 ## Services
 
