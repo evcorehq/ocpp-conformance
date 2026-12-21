@@ -71,6 +71,7 @@ make rig-down RIG_TARGET=engine      # stop it and remove its data
 ```
 
 [target.env](target.env) sets the defaults of `rig/run.sh` for this
-target: the OCPP-J endpoint `ws://localhost:9000` and the control adapter
-`http://localhost:8100`. Every run starts from
-an empty database: the compose file has no volumes.
+target: the OCPP-J endpoint `ws://localhost:9000`, the control adapter
+`http://localhost:8100`, and `RIG_CONTROL_ALLOW_NOT_SUPPORTED=1`, so the
+smoke check passes while the adapter answers 501 for some operations.
+Every run starts from an empty database: the compose file has no volumes.
