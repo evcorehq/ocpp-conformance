@@ -241,8 +241,9 @@ CI runs the same commands. Run `make check` before pushing.
   checks that the station's Heartbeat is answered afterwards on the same
   socket (engine ADR 0030). `make test-e2e E2E_RUN=<test>` runs one.
   Plain `go test ./...` never runs them: every Go file in the `rig`
-  folder has the `e2e` build tag. CI runs each in its own workflow: `rig-citrineos.yml` and,
-  by hand until the engine passes, `rig-engine.yml`. `make rig-citrineos`
+  folder has the `e2e` build tag. CI runs each target in its own
+  workflow: `rig-citrineos.yml` and, by hand until the engine passes,
+  `rig-engine.yml`. `make rig-citrineos`
   and `make rig-engine` run the same script without the report check.
 - Fuzz targets: none yet. Owed: the control contract decodes API input
   (`control` request bodies); the change that next touches that decoding
