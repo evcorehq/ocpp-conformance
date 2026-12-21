@@ -237,9 +237,9 @@ CI runs the same commands. Run `make check` before pushing.
   passed stories. There is one test per target: the pinned CitrineOS
   v2.1.0 (`TestCitrineOSStoriesPass`) and the engine
   (`TestEngineStoriesPass`). `TestEngineKeepsSocketWhileCoreRestarts`
-  restarts the engine's core while a station idles on the gateway, and
-  checks that the station's Heartbeat is answered afterwards on the same
-  socket (engine ADR 0030). `make test-e2e E2E_RUN=<test>` runs one.
+  stops the engine's core for 20 seconds while a station idles on the
+  gateway, and checks that a Heartbeat the station sends meanwhile is
+  answered once the core is back, on the same socket (engine ADR 0030). `make test-e2e E2E_RUN=<test>` runs one.
   Plain `go test ./...` never runs them: every Go file in the `rig`
   folder has the `e2e` build tag. CI runs each target in its own
   workflow: `rig-citrineos.yml` and, by hand until the engine passes,

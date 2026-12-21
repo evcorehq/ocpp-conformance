@@ -4,6 +4,8 @@ package rig_test
 
 import (
 	"context"
+	"errors"
+	"fmt"
 	"net"
 	"os"
 	"os/exec"
@@ -21,9 +23,14 @@ const (
 	// gatewayAddress is the station listener of the engine target. The
 	// gateway opens it only once the core answers on the queue.
 	gatewayAddress = "localhost:9000"
-	// restartAfter is how long after the gateway opens the test restarts
-	// the core: the station has booted and idles by then.
-	restartAfter = 20 * time.Second
+	// stopAfter is how long after the gateway opens the test stops the
+	// core. The station has booted and idles by then; it sends its next
+	// Heartbeat about 60 seconds after the gateway opens, while the core
+	// is down.
+	stopAfter = 50 * time.Second
+	// downFor is how long the core stays down. It stays below the 30
+	// seconds after which the gateway closes the socket (engine ADR 0030).
+	downFor = 20 * time.Second
 	// pollEvery is how often the test checks the gateway listener.
 	pollEvery = 500 * time.Millisecond
 	// dialTimeout bounds one check of the gateway listener.
@@ -36,11 +43,13 @@ const (
 
 // TestEngineKeepsSocketWhileCoreRestarts checks the M1 recovery rule of
 // the gateway contract (engine ADR 0030): a station keeps its socket while
-// the core restarts, and its traffic resumes. Octane holds the station's
-// connection; the test restarts the core service while the station idles.
-// The story fails if the socket closes or if the Heartbeat after the
-// restart gets no answer. It does not run in parallel: t.Setenv forbids
-// it, and the rig targets listen on the same host ports.
+// the core is down, the gateway holds the station's CALL, and the core
+// answers it once it is back. Octane holds the station's connection; the
+// test stops the core service for 20 seconds, and the station sends a
+// Heartbeat while it is down. The story fails if the socket closes or if
+// that Heartbeat gets no answer within 30 seconds. It does not run in
+// parallel: t.Setenv forbids it, and the rig targets listen on the same
+// host ports.
 func TestEngineKeepsSocketWhileCoreRestarts(t *testing.T) {
 	t.Setenv("RIG_STORIES", idleStories)
 
@@ -61,15 +70,38 @@ func TestEngineKeepsSocketWhileCoreRestarts(t *testing.T) {
 		t.Errorf("restart the core: %v", err)
 	}
 
-	if !restarted.Load() {
-		t.Error("the core was not restarted during the run")
+	if err == nil && !restarted.Load() {
+		t.Error("the core was not stopped and started during the run")
 	}
 }
 
 // restartCoreWhenReady waits until the gateway accepts connections, then
-// restartAfter, then restarts the core service. It returns nil when ctx
-// ends first.
+// stopAfter, then stops the core service, waits downFor and starts it
+// again. It returns errCancelled when ctx ends first: the run ended before
+// the outage was over.
 func restartCoreWhenReady(ctx context.Context, restarted *atomic.Bool) error {
+	steps := []func(context.Context) error{
+		waitForGateway,
+		func(ctx context.Context) error { return pause(ctx, stopAfter) },
+		func(ctx context.Context) error { return compose(ctx, "stop") },
+		func(ctx context.Context) error { return pause(ctx, downFor) },
+		func(ctx context.Context) error { return compose(ctx, "start") },
+	}
+
+	for _, step := range steps {
+		err := step(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	restarted.Store(true)
+
+	return nil
+}
+
+// waitForGateway returns once the gateway accepts TCP connections.
+func waitForGateway(ctx context.Context) error {
 	ticker := time.NewTicker(pollEvery)
 	defer ticker.Stop()
 
@@ -81,33 +113,42 @@ func restartCoreWhenReady(ctx context.Context, restarted *atomic.Bool) error {
 		if err == nil {
 			_ = conn.Close()
 
-			break
+			return nil
 		}
 
 		select {
 		case <-ctx.Done():
-			return nil
+			return errCancelled
 		case <-ticker.C:
 		}
 	}
+}
 
+// errCancelled ends the restart when the run ends first.
+var errCancelled = errors.New("the run ended first")
+
+// pause waits for d, or returns errCancelled when ctx ends first.
+func pause(ctx context.Context, d time.Duration) error {
 	select {
 	case <-ctx.Done():
+		return errCancelled
+	case <-time.After(d):
 		return nil
-	case <-time.After(restartAfter):
 	}
+}
 
+// compose runs one docker compose command on the core service.
+func compose(ctx context.Context, command string) error {
+	//nolint:gosec // command is "stop" or "start", from this file
 	cmd := exec.CommandContext(ctx, "docker", "compose",
-		"--file", engineCompose, "restart", coreService)
+		"--file", engineCompose, command, coreService)
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
 
 	err := cmd.Run()
 	if err != nil {
-		return err //nolint:wrapcheck // the caller names the step
+		return fmt.Errorf("docker compose %s %s: %w", command, coreService, err)
 	}
-
-	restarted.Store(true)
 
 	return nil
 }

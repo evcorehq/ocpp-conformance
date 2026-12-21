@@ -67,12 +67,14 @@ and open a pull request with the new report.
 
 `TestEngineKeepsSocketWhileCoreRestarts` (in
 [core_restart_e2e_test.go](../core_restart_e2e_test.go)) checks that a
-station keeps its socket while the core restarts (engine ADR 0030). Octane
+station keeps its socket while the core is down (engine ADR 0030). Octane
 runs `station_heartbeat_after_idle`: the station boots, idles for a
-minute on its open connection, then sends a Heartbeat. Twenty seconds
-after the gateway opens port 9000, the test runs
-`docker compose restart core`. The story passes only if the socket stayed
-open and the Heartbeat after the restart got its answer.
+minute on its open connection, then sends a Heartbeat. Fifty seconds
+after the gateway opens port 9000, the test stops the core, and starts it
+again 20 seconds later. The station's Heartbeat reaches the gateway while
+the core is down. The story passes only if the socket stayed open and
+that Heartbeat got its answer once the core was back. The outage stays
+under the 30 seconds after which the gateway closes the socket.
 
 ## Run it
 

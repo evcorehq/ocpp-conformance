@@ -12,8 +12,9 @@ with the section names of Conventional Changelog. The project follows
 
 - `TestEngineKeepsSocketWhileCoreRestarts`: the end-to-end test of the
   gateway's recovery rule. Octane holds a station on the gateway while the
-  test restarts the engine's core; the station's next Heartbeat must be
-  answered on the same socket. `rig-engine.yml` runs it too.
+  test stops the engine's core for 20 seconds; a Heartbeat the station
+  sends meanwhile must be answered on the same socket once the core is
+  back. `rig-engine.yml` runs it too.
 
 - The engine target of the rig: `rig/engine/compose.yaml` starts
   PostgreSQL 19, `ocpp-gateway`, the core (`ocpp`) and `reference-csms`,
