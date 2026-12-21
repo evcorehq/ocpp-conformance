@@ -61,7 +61,7 @@ jobs:
           RIG_OCPP_REF: ${{ inputs.ocpp_ref }}
           RIG_OCPP_GATEWAY_REF: ${{ inputs.ocpp_gateway_ref }}
           RIG_REFERENCE_CSMS_REF: ${{ inputs.reference_csms_ref }}
-        run: make test-e2e E2E_RUN=TestEngineStoriesPass
+        run: make test-e2e E2E_RUN=TestEngine
 
       - name: Keep the report and the logs
         if: always()
