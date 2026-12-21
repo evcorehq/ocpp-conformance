@@ -19,8 +19,6 @@ parameters:
   connectionTimeOut: "30s"
   meterStart: "0"
   meterStop: "1000"
-  # Placeholder: the stop keyword uses the transactionId the CSMS assigned.
-  transactionId: "1"
   # Sampled value of MeterValues.req, in Wh (section 7.43).
   meterValue: "500"
   # ChangeConfiguration.req (section 5.3): a read-write Core key

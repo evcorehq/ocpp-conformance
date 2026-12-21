@@ -10,6 +10,14 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `results/citrineos-v2.1.0`: run 18f35d6e808fbf66 (local, with wire
+  traces) of the engine run's 36 stories at the pinned Octane commit. 33
+  pass; the rest are D-001 and the reservation stories. The CitrineOS
+  column of `certification.md` says "passes" for the 28 cases whose story
+  passed.
+- `certification.md`: TC_010, TC_011_1, TC_011_2, TC_012, TC_013, TC_014,
+  TC_019_1 and TC_019_2 name full stories, which pass on both targets;
+  their partial-coverage rows are gone.
 - `results/engine`: the first recorded engine run (18f35d75fc4cf83f, from
   the `Rig engine` workflow). 34 of 36 stories pass; TC_051 fails in its
   prerequisite story. `octane compare` against CitrineOS finds only D-001
@@ -99,6 +107,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- `rig/octane.yml` drops `transactionId`: no story at the pinned Octane
+  commit declares it.
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared
   template), the `make test-scripts` target and the CI job "Script tests",
   which the required checks now include.
