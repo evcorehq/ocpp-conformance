@@ -74,7 +74,7 @@ compare` checks the story status only, not the message sequence.
 | TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | passes, not compared |
 | TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | passes, not compared |
 | TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | passes, not compared |
-| TC_007 | Core | M | `transaction_cachedidtag_accepted` | story written | passes, not compared |
+| TC_007 | Core | M | `transaction_cachedidtag_accepted` | passes | passes, not compared |
 | TC_061 | Core | M | `cache_clear_accepted` | story written | passes, not compared |
 | TC_010 | Core | M | `transaction_remotestart_pluginfirst_accepted` | story written | story written |
 | TC_011_1 | Core | M | `transaction_remotestart_remotefirst_accepted` | story written | story written |
@@ -83,24 +83,24 @@ compare` checks the story status only, not the message sequence.
 | TC_013 | Core | M | `station_reset_hard_accepted` | story written | passes, not compared |
 | TC_014 | Core | M | `station_reset_soft_accepted` | story written | passes, not compared |
 | TC_017_1 | Core | M | `connector_unlock_accepted` | story written | passes, not compared |
-| TC_017_2 | Core | M | `connector_unlock_notsupported` | story written | passes, not compared |
+| TC_017_2 | Core | M | `connector_unlock_notsupported` | passes | passes, not compared |
 | TC_019_1 | Core | M | `configuration_get_accepted` | story written | passes, not compared |
 | TC_019_2 | Core | M | `configuration_getkey_accepted` | story written | story written |
 | TC_021 | Core | M | `configuration_change_accepted` | story written | passes, not compared |
-| TC_023_1 | Core | M | `authorize_idtag_invalid` | story written | passes, not compared |
-| TC_023_2 | Core | M | `authorize_idtag_expired` | story written | passes, not compared |
-| TC_023_3 | Core | M | `authorize_idtag_blocked` | story written | passes, not compared |
-| TC_024 | Core | M | `connector_lock_faulted` | story written | passes, not compared |
+| TC_023_1 | Core | M | `authorize_idtag_invalid` | passes | passes, not compared |
+| TC_023_2 | Core | M | `authorize_idtag_expired` | passes | passes, not compared |
+| TC_023_3 | Core | M | `authorize_idtag_blocked` | passes | passes, not compared |
+| TC_024 | Core | M | `connector_lock_faulted` | passes | passes, not compared |
 | TC_043_1 | Core | O | - | not started | not started |
 | TC_042_1 | Core | O | - | not started | not started |
-| TC_026 | Core | M | `transaction_remotestart_rejected` | story written | passes, not compared |
+| TC_026 | Core | M | `transaction_remotestart_rejected` | passes | passes, not compared |
 | TC_028 | Core | O | - | not started | not started |
 | TC_030 | Core | M | `connector_unlock_failed` | story written | passes, not compared |
 | TC_031 | Core | O | - | not started | not started |
-| TC_032_1 | Core | M | `transaction_powerloss_stopped` | story written | passes, not compared |
-| TC_037_1 | Core | M | `transaction_offlinestart_accepted` | story written | passes, not compared |
-| TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | story written | passes, not compared |
-| TC_039 | Core | M | `transaction_offline_accepted` | story written | passes, not compared |
+| TC_032_1 | Core | M | `transaction_powerloss_stopped` | passes | passes, not compared |
+| TC_037_1 | Core | M | `transaction_offlinestart_accepted` | passes | passes, not compared |
+| TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | passes | passes, not compared |
+| TC_039 | Core | M | `transaction_offline_accepted` | passes | passes, not compared |
 | TC_040_1 | Core | O | - | not started | not started |
 | TC_040_2 | Core | O | - | not started | not started |
 | TC_045_1 | Core | M | - | not started | not started |
@@ -118,7 +118,7 @@ compare` checks the story status only, not the message sequence.
 | TC_083 | Core | C | - | not started | not started |
 | TC_085 | Core | M | - | not started | not started |
 | TC_086 | Core | M | - | not started | not started |
-| TC_088 | Core | M | `station_subprotocol_negotiated` | story written | passes, not compared |
+| TC_088 | Core | M | `station_subprotocol_negotiated` | passes | passes, not compared |
 | TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | passes, not compared |
 | TC_042_2 | Core | M | - | not started | not started |
 | TC_043_3 | Core | M | - | not started | not started |
@@ -154,9 +154,9 @@ compare` checks the story status only, not the message sequence.
 
 ## Notes on single cases
 
-- TC_024, TC_064 and TC_088 need Octane keywords that are not on Octane
-  `master` yet (octane#27 and octane#29). The other ten stories use
-  existing keywords (octane#23).
+- The 13 stories for TC_007, TC_017_2, TC_023_1-3, TC_024, TC_026,
+  TC_032_1, TC_037_1, TC_037_3, TC_039, TC_064 and TC_088 are on Octane
+  `master` (octane#23, octane#27 and octane#29).
 - The offline cases (TC_037_1, TC_037_3, TC_039) and the power-loss case
   (TC_032_1) stay in the wire tier. The story drops the WebSocket and
   reconnects, then sends the frames the station queued. OCPP 1.6 section
@@ -172,9 +172,14 @@ compare` checks the story status only, not the message sequence.
 - Run `18f347c0edb58423`
   ([results/citrineos-v2.1.0/18f347c0edb58423/](results/citrineos-v2.1.0/18f347c0edb58423/))
   ran these 13 stories from the open Octane PRs: 12 passed and
-  `datatransfer_vendor_unknown` failed. The CitrineOS column moves to
-  "passes" only after a re-run at the merged Octane commit in
-  `rig/octane.commit`.
+  `datatransfer_vendor_unknown` failed.
+- Run `18f35d622aa77f47`
+  ([results/citrineos-v2.1.0/18f35d622aa77f47/](results/citrineos-v2.1.0/18f35d622aa77f47/))
+  re-ran these 13 stories at Octane `master` dcbc78b, the commit in
+  `rig/octane.commit`, with the helpers `station_connection_established`
+  and `station_boot_accepted`. 14 of 15 passed;
+  `datatransfer_vendor_unknown` failed (D-001). The CitrineOS column of
+  the other 12 cases is now "passes".
 - Run `18f35c8a78d5058e`
   ([results/citrineos-v2.1.0/18f35c8a78d5058e/](results/citrineos-v2.1.0/18f35c8a78d5058e/))
   ran the 32 stories of the engine run `18f35c399d8ac2b6` and the four

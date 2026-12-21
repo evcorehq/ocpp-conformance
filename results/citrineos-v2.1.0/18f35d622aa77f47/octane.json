@@ -1,0 +1,2019 @@
+{
+  "schemaVersion": 1,
+  "octaneVersion": "dev",
+  "runId": "18f35d622aa77f47",
+  "startedAt": "2026-12-21T20:02:32Z",
+  "finishedAt": "2026-12-21T20:03:11Z",
+  "summary": {
+    "total": 15,
+    "passed": 14,
+    "failed": 1,
+    "skipped": 0,
+    "cacheHits": 0
+  },
+  "stories": [
+    {
+      "testId": "authorize_idtag_blocked",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:32Z",
+      "finishedAt": "2026-12-21T20:02:33Z",
+      "durationMs": 1240,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"BLOCKED01\" with status \"Blocked\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received Authorize.conf idTagInfo.status=\"Blocked\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent Authorize (idTag=\"BLOCKED01\", msgID=octane-authorize-2)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:32.595Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-authorize-2",
+            "Authorize",
+            {
+              "idTag": "BLOCKED01"
+            }
+          ],
+          [
+            3,
+            "octane-authorize-2",
+            {
+              "idTagInfo": {
+                "status": "Blocked"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "authorize_idtag_expired",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:33Z",
+      "finishedAt": "2026-12-21T20:02:34Z",
+      "durationMs": 1137,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"EXPIRED01\" with status \"Expired\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received Authorize.conf idTagInfo.status=\"Expired\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent Authorize (idTag=\"EXPIRED01\", msgID=octane-authorize-2)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:33.734Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-authorize-2",
+            "Authorize",
+            {
+              "idTag": "EXPIRED01"
+            }
+          ],
+          [
+            3,
+            "octane-authorize-2",
+            {
+              "idTagInfo": {
+                "status": "Expired"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "authorize_idtag_invalid",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:34Z",
+      "finishedAt": "2026-12-21T20:02:35Z",
+      "durationMs": 1136,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received Authorize.conf idTagInfo.status=\"Invalid\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent Authorize (idTag=\"UNKNOWN01\", msgID=octane-authorize-2)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:34.865Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-authorize-2",
+            "Authorize",
+            {
+              "idTag": "UNKNOWN01"
+            }
+          ],
+          [
+            3,
+            "octane-authorize-2",
+            {
+              "idTagInfo": {
+                "status": "Invalid"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "connector_lock_faulted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:35Z",
+      "finishedAt": "2026-12-21T20:02:37Z",
+      "durationMs": 1379,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received Authorize.conf idTagInfo.status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent Authorize (idTag=\"AABBCC\", msgID=octane-authorize-4)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Faulted\" errorCode=\"ConnectorLockFailure\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Preparing\"",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:36.011Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:36.053485412Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:36.117287913Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-authorize-4",
+            "Authorize",
+            {
+              "idTag": "AABBCC"
+            }
+          ],
+          [
+            3,
+            "octane-authorize-4",
+            {
+              "idTagInfo": {
+                "status": "Accepted"
+              }
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-5",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Preparing",
+              "timestamp": "2026-12-21T20:02:36.239551975Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-5",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-6",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "ConnectorLockFailure",
+              "status": "Faulted",
+              "timestamp": "2026-12-21T20:02:36.29296412Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-6",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "connector_unlock_notsupported",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:37Z",
+      "finishedAt": "2026-12-21T20:02:38Z",
+      "durationMs": 1240,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: ask the CSMS to send UnlockConnector to station \"CP01\" with payload {\"connectorId\":1}",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received UnlockConnector CALL (uniqueID=720f3e3f-45b0-4fa8-b6a8-835d175e59db)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent UnlockConnector.conf (uniqueID=720f3e3f-45b0-4fa8-b6a8-835d175e59db)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:37.378Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:37.42521128Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:37.485417597Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "720f3e3f-45b0-4fa8-b6a8-835d175e59db",
+            "UnlockConnector",
+            {
+              "connectorId": 1
+            }
+          ],
+          [
+            3,
+            "720f3e3f-45b0-4fa8-b6a8-835d175e59db",
+            {
+              "status": "NotSupported"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "datatransfer_vendor_unknown",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "failed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:38Z",
+      "finishedAt": "2026-12-21T20:02:39Z",
+      "durationMs": 1133,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent DataTransfer (vendorId=\"org.example.octane.unknown\", msgID=octane-datatransfer-2)",
+          "severity": "info"
+        },
+        {
+          "message": "step \"the CSMS responds to DataTransfer with status \\\"UnknownVendorId\\\" within 30 seconds\": ocpp16: station \"CP01\": DataTransfer.conf status: want \"UnknownVendorId\", got \"Rejected\"",
+          "severity": "error"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:38.624Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-datatransfer-2",
+            "DataTransfer",
+            {
+              "vendorId": "org.example.octane.unknown"
+            }
+          ],
+          [
+            3,
+            "octane-datatransfer-2",
+            {
+              "status": "Rejected"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "station_boot_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:40Z",
+      "finishedAt": "2026-12-21T20:02:41Z",
+      "durationMs": 1074,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:40.772Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "station_connection_established",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:39Z",
+      "finishedAt": "2026-12-21T20:02:40Z",
+      "durationMs": 1020,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": []
+      }
+    },
+    {
+      "testId": "station_subprotocol_negotiated",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:41Z",
+      "finishedAt": "2026-12-21T20:02:42Z",
+      "durationMs": 1126,
+      "findings": [
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" offered subprotocols [ocpp0.1 ocpp1.6]: CSMS selected \"ocpp1.6\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" offered subprotocols [ocpp0.1]: handshake did not complete: transport: subprotocol mismatch: requested [ocpp0.1], CSMS returned none",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:41.900Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_cachedidtag_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:42Z",
+      "finishedAt": "2026-12-21T20:02:44Z",
+      "durationMs": 1397,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StartTransaction.conf idTagInfo.status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StopTransaction.conf (accepted)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StartTransaction (connector=1, idTag=\"AABBCC\", meterStart=0, msgID=octane-starttransaction-5)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Charging\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Preparing\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StopTransaction (transactionId=1, meterStop=1000, reason=\"Local\", msgID=octane-stoptransaction-7)",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:42.977Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:43.021449635Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:43.077631796Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-4",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Preparing",
+              "timestamp": "2026-12-21T20:02:43.133671127Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-4",
+            {}
+          ],
+          [
+            2,
+            "octane-starttransaction-5",
+            "StartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "AABBCC",
+              "meterStart": 0,
+              "timestamp": "2026-12-21T20:02:43.193618234Z"
+            }
+          ],
+          [
+            3,
+            "octane-starttransaction-5",
+            {
+              "idTagInfo": {
+                "status": "Accepted"
+              },
+              "transactionId": 1
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-6",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Charging",
+              "timestamp": "2026-12-21T20:02:43.257187221Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-6",
+            {}
+          ],
+          [
+            2,
+            "octane-stoptransaction-7",
+            "StopTransaction",
+            {
+              "meterStop": 1000,
+              "reason": "Local",
+              "timestamp": "2026-12-21T20:02:43.309511069Z",
+              "transactionId": 1
+            }
+          ],
+          [
+            3,
+            "octane-stoptransaction-7",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_offline_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:44Z",
+      "finishedAt": "2026-12-21T20:02:50Z",
+      "durationMs": 6295,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StartTransaction.conf idTagInfo.status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StopTransaction.conf (accepted)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StartTransaction (connector=1, idTag=\"AABBCC\", meterStart=0, msgID=octane-starttransaction-4)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StopTransaction (transactionId=2, meterStop=1000, reason=\"Local\", msgID=octane-stoptransaction-5)",
+          "severity": "info"
+        },
+        {
+          "message": "waited 5s",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:44.386Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:44.430367437Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:44.485207741Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-starttransaction-4",
+            "StartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "AABBCC",
+              "meterStart": 0,
+              "timestamp": "2026-12-21T20:02:49.555823473Z"
+            }
+          ],
+          [
+            3,
+            "octane-starttransaction-4",
+            {
+              "idTagInfo": {
+                "status": "Accepted"
+              },
+              "transactionId": 2
+            }
+          ],
+          [
+            2,
+            "octane-stoptransaction-5",
+            "StopTransaction",
+            {
+              "meterStop": 1000,
+              "reason": "Local",
+              "timestamp": "2026-12-21T20:02:49.618515624Z",
+              "transactionId": 2
+            }
+          ],
+          [
+            3,
+            "octane-stoptransaction-5",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_offlinestart_accepted",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:50Z",
+      "finishedAt": "2026-12-21T20:02:56Z",
+      "durationMs": 6341,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StartTransaction.conf idTagInfo.status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StopTransaction.conf (accepted)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StartTransaction (connector=1, idTag=\"AABBCC\", meterStart=0, msgID=octane-starttransaction-4)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Charging\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StopTransaction (transactionId=3, meterStop=1000, reason=\"Local\", msgID=octane-stoptransaction-6)",
+          "severity": "info"
+        },
+        {
+          "message": "waited 5s",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:50.678Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:50.717552125Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:50.774329491Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-starttransaction-4",
+            "StartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "AABBCC",
+              "meterStart": 0,
+              "timestamp": "2026-12-21T20:02:55.848727425Z"
+            }
+          ],
+          [
+            3,
+            "octane-starttransaction-4",
+            {
+              "idTagInfo": {
+                "status": "Accepted"
+              },
+              "transactionId": 3
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-5",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Charging",
+              "timestamp": "2026-12-21T20:02:55.909301504Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-5",
+            {}
+          ],
+          [
+            2,
+            "octane-stoptransaction-6",
+            "StopTransaction",
+            {
+              "meterStop": 1000,
+              "reason": "Local",
+              "timestamp": "2026-12-21T20:02:55.965357991Z",
+              "transactionId": 3
+            }
+          ],
+          [
+            3,
+            "octane-stoptransaction-6",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_offlinestart_deauthorized",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:02:56Z",
+      "finishedAt": "2026-12-21T20:03:03Z",
+      "durationMs": 6377,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StartTransaction.conf idTagInfo.status=\"Invalid\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StopTransaction.conf (accepted)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StartTransaction (connector=1, idTag=\"UNKNOWN01\", meterStart=0, msgID=octane-starttransaction-4)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Charging\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Finishing\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StopTransaction (transactionId=0, meterStop=1000, reason=\"DeAuthorized\", msgID=octane-stoptransaction-6)",
+          "severity": "info"
+        },
+        {
+          "message": "waited 5s",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:02:57.009Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:57.049258108Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:02:57.105244272Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-starttransaction-4",
+            "StartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "UNKNOWN01",
+              "meterStart": 0,
+              "timestamp": "2026-12-21T20:03:02.192093056Z"
+            }
+          ],
+          [
+            3,
+            "octane-starttransaction-4",
+            {
+              "idTagInfo": {
+                "status": "Invalid"
+              },
+              "transactionId": 0
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-5",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Charging",
+              "timestamp": "2026-12-21T20:03:02.222735283Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-5",
+            {}
+          ],
+          [
+            2,
+            "octane-stoptransaction-6",
+            "StopTransaction",
+            {
+              "meterStop": 1000,
+              "reason": "DeAuthorized",
+              "timestamp": "2026-12-21T20:03:02.286920428Z",
+              "transactionId": 0
+            }
+          ],
+          [
+            3,
+            "octane-stoptransaction-6",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-7",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Finishing",
+              "timestamp": "2026-12-21T20:03:02.298478362Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-7",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_powerloss_stopped",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:03:03Z",
+      "finishedAt": "2026-12-21T20:03:09Z",
+      "durationMs": 6570,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StartTransaction.conf idTagInfo.status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StopTransaction.conf (accepted)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-7)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StartTransaction (connector=1, idTag=\"AABBCC\", meterStart=0, msgID=octane-starttransaction-5)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Charging\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Finishing\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Preparing\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StopTransaction (transactionId=4, meterStop=1000, reason=\"PowerLoss\", msgID=octane-stoptransaction-10)",
+          "severity": "info"
+        },
+        {
+          "message": "waited 5s",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:03:03.396Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:03:03.44131274Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:03:03.49729128Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-4",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Preparing",
+              "timestamp": "2026-12-21T20:03:03.553192781Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-4",
+            {}
+          ],
+          [
+            2,
+            "octane-starttransaction-5",
+            "StartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "AABBCC",
+              "meterStart": 0,
+              "timestamp": "2026-12-21T20:03:03.608776648Z"
+            }
+          ],
+          [
+            3,
+            "octane-starttransaction-5",
+            {
+              "idTagInfo": {
+                "status": "Accepted"
+              },
+              "transactionId": 4
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-6",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Charging",
+              "timestamp": "2026-12-21T20:03:03.664773638Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-6",
+            {}
+          ],
+          [
+            2,
+            "octane-bootnotification-7",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-7",
+            {
+              "currentTime": "2026-12-21T20:03:08.746Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-8",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:03:08.794101998Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-8",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-9",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Finishing",
+              "timestamp": "2026-12-21T20:03:08.853381156Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-9",
+            {}
+          ],
+          [
+            2,
+            "octane-stoptransaction-10",
+            "StopTransaction",
+            {
+              "meterStop": 1000,
+              "reason": "PowerLoss",
+              "timestamp": "2026-12-21T20:03:08.913424947Z",
+              "transactionId": 4
+            }
+          ],
+          [
+            3,
+            "octane-stoptransaction-10",
+            {}
+          ]
+        ]
+      }
+    },
+    {
+      "testId": "transaction_remotestart_rejected",
+      "scopeKey": "CP01",
+      "ocppVersion": "1.6",
+      "status": "passed",
+      "cacheStatus": "bypassed",
+      "startedAt": "2026-12-21T20:03:09Z",
+      "finishedAt": "2026-12-21T20:03:11Z",
+      "durationMs": 1248,
+      "findings": [
+        {
+          "message": "OCPP-J handshake complete for station \"CP01\" (within 5s)",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: ask the CSMS to send RemoteStartTransaction to station \"CP01\" with payload {\"connectorId\":1,\"idTag\":\"AABBCC\"}",
+          "severity": "info"
+        },
+        {
+          "message": "operator step done through the control contract: provision idTag \"AABBCC\" with status \"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" connected via OCPP-J to ws://localhost:8081/CP01",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" disconnected",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received BootNotification.conf status=\"Accepted\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received RemoteStartTransaction CALL (uniqueID=2e9075b2-d498-4a88-8968-83311d4300a5)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=0)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" received StatusNotification.conf (connector=1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent BootNotification (reason=\"PowerUp\", msgID=octane-bootnotification-1)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent RemoteStartTransaction.conf (uniqueID=2e9075b2-d498-4a88-8968-83311d4300a5)",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=0 status=\"Available\"",
+          "severity": "info"
+        },
+        {
+          "message": "station \"CP01\" sent StatusNotification connector=1 status=\"Available\"",
+          "severity": "info"
+        }
+      ],
+      "tracePresent": true,
+      "trace": {
+        "frames": [
+          [
+            2,
+            "octane-bootnotification-1",
+            "BootNotification",
+            {
+              "chargePointModel": "OCTANE",
+              "chargePointVendor": "EVCore"
+            }
+          ],
+          [
+            3,
+            "octane-bootnotification-1",
+            {
+              "currentTime": "2026-12-21T20:03:09.964Z",
+              "interval": 60,
+              "status": "Accepted"
+            }
+          ],
+          [
+            2,
+            "octane-statusnotification-2",
+            "StatusNotification",
+            {
+              "connectorId": 0,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:03:10.009374272Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-2",
+            {}
+          ],
+          [
+            2,
+            "octane-statusnotification-3",
+            "StatusNotification",
+            {
+              "connectorId": 1,
+              "errorCode": "NoError",
+              "status": "Available",
+              "timestamp": "2026-12-21T20:03:10.069266695Z"
+            }
+          ],
+          [
+            3,
+            "octane-statusnotification-3",
+            {}
+          ],
+          [
+            2,
+            "2e9075b2-d498-4a88-8968-83311d4300a5",
+            "RemoteStartTransaction",
+            {
+              "connectorId": 1,
+              "idTag": "AABBCC"
+            }
+          ],
+          [
+            3,
+            "2e9075b2-d498-4a88-8968-83311d4300a5",
+            {
+              "status": "Rejected"
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}
