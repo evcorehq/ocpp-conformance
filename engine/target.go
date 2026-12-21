@@ -150,20 +150,52 @@ func (t *Target) SendCommand(
 	return nil
 }
 
+// The error texts of the reference CSMS command API that SendCommand
+// tells apart. Its answers carry them as {"error": "..."}.
+const (
+	// csmsNoAction is the 404 for an action the API does not know.
+	csmsNoAction = "no such action"
+	// csmsEngineFailed is the 502 for an engine error other than the
+	// station's CALLERROR; the CALL may never have been sent.
+	csmsEngineFailed = "engine failed"
+)
+
 // commandError maps an answer of the reference CSMS command API to the
 // control errors. A CALLERROR (502) or no answer (504) from the station
-// still means the CSMS sent the CALL, so neither is an error here.
+// still means the CSMS sent the CALL, so neither is an error here. A 502
+// "engine failed" may mean no CALL went out, so it is a refusal. A 404
+// is "not supported" only for an unknown action: a 404 for an unknown
+// route means a wrong URL or an old reference CSMS, so it must not pass
+// for a skipped story.
 func commandError(status int, answer []byte) error {
-	switch status {
-	case http.StatusOK, http.StatusBadGateway, http.StatusGatewayTimeout:
+	reason := errorText(answer)
+
+	switch {
+	case status == http.StatusOK, status == http.StatusGatewayTimeout,
+		status == http.StatusBadGateway && reason != csmsEngineFailed:
 		return nil
-	case http.StatusNotFound:
+	case status == http.StatusNotFound && reason == csmsNoAction:
 		return fmt.Errorf("%w: the reference CSMS cannot send this action: %s",
 			control.ErrNotSupported, answer)
+	case status == http.StatusNotFound:
+		return fmt.Errorf("%w: the reference CSMS has no command API here: %s",
+			control.ErrCSMSUnavailable, answer)
 	default:
 		return fmt.Errorf("%w: status %d: %s",
 			control.ErrCSMSRefused, status, answer)
 	}
+}
+
+// errorText returns the "error" member of an error answer, or "" when the
+// answer has none.
+func errorText(answer []byte) string {
+	var body struct {
+		Error string `json:"error"`
+	}
+
+	_ = json.Unmarshal(answer, &body)
+
+	return body.Error
 }
 
 // tokenError maps an answer of the token API to the control errors.

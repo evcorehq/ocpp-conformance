@@ -25,8 +25,13 @@ with the section names of Conventional Changelog. The project follows
 - The engine adapter sends commands through the operator commands of the
   reference CSMS. It answers once no early refusal came within 2 seconds
   and lets the request finish in the background, since the station
-  answers the CALL only after the control call returns. Its setting
-  `REFERENCE_CSMS_TOKEN_API_URL` is now `REFERENCE_CSMS_URL`.
+  answers the CALL only after the control call returns. An unknown action
+  answers `501 not_supported`; an unknown route (a wrong URL or an older
+  reference CSMS) answers `503 csms_unavailable`, so it never passes for a
+  skipped story; "engine failed" answers `502 csms_refused`. Its setting
+  `REFERENCE_CSMS_TOKEN_API_URL` is now `REFERENCE_CSMS_URL`. The engine
+  target pins the reference CSMS at a21519a and sets
+  `OCPP_OPERATOR_API_LISTEN_ADDRESS`.
 - The `Dockerfile` builds either adapter, chosen with the build argument
   `ADAPTER` (default `citrineos-adapter`).
 - `rig/smoke-control.sh` accepts `501 not_supported` as well as 204 when

@@ -87,10 +87,10 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-e8edc4bba5f528d1a489cab930935a8e30889a67}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-a21519abd73cd16d6868fa1b3a4d544b1f850eb8}"
     environment:
       OCPP_DATABASE_URL: *database-url
-      OCPP_TOKEN_API_LISTEN_ADDRESS: ":8081"
+      OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
       OCPP_DECIDER_LISTEN_ADDRESS: ":8082"
       # The engine's Command API, where the operator commands go.
       OCPP_ENGINE_API_ADDRESS: "core:8080"

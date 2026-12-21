@@ -31,6 +31,7 @@ const (
 type commandAPI struct {
 	release chan struct{}
 	seen    chan string
+	body    string
 	status  int
 }
 
@@ -39,6 +40,7 @@ func newCommandAPI(status int, release chan struct{}) *commandAPI {
 		release: release,
 		seen:    make(chan string, commandBuffer),
 		status:  status,
+		body:    "",
 	}
 }
 
@@ -54,6 +56,7 @@ func (api *commandAPI) ServeHTTP(
 	}
 
 	writer.WriteHeader(api.status)
+	_, _ = io.WriteString(writer, api.body)
 }
 
 type outcome struct {
@@ -182,19 +185,52 @@ func TestSendCommandSentButNotConfirmed(t *testing.T) {
 func TestSendCommandEarlyErrors(t *testing.T) {
 	t.Parallel()
 
-	cases := map[int]error{
-		http.StatusNotFound:           control.ErrNotSupported,
-		http.StatusBadRequest:         control.ErrCSMSRefused,
-		http.StatusServiceUnavailable: control.ErrCSMSRefused,
+	cases := []struct {
+		want   error
+		body   string
+		status int
+	}{
+		{
+			want:   control.ErrNotSupported,
+			body:   `{"error":"no such action"}`,
+			status: http.StatusNotFound,
+		},
+		{
+			want:   control.ErrCSMSUnavailable,
+			body:   `{"error":"no such route"}`,
+			status: http.StatusNotFound,
+		},
+		{
+			want:   control.ErrCSMSUnavailable,
+			body:   "",
+			status: http.StatusNotFound,
+		},
+		{
+			want:   control.ErrCSMSRefused,
+			body:   `{"error":"engine failed"}`,
+			status: http.StatusBadGateway,
+		},
+		{
+			want:   control.ErrCSMSRefused,
+			body:   `{"error":"bad payload"}`,
+			status: http.StatusBadRequest,
+		},
+		{
+			want:   control.ErrCSMSRefused,
+			body:   `{"error":"not connected"}`,
+			status: http.StatusServiceUnavailable,
+		},
 	}
 
-	for status, want := range cases {
-		api := newCommandAPI(status, nil)
+	for _, test := range cases {
+		api := newCommandAPI(test.status, nil)
+		api.body = test.body
 		target := newCommandTarget(t, api, make(chan outcome, commandBuffer))
 
 		err := sendReset(t, target, stationID)
-		if !errors.Is(err, want) {
-			t.Errorf("status %d: "+errFmt, status, err, want)
+		if !errors.Is(err, test.want) {
+			t.Errorf("status %d %s: "+errFmt, test.status, test.body, err,
+				test.want)
 		}
 	}
 }

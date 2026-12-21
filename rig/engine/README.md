@@ -38,7 +38,7 @@ operation.
 | Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status alone. An `expiryDate` or a `parentIdTag` gets `501 not_supported`: the token table stores a status only |
 | Register a station | Engine API | `501 not_supported` until the engine has one |
 | Set the BootNotification answer | Reference CSMS | `501 not_supported` until the reference CSMS has one |
-| Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns |
+| Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
 
 The gateway runs with the fixed node id `rig-gateway-1`
 (`OCPP_GATEWAY_ID`), so it keeps its id when its container restarts
