@@ -22,12 +22,12 @@ const (
 	// targetEngine is the rig target of the engine: the gateway, the
 	// core, the reference CSMS and PostgreSQL 19.
 	targetEngine = "engine"
-	runScript       = "run.sh"
-	resultsDir      = "../results"
-	reportFile      = "octane.json"
-	noStories       = 0
-	oneReport       = 1
-	first           = 0
+	runScript    = "run.sh"
+	resultsDir   = "../results"
+	reportFile   = "octane.json"
+	noStories    = 0
+	oneReport    = 1
+	first        = 0
 )
 
 // report is the part of Octane's run report (octane.json) the tests read.

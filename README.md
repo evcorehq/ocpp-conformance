@@ -43,11 +43,13 @@ own adapter here, so no CSMS carries test-only code.
 | [control/](control/doc.go) | Go package that serves Octane's control contract for any CSMS, given a CSMS-specific target |
 | [citrineos/](citrineos/doc.go) | The CitrineOS v2.1.0 target of the control contract, through CitrineOS's public REST and GraphQL APIs |
 | [cmd/citrineos-adapter/](cmd/citrineos-adapter/main.go) | The control adapter program for CitrineOS; the rig runs it next to CitrineOS |
+| [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of the reference CSMS |
+| [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
-Still to come: the engine's control adapter, a passing engine run, and the
-draft PICS. The engine target starts today, but the engine does not pass
-the stories yet.
+Still to come: a passing engine run, the engine adapter's operations that
+wait for the 1.6 Command API, and the draft PICS. The engine target starts
+today, but the engine does not pass the stories yet.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
