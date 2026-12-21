@@ -23,6 +23,14 @@ on:
         description: "Git ref of evcorehq/reference-csms (empty: the pinned commit)"
         required: false
         default: ""
+      stories:
+        description: "Story paths in Octane, space separated (empty: the rig default)"
+        required: false
+        default: ""
+      tests:
+        description: "Regular expression of the end-to-end tests to run"
+        required: false
+        default: "TestEngine"
 
 permissions:
   contents: read
@@ -61,7 +69,15 @@ jobs:
           RIG_OCPP_REF: ${{ inputs.ocpp_ref }}
           RIG_OCPP_GATEWAY_REF: ${{ inputs.ocpp_gateway_ref }}
           RIG_REFERENCE_CSMS_REF: ${{ inputs.reference_csms_ref }}
-        run: make test-e2e E2E_RUN=TestEngine
+          RIG_STORIES_INPUT: ${{ inputs.stories }}
+          E2E_RUN: ${{ inputs.tests || 'TestEngine' }}
+        # RIG_STORIES is set only when the input is not empty: an empty
+        # value would replace the rig default with no story.
+        run: |
+          if [[ -n "${RIG_STORIES_INPUT}" ]]; then
+            export RIG_STORIES="${RIG_STORIES_INPUT}"
+          fi
+          make test-e2e E2E_RUN="${E2E_RUN}"
 
       - name: Keep the report and the logs
         if: always()
