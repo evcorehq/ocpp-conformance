@@ -54,7 +54,7 @@ with the section names of Conventional Changelog. The project follows
   logged, so no CSMS-initiated story could pass against CitrineOS.
 - `rig/octane.yml` sets every parameter of Octane's OCPP 1.6 stories:
   `idTag`, `unknown_idTag`, `expired_idTag`, `blocked_idTag`,
-  `transactionId`, `meterValue`, `key` and `value` are new.
+  `meterValue`, `key` and `value` are new.
 
 ### Build System
 
