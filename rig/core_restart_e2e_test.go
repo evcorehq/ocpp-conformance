@@ -9,6 +9,8 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strconv"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -28,9 +30,17 @@ const (
 	// Heartbeat about 60 seconds after the gateway opens, while the core
 	// is down.
 	stopAfter = 50 * time.Second
-	// downFor is how long the core stays down. It stays below the 30
-	// seconds after which the gateway closes the socket (engine ADR 0030).
+	// downFor is how long the core stays down at least.
 	downFor = 20 * time.Second
+	// maxDownFor is how long the core may stay down while the test waits
+	// for the station's frame to reach the queue. It stays below the 30
+	// seconds after which the gateway closes the socket (engine ADR 0030).
+	maxDownFor = 27 * time.Second
+	// stationKey is the queue key of the story's station CP01: its
+	// identity in lower case (engine ADR 0027).
+	stationKey = "cp01"
+	// databaseService is the compose service of PostgreSQL.
+	databaseService = "database"
 	// pollEvery is how often the test checks the gateway listener.
 	pollEvery = 500 * time.Millisecond
 	// dialTimeout bounds one check of the gateway listener.
@@ -39,17 +49,21 @@ const (
 	engineCompose = "engine/compose.yaml"
 	// coreService is the compose service of the core.
 	coreService = "core"
+	// noFrames is the count of held frames when none waits.
+	noFrames = 0
 )
 
 // TestEngineKeepsSocketWhileCoreRestarts checks the M1 recovery rule of
 // the gateway contract (engine ADR 0030): a station keeps its socket while
 // the core is down, the gateway holds the station's CALL, and the core
 // answers it once it is back. Octane holds the station's connection; the
-// test stops the core service for 20 seconds, and the station sends a
-// Heartbeat while it is down. The story fails if the socket closes or if
-// that Heartbeat gets no answer within 30 seconds. It does not run in
-// parallel: t.Setenv forbids it, and the rig targets listen on the same
-// host ports.
+// test stops the core service for 20 to 27 seconds, and the station sends
+// a Heartbeat while it is down. The test starts the core again only once
+// a frame of the station waits in the queue, and fails when none came
+// while the core was down: then no CALL was held. The story fails if the
+// socket closes or if that Heartbeat gets no answer within 30 seconds.
+// It does not run in parallel: t.Setenv forbids it, and the rig targets
+// listen on the same host ports.
 func TestEngineKeepsSocketWhileCoreRestarts(t *testing.T) {
 	t.Setenv("RIG_STORIES", idleStories)
 
@@ -76,28 +90,99 @@ func TestEngineKeepsSocketWhileCoreRestarts(t *testing.T) {
 }
 
 // restartCoreWhenReady waits until the gateway accepts connections, then
-// stopAfter, then stops the core service, waits downFor and starts it
-// again. It returns errCancelled when ctx ends first: the run ended before
-// the outage was over.
+// stopAfter, then stops the core service. It starts the core again once it
+// has been down downFor and a frame of the station waits in the queue, or
+// at maxDownFor. It returns errCancelled when ctx ends first: the run ended
+// before the outage was over, and errNoHeldFrame when the station sent
+// nothing while the core was down.
 func restartCoreWhenReady(ctx context.Context, restarted *atomic.Bool) error {
-	steps := []func(context.Context) error{
-		waitForGateway,
-		func(ctx context.Context) error { return pause(ctx, stopAfter) },
-		func(ctx context.Context) error { return compose(ctx, "stop") },
-		func(ctx context.Context) error { return pause(ctx, downFor) },
-		func(ctx context.Context) error { return compose(ctx, "start") },
+	err := waitForGateway(ctx)
+	if err == nil {
+		err = pause(ctx, stopAfter)
 	}
 
-	for _, step := range steps {
-		err := step(ctx)
-		if err != nil {
-			return err
-		}
+	if err != nil {
+		return err
+	}
+
+	stoppedAt := time.Now()
+
+	err = compose(ctx, "stop")
+	if err != nil {
+		return err
+	}
+
+	held := waitForHeldFrame(ctx, stoppedAt)
+
+	err = compose(ctx, "start")
+	if err != nil {
+		return err
+	}
+
+	if held != nil {
+		return held
 	}
 
 	restarted.Store(true)
 
 	return nil
+}
+
+// errNoHeldFrame means no frame of the station reached the queue while the
+// core was down, so the run tested no held CALL.
+var errNoHeldFrame = errors.New(
+	"no frame of the station waited in the queue while the core was down")
+
+// waitForHeldFrame waits until the core has been down downFor, then until
+// a frame that the station sent after stoppedAt waits in the queue. It
+// gives up at maxDownFor with errNoHeldFrame.
+func waitForHeldFrame(ctx context.Context, stoppedAt time.Time) error {
+	err := pause(ctx, downFor)
+	if err != nil {
+		return err
+	}
+
+	deadline := stoppedAt.Add(maxDownFor)
+
+	for heldFrames(ctx, stoppedAt) == noFrames {
+		if time.Now().After(deadline) {
+			return errNoHeldFrame
+		}
+
+		err = pause(ctx, pollEvery)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// heldFrames counts the messages of the station that the gateway put in
+// the queue for the core since the time since. A failed query counts as
+// none.
+func heldFrames(ctx context.Context, since time.Time) int {
+	query := "SELECT count(*) FROM queue_message WHERE to_core" +
+		" AND station_key = '" + stationKey + "'" +
+		" AND published_at >= '" + since.UTC().Format(time.RFC3339Nano) + "'"
+
+	//nolint:gosec // every argument is a constant of this file or a time
+	cmd := exec.CommandContext(ctx, "docker", "compose",
+		"--file", engineCompose, "exec", "-T", databaseService,
+		"psql", "--username", "ocpp", "--dbname", "ocpp",
+		"--tuples-only", "--no-align", "--command", query)
+
+	out, err := cmd.Output()
+	if err != nil {
+		return noFrames
+	}
+
+	count, err := strconv.Atoi(strings.TrimSpace(string(out)))
+	if err != nil {
+		return noFrames
+	}
+
+	return count
 }
 
 // waitForGateway returns once the gateway accepts TCP connections.

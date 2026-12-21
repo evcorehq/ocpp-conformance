@@ -70,11 +70,14 @@ and open a pull request with the new report.
 station keeps its socket while the core is down (engine ADR 0030). Octane
 runs `station_heartbeat_after_idle`: the station boots, idles for a
 minute on its open connection, then sends a Heartbeat. Fifty seconds
-after the gateway opens port 9000, the test stops the core, and starts it
-again 20 seconds later. The station's Heartbeat reaches the gateway while
-the core is down. The story passes only if the socket stayed open and
-that Heartbeat got its answer once the core was back. The outage stays
-under the 30 seconds after which the gateway closes the socket.
+after the gateway opens port 9000, the test stops the core. After 20
+seconds it checks the `queue_message` table for a frame of the station
+published since the stop, and starts the core once one is there. The test
+fails when no frame came within 27 seconds: then no CALL was held, and a
+passing story would prove nothing. The story passes only if the socket
+stayed open and that Heartbeat got its answer once the core was back. The
+outage stays under the 30 seconds after which the gateway closes the
+socket.
 
 ## Run it
 
