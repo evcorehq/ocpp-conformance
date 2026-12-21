@@ -14,7 +14,8 @@ with the section names of Conventional Changelog. The project follows
   stories for TC_007, TC_017_2, TC_023_1-3, TC_024, TC_026, TC_032_1,
   TC_037_1, TC_037_3, TC_039, TC_064 and TC_088 at Octane master dcbc78b.
   The CitrineOS column of 12 of these cases is now "passes"; TC_064 stays
-  a discrepancy (D-001).
+  a discrepancy (D-001). `rig/octane.commit` moves to dcbc78b, so
+  `make rig-citrineos` repeats this run.
 - `results/citrineos-v2.1.0`: run 18f35c8a78d5058e (local) of the engine
   run's 32 stories and the four full stories for TC_010, TC_011_1,
   TC_011_2 and TC_019_2. 33 of 36 pass; the rest are D-001 and the
