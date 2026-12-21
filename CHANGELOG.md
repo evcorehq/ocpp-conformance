@@ -10,6 +10,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `results/engine`: the first recorded engine run (18f35c399d8ac2b6, local).
+  30 of the 31 stories in `certification.md` pass; TC_051 fails in its
+  prerequisite story. The Engine column of `certification.md` is set, with
+  the new value "passes, not compared".
 - `discrepancies.md`: D-002 (CitrineOS v2.1.0 answers every 1.6 schema
   fault with FormationViolation) and D-003 (it answers HTTP 401 to a
   station that reconnects at once), both simple.
