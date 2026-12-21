@@ -12,6 +12,7 @@ on:
       - "rig/**"
       - "cmd/**"
       - "citrineos/**"
+      - "engine/**"
       - "control/**"
       - "go.mod"
       - "go.sum"

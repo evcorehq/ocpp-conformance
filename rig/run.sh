@@ -25,6 +25,9 @@
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
+#   RIG_CONTROL_ALLOW_NOT_SUPPORTED
+#                  set to 1 when the control adapter may answer 501
+#                  not_supported in the smoke check (rig/smoke-control.sh)
 #   OCTANE_REPO    Octane repository URL (default: https://github.com/evcorehq/octane)
 set -euo pipefail
 

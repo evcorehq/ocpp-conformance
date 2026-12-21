@@ -16,6 +16,17 @@ with the section names of Conventional Changelog. The project follows
   `RIG_OCPP_REF`, `RIG_OCPP_GATEWAY_REF` and `RIG_REFERENCE_CSMS_REF`.
   `make rig-engine` runs the stories against it through the gateway on
   port 9000. The engine does not pass them yet.
+- `engine` and `cmd/engine-adapter`: the control adapter for the engine.
+  It provisions an id token with its status through the token API of the
+  reference CSMS. Registering a station, the BootNotification answer and
+  commands answer `501 not_supported` until the engine's 1.6 Command API
+  exists. The engine target runs it on port 8100, and points the core's
+  `OCPP_DECIDER_ADDRESS` at the reference CSMS Decider (port 8082).
+- The `Dockerfile` builds either adapter, chosen with the build argument
+  `ADAPTER` (default `citrineos-adapter`).
+- `rig/smoke-control.sh` accepts `501 not_supported` as well as 204 when
+  the target sets `RIG_CONTROL_ALLOW_NOT_SUPPORTED=1`; the engine target
+  does, until its adapter supports every operation.
 - `rig/run.sh` reads the defaults of a target from
   `rig/<target>/target.env`, and waits until the target's OCPP-J endpoint
   accepts connections before it runs the stories.

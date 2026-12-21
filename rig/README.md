@@ -54,6 +54,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
+| `RIG_CONTROL_ALLOW_NOT_SUPPORTED` | `0` | `1` lets the smoke check pass a `501 not_supported` answer of the control adapter |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
 
 A target may hold a `target.env` file with its own defaults for these
