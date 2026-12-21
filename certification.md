@@ -58,42 +58,47 @@ CitrineOS record: the same story result, the same message sequence, and
 equal payloads once the free values are removed (message ids, timestamps,
 transaction ids and intervals).
 
+The engine results come from run
+[18f35d75fc4cf83f](results/engine/README.md), compared with
+`octane compare` against the CitrineOS run 18f35d6e808fbf66. A row marked
+"(partial)" stays "story written" for the engine.
+
 ## Core
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_001 | Core | M | `boot_sequence_accepted` | passes | story written |
-| TC_003 | Core | M | `transaction_pluginfirst_accepted` | story written | story written |
-| TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | story written |
-| TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | story written |
-| TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | story written |
-| TC_007 | Core | M | `transaction_cachedidtag_accepted` | story written | story written |
-| TC_061 | Core | M | `cache_clear_accepted` | story written | story written |
+| TC_001 | Core | M | `boot_sequence_accepted` | passes | passes |
+| TC_003 | Core | M | `transaction_pluginfirst_accepted` | story written | passes |
+| TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | passes |
+| TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | passes |
+| TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | passes |
+| TC_007 | Core | M | `transaction_cachedidtag_accepted` | story written | passes |
+| TC_061 | Core | M | `cache_clear_accepted` | story written | passes |
 | TC_010 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
 | TC_011_1 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
 | TC_011_2 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
 | TC_012 | Core | M | `transaction_remotestop_accepted` (partial) | story written | story written |
 | TC_013 | Core | M | `station_reset_hard_accepted` (partial) | story written | story written |
 | TC_014 | Core | M | `station_reset_soft_accepted` (partial) | story written | story written |
-| TC_017_1 | Core | M | `connector_unlock_accepted` | story written | story written |
-| TC_017_2 | Core | M | `connector_unlock_notsupported` | story written | story written |
+| TC_017_1 | Core | M | `connector_unlock_accepted` | story written | passes |
+| TC_017_2 | Core | M | `connector_unlock_notsupported` | story written | passes |
 | TC_019_1 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
 | TC_019_2 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
-| TC_021 | Core | M | `configuration_change_accepted` | story written | story written |
-| TC_023_1 | Core | M | `authorize_idtag_invalid` | story written | story written |
-| TC_023_2 | Core | M | `authorize_idtag_expired` | story written | story written |
-| TC_023_3 | Core | M | `authorize_idtag_blocked` | story written | story written |
-| TC_024 | Core | M | `connector_lock_faulted` | story written | story written |
+| TC_021 | Core | M | `configuration_change_accepted` | story written | passes |
+| TC_023_1 | Core | M | `authorize_idtag_invalid` | story written | passes |
+| TC_023_2 | Core | M | `authorize_idtag_expired` | story written | passes |
+| TC_023_3 | Core | M | `authorize_idtag_blocked` | story written | passes |
+| TC_024 | Core | M | `connector_lock_faulted` | story written | passes |
 | TC_043_1 | Core | O | - | not started | not started |
 | TC_042_1 | Core | O | - | not started | not started |
-| TC_026 | Core | M | `transaction_remotestart_rejected` | story written | story written |
+| TC_026 | Core | M | `transaction_remotestart_rejected` | story written | passes |
 | TC_028 | Core | O | - | not started | not started |
-| TC_030 | Core | M | `connector_unlock_failed` | story written | story written |
+| TC_030 | Core | M | `connector_unlock_failed` | story written | passes |
 | TC_031 | Core | O | - | not started | not started |
-| TC_032_1 | Core | M | `transaction_powerloss_stopped` | story written | story written |
-| TC_037_1 | Core | M | `transaction_offlinestart_accepted` | story written | story written |
-| TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | story written | story written |
-| TC_039 | Core | M | `transaction_offline_accepted` | story written | story written |
+| TC_032_1 | Core | M | `transaction_powerloss_stopped` | story written | passes |
+| TC_037_1 | Core | M | `transaction_offlinestart_accepted` | story written | passes |
+| TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | story written | passes |
+| TC_039 | Core | M | `transaction_offline_accepted` | story written | passes |
 | TC_040_1 | Core | O | - | not started | not started |
 | TC_040_2 | Core | O | - | not started | not started |
 | TC_045_1 | Core | M | - | not started | not started |
@@ -111,8 +116,8 @@ transaction ids and intervals).
 | TC_083 | Core | C | - | not started | not started |
 | TC_085 | Core | M | - | not started | not started |
 | TC_086 | Core | M | - | not started | not started |
-| TC_088 | Core | M | `station_subprotocol_negotiated` | story written | story written |
-| TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | story written |
+| TC_088 | Core | M | `station_subprotocol_negotiated` | story written | passes |
+| TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | passes |
 | TC_042_2 | Core | M | - | not started | not started |
 | TC_043_3 | Core | M | - | not started | not started |
 | TC_043_4 | Core | M | - | not started | not started |
@@ -123,7 +128,7 @@ transaction ids and intervals).
 | TC_048_3 | Core | O | - | not started | not started |
 | TC_048_4 | Core | M | - | not started | not started |
 | TC_049 | Core | M | - | not started | not started |
-| TC_051 | Core | M | `connector_cancelreservation_accepted` (partial) | story written | story written |
+| TC_051 | Core | M | `connector_cancelreservation_accepted` (partial) | story written | fails |
 | TC_052 | Core | O | - | not started | not started |
 | TC_053 | Core | O | - | not started | not started |
 
@@ -155,6 +160,10 @@ transaction ids and intervals).
   reconnects, then sends the frames the station queued. OCPP 1.6 section
   3.7 says the Central System cannot tell a queued message from a new one,
   so no charger behaviour is needed.
+- TC_051: the prerequisite story `connector_reservation_faulted` has no
+  operator step, so nothing asks the CSMS to send ReserveNow. It fails
+  against the engine, and `connector_cancelreservation_accepted` is
+  skipped.
 - TC_064: section 4.3 says an unknown vendorId SHALL get `UnknownVendorId`,
   and the story checks that. CitrineOS v2.1.0 answers `Rejected`
   ([D-001](discrepancies.md)).
