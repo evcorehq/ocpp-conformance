@@ -13,6 +13,7 @@ pull request with `git add -f`, with the Octane commit it used
 | Run id | Octane commit | Stories | Result | Source |
 | --- | --- | --- | --- | --- |
 | [18f30831c8b1d1e7](18f30831c8b1d1e7/) | be21b79 | `station_connection_established`, `boot_sequence_accepted` | 2 passed | [CI run 50660135171](https://github.com/evcorehq/ocpp-conformance/actions/runs/50660135171) |
+| [18f347c0edb58423](18f347c0edb58423/) | octane#23 (84e16c4), #27 (80baa9c) and #29 (bf7cc2f), merged locally | the 13 new stories for TC_007, 017_2, 023_1-3, 024, 026, 032_1, 037_1, 037_3, 039, 064 and 088 in [certification.md](../../certification.md) | 12 passed, 1 failed (`datatransfer_vendor_unknown`, D-001) | Local run: the rig compose file, a fresh database and the control adapter; CitrineOS image built from citrineos-core 4fd7599 with its `deploy.Dockerfile`, because the cloud proxy blocks ghcr.io blobs |
 
 The files of a recorded run are copied from the CI log, where
 `rig/run.sh` prints them.

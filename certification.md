@@ -67,7 +67,7 @@ transaction ids and intervals).
 | TC_004_1 | Core | M | `transaction_identificationfirst_accepted` | story written | story written |
 | TC_004_2 | Core | M | `transaction_identificationfirst_connection_timeout_available` | story written | story written |
 | TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | story written |
-| TC_007 | Core | M | - | not started | not started |
+| TC_007 | Core | M | `transaction_cachedidtag_accepted` | story written | story written |
 | TC_061 | Core | M | `cache_clear_accepted` | story written | story written |
 | TC_010 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
 | TC_011_1 | Core | M | `transaction_remotestart_accepted` (partial) | story written | story written |
@@ -76,24 +76,24 @@ transaction ids and intervals).
 | TC_013 | Core | M | `station_reset_hard_accepted` (partial) | story written | story written |
 | TC_014 | Core | M | `station_reset_soft_accepted` (partial) | story written | story written |
 | TC_017_1 | Core | M | `connector_unlock_accepted` | story written | story written |
-| TC_017_2 | Core | M | - | not started | not started |
+| TC_017_2 | Core | M | `connector_unlock_notsupported` | story written | story written |
 | TC_019_1 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
 | TC_019_2 | Core | M | `configuration_get_accepted` (partial) | story written | story written |
 | TC_021 | Core | M | `configuration_change_accepted` | story written | story written |
-| TC_023_1 | Core | M | - | not started | not started |
-| TC_023_2 | Core | M | - | not started | not started |
-| TC_023_3 | Core | M | - | not started | not started |
-| TC_024 | Core | M | - | not started | not started |
+| TC_023_1 | Core | M | `authorize_idtag_invalid` | story written | story written |
+| TC_023_2 | Core | M | `authorize_idtag_expired` | story written | story written |
+| TC_023_3 | Core | M | `authorize_idtag_blocked` | story written | story written |
+| TC_024 | Core | M | `connector_lock_faulted` | story written | story written |
 | TC_043_1 | Core | O | - | not started | not started |
 | TC_042_1 | Core | O | - | not started | not started |
-| TC_026 | Core | M | - | not started | not started |
+| TC_026 | Core | M | `transaction_remotestart_rejected` | story written | story written |
 | TC_028 | Core | O | - | not started | not started |
 | TC_030 | Core | M | `connector_unlock_failed` | story written | story written |
 | TC_031 | Core | O | - | not started | not started |
-| TC_032_1 | Core | M | - | not started | not started |
-| TC_037_1 | Core | M | - | not started | not started |
-| TC_037_3 | Core | M | - | not started | not started |
-| TC_039 | Core | M | - | not started | not started |
+| TC_032_1 | Core | M | `transaction_powerloss_stopped` | story written | story written |
+| TC_037_1 | Core | M | `transaction_offlinestart_accepted` | story written | story written |
+| TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | story written | story written |
+| TC_039 | Core | M | `transaction_offline_accepted` | story written | story written |
 | TC_040_1 | Core | O | - | not started | not started |
 | TC_040_2 | Core | O | - | not started | not started |
 | TC_045_1 | Core | M | - | not started | not started |
@@ -111,8 +111,8 @@ transaction ids and intervals).
 | TC_083 | Core | C | - | not started | not started |
 | TC_085 | Core | M | - | not started | not started |
 | TC_086 | Core | M | - | not started | not started |
-| TC_088 | Core | M | - | not started | not started |
-| TC_064 | Core | M | - | not started | not started |
+| TC_088 | Core | M | `station_subprotocol_negotiated` | story written | story written |
+| TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | story written |
 | TC_042_2 | Core | M | - | not started | not started |
 | TC_043_3 | Core | M | - | not started | not started |
 | TC_043_4 | Core | M | - | not started | not started |
@@ -144,6 +144,26 @@ transaction ids and intervals).
 | TC_074 | Advanced Security | M | - | not started | not started |
 | TC_077 | Advanced Security | M | - | not started | not started |
 | TC_087 | Advanced Security | M | - | not started | not started |
+
+## Notes on single cases
+
+- TC_024, TC_064 and TC_088 need Octane keywords that are not on Octane
+  `master` yet (octane#27 and octane#29). The other ten stories use
+  existing keywords (octane#23).
+- The offline cases (TC_037_1, TC_037_3, TC_039) and the power-loss case
+  (TC_032_1) stay in the wire tier. The story drops the WebSocket and
+  reconnects, then sends the frames the station queued. OCPP 1.6 section
+  3.7 says the Central System cannot tell a queued message from a new one,
+  so no charger behaviour is needed.
+- TC_064: section 4.3 says an unknown vendorId SHALL get `UnknownVendorId`,
+  and the story checks that. CitrineOS v2.1.0 answers `Rejected`
+  ([D-001](discrepancies.md)).
+- Run `18f347c0edb58423`
+  ([results/citrineos-v2.1.0/18f347c0edb58423/](results/citrineos-v2.1.0/18f347c0edb58423/))
+  ran these 13 stories from the open Octane PRs: 12 passed and
+  `datatransfer_vendor_unknown` failed. The CitrineOS column moves to
+  "passes" only after a re-run at the merged Octane commit in
+  `rig/octane.commit`.
 
 ## Partial coverage
 
