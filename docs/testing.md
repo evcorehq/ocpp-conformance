@@ -228,11 +228,13 @@ CI runs the same commands. Run `make check` before pushing.
   test runs `rig/run.sh` for one rig target: it starts the target in
   Docker, runs the Octane stories at the commit in `rig/octane.commit`
   over a real websocket, and checks that the stored report holds only
-  passed stories. Today the one target is the pinned CitrineOS v2.1.0;
-  the engine target joins in M1 with its own test. Plain `go test ./...`
-  never runs them: the `rig` folder holds no other Go file. CI runs them
-  in the workflow `rig-citrineos.yml`. `make rig-citrineos` runs the same
-  script without the report check.
+  passed stories. There is one test per target: the pinned CitrineOS
+  v2.1.0 (`TestCitrineOSStoriesPass`) and the engine
+  (`TestEngineStoriesPass`). `make test-e2e E2E_RUN=<test>` runs one.
+  Plain `go test ./...` never runs them: the `rig` folder holds no other
+  Go file. CI runs each in its own workflow: `rig-citrineos.yml` and,
+  by hand until the engine passes, `rig-engine.yml`. `make rig-citrineos`
+  and `make rig-engine` run the same script without the report check.
 - Fuzz targets: none yet. Owed: the control contract decodes API input
   (`control` request bodies); the change that next touches that decoding
   adds its fuzz target.

@@ -77,13 +77,14 @@ adds `make test-e2e` and the rig targets.
 | `make test-example` | The `Example` functions |
 | `make test-fuzz` | Each fuzz target for `FUZZ_TIME` (default 5s) |
 | `make test-bench` | Benchmarks, saved to `reports/bench.txt` |
-| `make test-e2e` | The end-to-end tests (`*_e2e_test.go`, `-tags=e2e`): Octane stories against a rig target, in Docker |
+| `make test-e2e` | The end-to-end tests (`*_e2e_test.go`, `-tags=e2e`): Octane stories against each rig target, in Docker. `E2E_RUN` picks one test |
 | `make lint` | golangci-lint, go vet (also with `GOARCH=386`) and the test-levels check. It fails on any finding |
 | `make lint-levels` | The test-levels check alone (docs/testing.md section 4) |
 | `make lint-md` | markdownlint on every Markdown file. It fails on any finding |
 | `make format` | Format the code |
 | `make rig-citrineos` | The rig stories against CitrineOS v2.1.0, without the report check of `make test-e2e` |
-| `make rig-up`, `make rig-down` | Start the CitrineOS v2.1.0 target and leave it running; stop it and remove its data |
+| `make rig-engine` | The rig stories against the engine (gateway, core, reference CSMS, PostgreSQL 19), without the report check |
+| `make rig-up`, `make rig-down` | Start the `RIG_TARGET` target (default `citrineos-v2.1.0`, or `engine`) and leave it running; stop it and remove its data |
 | `make api-diff` | Exported API changes compared with `origin/main` |
 | `make release-check` | Exported API changes since the latest release, and the suggested next version |
 

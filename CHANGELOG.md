@@ -10,6 +10,19 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The engine target of the rig: `rig/engine/compose.yaml` starts
+  PostgreSQL 19, `ocpp-gateway`, the core (`ocpp`) and `reference-csms`,
+  each built from its repository at a pinned commit, or at the ref in
+  `RIG_OCPP_REF`, `RIG_OCPP_GATEWAY_REF` and `RIG_REFERENCE_CSMS_REF`.
+  `make rig-engine` runs the stories against it through the gateway on
+  port 9000. The engine does not pass them yet.
+- `rig/run.sh` reads the defaults of a target from
+  `rig/<target>/target.env`, and waits until the target's OCPP-J endpoint
+  accepts connections before it runs the stories.
+- `make rig-up` and `make rig-down` take `RIG_TARGET`; `make test-e2e`
+  takes `E2E_RUN`. The end-to-end test `TestEngineStoriesPass` and the
+  workflow `rig-engine.yml` (by hand only, for now) run the engine target.
+
 - `certification.md`: the 72 OCPP 1.6 certification test case ids for a
   Central System, by profile, all "not started".
 - `discrepancies.md`: the empty discrepancy log, its columns and the rule

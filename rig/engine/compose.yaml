@@ -1,0 +1,93 @@
+# The engine target of the conformance rig: the evcore OCPP engine as an
+# operator runs it.
+#
+#   station (Octane) --ws--> ocpp-gateway --queue--> ocpp (core) --Decider--> reference-csms
+#                                  \______ PostgreSQL 19 ______/                    |
+#                                                                  token table -----'
+#
+# The gateway and the core are two programs (engine ADR 0009). The gateway
+# contract travels over the queue port, whose default backend is
+# PostgreSQL (engine ADR 0011). The core, the gateway and the reference
+# CSMS share one database (engine ADR 0027); the reference CSMS keeps its
+# tables in the schema reference_csms.
+#
+# Each program is built from its own repository at a pinned commit. Set
+# the variable to build another ref, for example an open pull request:
+#
+#   RIG_OCPP_REF=refs/pull/12/head make rig-engine
+#
+#   RIG_OCPP_REF            evcorehq/ocpp            (the core)
+#   RIG_OCPP_GATEWAY_REF    evcorehq/ocpp-gateway    (the gateway)
+#   RIG_REFERENCE_CSMS_REF  evcorehq/reference-csms  (the reference CSMS)
+#
+# Test credentials only (ocpp/ocpp). Never put real credentials in this
+# file.
+#
+# Ports on the host:
+#   9000  OCPP-J WebSocket of the gateway (station listener), security
+#         profile 0
+#
+# Start it with `make rig-up RIG_TARGET=engine`, or through
+# `make rig-engine`.
+
+name: rig-engine
+
+x-database-url: &database-url "postgres://ocpp:ocpp@database:5432/ocpp?sslmode=disable"
+
+services:
+  database:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: ocpp
+      POSTGRES_USER: ocpp
+      POSTGRES_PASSWORD: "ocpp"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U ocpp -d ocpp"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # The core: runs the migrations of the shared data model, serves the
+  # gateway contract over the queue and the APIs for the CSMS. It opens no
+  # WebSocket.
+  core:
+    build:
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-461b6c96972f0daeb01a7890455b89430b99d9b0}"
+    environment:
+      OCPP_DATABASE_URL: *database-url
+      OCPP_API_LISTEN_ADDRESS: ":8080"
+      OCPP_LOG_LEVEL: "debug"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  # The gateway: holds the station sockets and moves their text frames to
+  # the core, unread. A fixed node id keeps the id across a restart of the
+  # container (engine ADR 0028).
+  gateway:
+    build:
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-ea51bc71a8012273f55fac86ed407e057389526c}"
+    environment:
+      OCPP_DATABASE_URL: *database-url
+      OCPP_GATEWAY_ID: "rig-gateway-1"
+      OCPP_STATION_LISTEN_ADDRESS: ":9000"
+      OCPP_LOG_LEVEL: "debug"
+    depends_on:
+      database:
+        condition: service_healthy
+      core:
+        condition: service_started
+    ports:
+      - "9000:9000"
+
+  # The reference CSMS: the token table and the Decider the core asks.
+  reference-csms:
+    build:
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-9978a7b6d938cf8ef5f53fd79614572f32d38635}"
+    environment:
+      OCPP_DATABASE_URL: *database-url
+      OCPP_LOG_LEVEL: "debug"
+    depends_on:
+      database:
+        condition: service_healthy
