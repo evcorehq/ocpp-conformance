@@ -10,6 +10,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `discrepancies.md`: D-002 (CitrineOS v2.1.0 answers every 1.6 schema
+  fault with FormationViolation) and D-003 (it answers HTTP 401 to a
+  station that reconnects at once), both simple.
 - The engine target of the rig: `rig/engine/compose.yaml` starts
   PostgreSQL 19, `ocpp-gateway`, the core (`ocpp`) and `reference-csms`,
   each built from its repository at a pinned commit, or at the ref in
