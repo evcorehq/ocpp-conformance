@@ -214,7 +214,8 @@ CI runs the same commands. Run `make check` before pushing.
 
 ## This repository
 
-- Category: engine tools. Coverage floor: 70%; `cmd/citrineos-adapter` and `cmd/engine-adapter` 50%.
+- Category: engine tools. Coverage floor: 70%; `cmd/citrineos-adapter`
+  and `cmd/engine-adapter` 50%.
 - Levels: functional and end-to-end. No unit tests yet: every package
   here talks to a CSMS over HTTP, so its tests use `httptest`. No
   integration tests: this module holds no SQL.
