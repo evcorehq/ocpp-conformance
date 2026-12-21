@@ -3,8 +3,6 @@
 This file records every place where a target under test and the OCPP spec
 disagree. A target is CitrineOS (the behaviour baseline) or the engine.
 
-The log is empty: no discrepancy is known yet.
-
 ## The rule
 
 When CitrineOS and the spec disagree, the engine follows the spec. The
@@ -47,3 +45,5 @@ cover it instead.
 
 | Id | Date | Version | Spec reference | Target | What the spec says | What the target does | Kind | Test case | Story | State |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| D-002 | 2026-12-21 | 1.6 | OCPP-J 1.6, section 4.2.3 CallError, table of error codes | CitrineOS v2.1.0 | A payload with a field of the wrong type gets TypeConstraintViolation, a missing required field OccurenceConstraintViolation, an invalid field value PropertyConstraintViolation. FormationViolation is for a payload that is not syntactically correct or does not fit the PDU structure | Answers every schema fault in a 1.6 CALL with FormationViolation (checked with BootNotification: chargePointVendor as a number, chargePointVendor missing, chargePointVendor longer than 20 characters) | simple | - | - | open |
+| D-003 | 2026-12-21 | 1.6 | OCPP-J 1.6, section 5.4 Reconnecting; OCPP 1.6 Security Whitepaper, section 2.3, A00.FR.207 | CitrineOS v2.1.0 | A station reconnects with the same identity, and the server matches it to the new connection. The spec has no rule that lets the server refuse a reconnect; HTTP 401 is for failed Basic authentication | Answers HTTP 401 to a station that reconnects at once after it closed its connection; the same reconnect 5 seconds later succeeds | simple | TC_013, TC_014 | `station_reset_hard_accepted`, `station_reset_soft_accepted` | open |
