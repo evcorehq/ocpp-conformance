@@ -22,6 +22,11 @@ with the section names of Conventional Changelog. The project follows
   commands answer `501 not_supported` until the engine's 1.6 Command API
   exists. The engine target runs it on port 8100, and points the core's
   `OCPP_DECIDER_ADDRESS` at the reference CSMS Decider (port 8082).
+- The engine adapter sends commands through the operator commands of the
+  reference CSMS. It answers once no early refusal came within 2 seconds
+  and lets the request finish in the background, since the station
+  answers the CALL only after the control call returns. Its setting
+  `REFERENCE_CSMS_TOKEN_API_URL` is now `REFERENCE_CSMS_URL`.
 - The `Dockerfile` builds either adapter, chosen with the build argument
   `ADAPTER` (default `citrineos-adapter`).
 - `rig/smoke-control.sh` accepts `501 not_supported` as well as 204 when

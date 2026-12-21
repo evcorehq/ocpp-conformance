@@ -92,6 +92,8 @@ services:
       OCPP_DATABASE_URL: *database-url
       OCPP_TOKEN_API_LISTEN_ADDRESS: ":8081"
       OCPP_DECIDER_LISTEN_ADDRESS: ":8082"
+      # The engine's Command API, where the operator commands go.
+      OCPP_ENGINE_API_ADDRESS: "core:8080"
       OCPP_LOG_LEVEL: "debug"
     depends_on:
       database:
@@ -106,7 +108,7 @@ services:
       args:
         ADAPTER: engine-adapter
     environment:
-      REFERENCE_CSMS_TOKEN_API_URL: "http://reference-csms:8081"
+      REFERENCE_CSMS_URL: "http://reference-csms:8081"
     depends_on:
       reference-csms:
         condition: service_started

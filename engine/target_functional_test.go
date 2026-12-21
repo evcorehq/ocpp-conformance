@@ -57,8 +57,10 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 	t.Cleanup(srv.Close)
 
 	target, err := engine.New(engine.Config{
-		HTTPClient:  srv.Client(),
-		TokenAPIURL: srv.URL + "/",
+		HTTPClient:       srv.Client(),
+		ReferenceCSMSURL: srv.URL + "/",
+		CommandDone:      nil,
+		CommandWait:      engine.DefaultCommandWait,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -185,7 +187,10 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 	srv.Close()
 
 	target, err := engine.New(
-		engine.Config{HTTPClient: nil, TokenAPIURL: srv.URL})
+		engine.Config{
+			HTTPClient: nil, CommandDone: nil,
+			ReferenceCSMSURL: srv.URL, CommandWait: engine.DefaultCommandWait,
+		})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,13 +211,11 @@ func TestOperationsWithoutAnEngineAPIAreNotSupported(t *testing.T) {
 	boot := control.BootNotification{
 		Status: ocpp16types.RegistrationStatusAccepted, Interval: nil,
 	}
-	reset := json.RawMessage(`{"type":"Hard"}`)
 
 	errs := []error{
 		target.RegisterStation(
 			ctx, stationID, control.Station{BasicAuthPassword: nil}),
 		target.SetBootNotification(ctx, stationID, boot),
-		target.SendCommand(ctx, stationID, "Reset", reset),
 	}
 
 	for _, err := range errs {
@@ -226,7 +229,10 @@ func TestNewRefusesARelativeURL(t *testing.T) {
 	t.Parallel()
 
 	for _, raw := range []string{"", "reference-csms:8081", "/tokens"} {
-		_, err := engine.New(engine.Config{HTTPClient: nil, TokenAPIURL: raw})
+		_, err := engine.New(engine.Config{
+			HTTPClient: nil, CommandDone: nil,
+			ReferenceCSMSURL: raw, CommandWait: engine.DefaultCommandWait,
+		})
 		if !errors.Is(err, engine.ErrConfig) {
 			t.Errorf("New(%q) = %v, want ErrConfig", raw, err)
 		}
