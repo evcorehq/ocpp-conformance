@@ -24,6 +24,9 @@ COVERFLOOR ?= go run github.com/evcorehq/testkit/cmd/coverfloor@$(TESTKIT_VERSIO
 TESTLEVELS ?= go run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKIT_VERSION)
 # Longest end-to-end run: it pulls and starts a whole target.
 E2E_TIMEOUT ?= 30m
+# The end-to-end tests to run, as a go test -run pattern: every target by
+# default, TestEngineStoriesPass or TestCitrineOSStoriesPass for one.
+E2E_RUN ?= .
 # markdownlint-cli version for lint-md, the same as in CI.
 MARKDOWNLINT_VERSION ?= 0.45.0
 
@@ -88,7 +91,7 @@ test-bench: ## Run the benchmarks for BENCH_TIME (default 1s) into reports/bench
 
 test-e2e: ## End-to-end tests only (*_e2e_test.go, -tags=e2e): Octane stories against each rig target. Needs Docker.
 	@echo -e "\n--- \033[1;32mEnd-to-end tests\033[0m ---"
-	@go test -mod=readonly -count=1 -tags=e2e -timeout $(E2E_TIMEOUT) -v ./rig/...
+	@go test -mod=readonly -count=1 -tags=e2e -timeout $(E2E_TIMEOUT) -run '$(E2E_RUN)' -v ./rig/...
 
 ##@ API changes
 API_BASE ?= origin/main
@@ -131,14 +134,20 @@ format: ## Format Go code to maintain consistent styling across the codebase.
 	@gofmt -w .
 
 ##@ Conformance rig
+# The target of rig-up and rig-down: a folder under rig/.
+RIG_TARGET ?= citrineos-v2.1.0
+
 rig-citrineos: ## Run the rig stories against CitrineOS v2.1.0 and store the report in results/. make test-e2e runs the same and checks the report.
 	@rig/run.sh citrineos-v2.1.0
 
-rig-up: ## Start the CitrineOS v2.1.0 target and leave it running.
-	@docker compose --file rig/citrineos-v2.1.0/compose.yaml up --detach --wait
+rig-engine: ## Run the rig stories against the engine (gateway, core, reference CSMS) and store the report in results/.
+	@rig/run.sh engine
 
-rig-down: ## Stop the CitrineOS v2.1.0 target and remove its data.
-	@docker compose --file rig/citrineos-v2.1.0/compose.yaml down --volumes --remove-orphans
+rig-up: ## Start the RIG_TARGET target (default citrineos-v2.1.0) and leave it running.
+	@docker compose --file rig/$(RIG_TARGET)/compose.yaml up --detach --wait --build
+
+rig-down: ## Stop the RIG_TARGET target (default citrineos-v2.1.0) and remove its data.
+	@docker compose --file rig/$(RIG_TARGET)/compose.yaml down --volumes --remove-orphans
 
 ##@ Documentation
 pkgsite: ## Start a local pkgsite server to browse Go documentation interactively.
@@ -148,4 +157,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-e2e api-diff release-check lint lint-levels lint-md format pkgsite rig-citrineos rig-up rig-down
+.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-e2e api-diff release-check lint lint-levels lint-md format pkgsite rig-citrineos rig-engine rig-up rig-down

@@ -45,8 +45,9 @@ own adapter here, so no CSMS carries test-only code.
 | [cmd/citrineos-adapter/](cmd/citrineos-adapter/main.go) | The control adapter program for CitrineOS; the rig runs it next to CitrineOS |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
-Still to come: the engine target with its control adapter, and the draft
-PICS.
+Still to come: the engine's control adapter, a passing engine run, and the
+draft PICS. The engine target starts today, but the engine does not pass
+the stories yet.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.

@@ -1,0 +1,74 @@
+name: Rig engine
+
+# Runs the end-to-end tests (docs/testing.md section 6) against the engine
+# target: the gateway, the core, the reference CSMS and PostgreSQL 19, each
+# built from its repository at the commit that rig/engine/compose.yaml
+# pins. It keeps the run report.
+#
+# It runs by hand only while the engine is built in M1: the engine does not
+# pass the stories yet, and a red check would block every pull request.
+# Pull requests that change the rig trigger it once the engine passes.
+on:
+  workflow_dispatch:
+    inputs:
+      ocpp_ref:
+        description: "Git ref of evcorehq/ocpp (empty: the pinned commit)"
+        required: false
+        default: ""
+      ocpp_gateway_ref:
+        description: "Git ref of evcorehq/ocpp-gateway (empty: the pinned commit)"
+        required: false
+        default: ""
+      reference_csms_ref:
+        description: "Git ref of evcorehq/reference-csms (empty: the pinned commit)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rig-engine-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run:
+    name: Octane stories against the engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Read the Octane commit
+        id: octane
+        run: echo "commit=$(tr -d '[:space:]' < rig/octane.commit)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out Octane
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: evcorehq/octane
+          ref: ${{ steps.octane.outputs.commit }}
+          path: .cache/rig/octane
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: .cache/rig/octane/go.mod
+          cache-dependency-path: .cache/rig/octane/go.sum
+
+      # An empty ref keeps the commit that compose.yaml pins.
+      - name: Run the end-to-end tests
+        env:
+          RIG_OCPP_REF: ${{ inputs.ocpp_ref }}
+          RIG_OCPP_GATEWAY_REF: ${{ inputs.ocpp_gateway_ref }}
+          RIG_REFERENCE_CSMS_REF: ${{ inputs.reference_csms_ref }}
+        run: make test-e2e E2E_RUN=TestEngineStoriesPass
+
+      - name: Keep the report and the logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rig-engine
+          path: |
+            results/engine/
+            .cache/rig/engine/logs/
+          if-no-files-found: warn

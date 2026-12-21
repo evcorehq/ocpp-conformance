@@ -8,7 +8,7 @@ OCPP-J wire, and stores the run report in `results/<target>/`.
 | Target | Folder | State |
 | --- | --- | --- |
 | CitrineOS v2.1.0 | [citrineos-v2.1.0/](citrineos-v2.1.0/) | Runs |
-| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Comes in M1 |
+| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Starts; does not pass the stories yet (M1) |
 
 Each target has one compose file. The CitrineOS images are the ones that
 [evcorehq/CitrineOS-Server](https://github.com/evcorehq/CitrineOS-Server)
@@ -21,25 +21,29 @@ Requirements: Docker with Docker Compose v2, Go, and Git.
 ```sh
 make test-e2e        # the end-to-end tests: every target, report checked
 make rig-citrineos   # the CitrineOS v2.1.0 run alone
+make rig-engine      # the engine run alone
 ```
 
 The rig runs are the end-to-end tests of
 [docs/testing.md](../docs/testing.md). `make test-e2e` runs
 [rig_e2e_test.go](rig_e2e_test.go) (build tag `e2e`): one test per
 target, which runs [run.sh](run.sh) and then checks that the new report
-holds only passed stories. Plain `go test ./...` never runs it.
+holds only passed stories. `E2E_RUN` picks one test, such as
+`make test-e2e E2E_RUN=TestEngineStoriesPass`. Plain `go test ./...` never
+runs them.
 
-Both commands run [run.sh](run.sh), which:
+Every command runs [run.sh](run.sh) for one target, which:
 
 1. builds Octane at the commit in [octane.commit](octane.commit);
-2. builds the control adapter, starts the target and waits until every
-   service is healthy;
+2. builds the control adapter, starts the target, waits until every
+   service is healthy and until the target's OCPP-J endpoint accepts
+   connections;
 3. checks that the control adapter answers the control contract
    ([smoke-control.sh](smoke-control.sh));
-4. runs the stories against `ws://localhost:8081`;
-5. stores the report in `results/citrineos-v2.1.0/<run id>/`
+4. runs the stories against the target's OCPP-J endpoint;
+5. stores the report in `results/<target>/<run id>/`
    (`octane.json` and `output.xml`);
-6. saves the target's logs in `.cache/rig/citrineos-v2.1.0/logs/` and
+6. saves the target's logs in `.cache/rig/<target>/logs/` and
    stops the target.
 
 The command exits with Octane's exit code: 0 when every story passes.
@@ -52,11 +56,16 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
 
-To keep the target running while you work on it:
+A target may hold a `target.env` file with its own defaults for these
+settings; the engine sets `RIG_ENDPOINT=ws://localhost:9000` there. A
+value in the environment wins.
+
+To keep a target running while you work on it:
 
 ```sh
-make rig-up     # start CitrineOS v2.1.0
-make rig-down   # stop it and remove its data
+make rig-up                     # start CitrineOS v2.1.0
+make rig-down                   # stop it and remove its data
+make rig-up RIG_TARGET=engine   # the same for the engine
 ```
 
 ## The CitrineOS v2.1.0 target

@@ -5,12 +5,16 @@
 #
 # Steps:
 #   1. Build Octane at the commit in rig/octane.commit.
-#   2. Start the target with its compose file and wait until it is healthy.
+#   2. Start the target with its compose file, wait until it is healthy
+#      and until its OCPP-J endpoint accepts TCP connections.
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh).
 #   4. Run the stories in RIG_STORIES against the target, store the
 #      report in results/<target>/<run id>/ and print it.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
+#
+# A target may hold rig/<target>/target.env, which sets its own defaults
+# for the settings below. A value in the environment wins over it.
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
@@ -36,6 +40,17 @@ for tool in git go docker; do
     exit 2
   fi
 done
+
+# Defaults of the target, without overriding the environment.
+target_env="${root}/rig/${target}/target.env"
+if [[ -f "${target_env}" ]]; then
+  while IFS='=' read -r key value; do
+    [[ -z "${key}" || "${key}" == \#* ]] && continue
+    if [[ -z "${!key:-}" ]]; then
+      export "${key}=${value}"
+    fi
+  done <"${target_env}"
+fi
 
 octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
 octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
@@ -76,6 +91,19 @@ stop_target() {
 # 2. Start the target.
 trap stop_target EXIT
 "${compose[@]}" up --detach --wait --quiet-pull --build
+
+# Wait until the OCPP-J endpoint accepts TCP connections: a program without
+# a health check counts as healthy as soon as it runs.
+hostport="${endpoint#*://}"
+hostport="${hostport%%/*}"
+host="${hostport%:*}"
+port="${hostport##*:}"
+for _ in $(seq 1 60); do
+  if (exec 3<>"/dev/tcp/${host}/${port}") 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
 
 # 3. Check the control adapter.
 if "${compose[@]}" config --services | grep -qx control-adapter; then

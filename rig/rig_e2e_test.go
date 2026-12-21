@@ -19,6 +19,9 @@ const (
 	// targetCitrineOS is the rig target of the pinned CitrineOS: the
 	// folder of its compose file.
 	targetCitrineOS = "citrineos-v2.1.0"
+	// targetEngine is the rig target of the engine: the gateway, the
+	// core, the reference CSMS and PostgreSQL 19.
+	targetEngine = "engine"
 	runScript       = "run.sh"
 	resultsDir      = "../results"
 	reportFile      = "octane.json"
@@ -46,6 +49,14 @@ type summary struct {
 //nolint:paralleltest // the rig targets listen on the same host ports
 func TestCitrineOSStoriesPass(t *testing.T) {
 	runStories(t, targetCitrineOS)
+}
+
+// TestEngineStoriesPass runs the rig stories against the engine, through
+// the gateway.
+//
+//nolint:paralleltest // the rig targets listen on the same host ports
+func TestEngineStoriesPass(t *testing.T) {
+	runStories(t, targetEngine)
 }
 
 // runStories runs rig/run.sh against one target and checks that the run
