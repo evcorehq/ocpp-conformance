@@ -93,6 +93,10 @@ test-e2e: ## End-to-end tests only (*_e2e_test.go, -tags=e2e): Octane stories ag
 	@echo -e "\n--- \033[1;32mEnd-to-end tests\033[0m ---"
 	@go test -mod=readonly -count=1 -tags=e2e -timeout $(E2E_TIMEOUT) -run '$(E2E_RUN)' -v ./rig/...
 
+test-scripts: ## Run the bats tests of the shell scripts (scripts/*.bats). Needs bats.
+	@echo -e "\n--- \033[1;32mScript tests\033[0m ---"
+	@bats scripts
+
 ##@ API changes
 API_BASE ?= origin/main
 APIDIFF ?= go run golang.org/x/exp/cmd/apidiff@latest
@@ -157,4 +161,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-e2e api-diff release-check lint lint-levels lint-md format pkgsite rig-citrineos rig-engine rig-up rig-down
+.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts test-e2e api-diff release-check lint lint-levels lint-md format pkgsite rig-citrineos rig-engine rig-up rig-down
