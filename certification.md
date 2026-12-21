@@ -179,9 +179,11 @@ The engine results come from run
   `connector_cancelreservation_accepted` was skipped. Every other story of
   the table passes against CitrineOS v2.1.0, and its CitrineOS cell says
   "passes".
-- TC_019_1: the engine sends GetConfiguration with `"key": []`, CitrineOS
-  with no `key`. Both ask for every key (section 6.23, `key` is 0..*), so
-  the results count as equivalent.
+- TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
+  with no `key`. Both ask for every key: section 5.8 says that when the
+  list is empty or missing, the Charge Point SHALL return a list of all
+  configuration settings, and section 6.23 makes `key` 0..*. So the results
+  count as equivalent.
 
 ## Partial coverage
 
