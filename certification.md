@@ -76,16 +76,16 @@ compare` checks the story status only, not the message sequence.
 | TC_005_1 | Core | M | `transaction_evside_disconnect_true_true` | story written | passes, not compared |
 | TC_007 | Core | M | `transaction_cachedidtag_accepted` | story written | passes, not compared |
 | TC_061 | Core | M | `cache_clear_accepted` | story written | passes, not compared |
-| TC_010 | Core | M | `transaction_remotestart_accepted` (partial) | story written | passes, not compared |
-| TC_011_1 | Core | M | `transaction_remotestart_accepted` (partial) | story written | passes, not compared |
-| TC_011_2 | Core | M | `transaction_remotestart_accepted` (partial) | story written | passes, not compared |
-| TC_012 | Core | M | `transaction_remotestop_accepted` (partial) | story written | passes, not compared |
-| TC_013 | Core | M | `station_reset_hard_accepted` (partial) | story written | passes, not compared |
-| TC_014 | Core | M | `station_reset_soft_accepted` (partial) | story written | passes, not compared |
+| TC_010 | Core | M | `transaction_remotestart_pluginfirst_accepted` | story written | story written |
+| TC_011_1 | Core | M | `transaction_remotestart_remotefirst_accepted` | story written | story written |
+| TC_011_2 | Core | M | `transaction_remotestart_connection_timeout_available` | story written | story written |
+| TC_012 | Core | M | `transaction_remotestop_accepted` | story written | passes, not compared |
+| TC_013 | Core | M | `station_reset_hard_accepted` | story written | passes, not compared |
+| TC_014 | Core | M | `station_reset_soft_accepted` | story written | passes, not compared |
 | TC_017_1 | Core | M | `connector_unlock_accepted` | story written | passes, not compared |
 | TC_017_2 | Core | M | `connector_unlock_notsupported` | story written | passes, not compared |
-| TC_019_1 | Core | M | `configuration_get_accepted` (partial) | story written | passes, not compared |
-| TC_019_2 | Core | M | `configuration_get_accepted` (partial) | story written | passes, not compared |
+| TC_019_1 | Core | M | `configuration_get_accepted` | story written | passes, not compared |
+| TC_019_2 | Core | M | `configuration_getkey_accepted` | story written | story written |
 | TC_021 | Core | M | `configuration_change_accepted` | story written | passes, not compared |
 | TC_023_1 | Core | M | `authorize_idtag_invalid` | story written | passes, not compared |
 | TC_023_2 | Core | M | `authorize_idtag_expired` | story written | passes, not compared |
@@ -175,6 +175,21 @@ compare` checks the story status only, not the message sequence.
   `datatransfer_vendor_unknown` failed. The CitrineOS column moves to
   "passes" only after a re-run at the merged Octane commit in
   `rig/octane.commit`.
+- Run `18f35c8a78d5058e`
+  ([results/citrineos-v2.1.0/18f35c8a78d5058e/](results/citrineos-v2.1.0/18f35c8a78d5058e/))
+  ran the 32 stories of the engine run `18f35c399d8ac2b6` and the four
+  full stories for TC_010, TC_011_1, TC_011_2 and TC_019_2, 36 in all, from
+  Octane `master` 1e3453e with octane#23 and octane#31 merged locally. 33
+  passed. `datatransfer_vendor_unknown` failed (D-001),
+  `connector_reservation_faulted` failed (no operator step, see TC_051) and
+  `connector_cancelreservation_accepted` was skipped. Every other story
+  of the table passes against CitrineOS v2.1.0. The CitrineOS column
+  moves to "passes" after the same run at the merged Octane commit in
+  `rig/octane.commit`.
+- The engine run `18f35c399d8ac2b6` ran `transaction_remotestart_accepted`
+  and `configuration_get_accepted` for TC_010, TC_011_1, TC_011_2 and
+  TC_019_2, before the full stories existed. Those four engine cells stay
+  "story written" until the engine runs the full stories.
 
 ## Partial coverage
 
@@ -185,11 +200,6 @@ case fully.
 
 | Story | Test cases | Spec sections a full story must also exercise |
 | --- | --- | --- |
-| `transaction_remotestart_accepted` | TC_010, TC_011_1, TC_011_2 | 5.11 Remote Start Transaction, 4.1 Authorize, 4.8 Start Transaction, 4.9 Status Notification, 9.1 ConnectionTimeOut |
-| `transaction_remotestop_accepted` | TC_012 | 5.12 Remote Stop Transaction, 4.10 Stop Transaction, 4.9 Status Notification |
-| `station_reset_hard_accepted` | TC_013 | 5.14 Reset, 4.2 Boot Notification, 4.9 Status Notification, 3.8 Connector numbering |
-| `station_reset_soft_accepted` | TC_014 | The same as for the hard reset |
-| `configuration_get_accepted` | TC_019_1, TC_019_2 | 5.8 Get Configuration, and the `key` field of 6.23 GetConfiguration.req: one full story checks it absent, the other present |
 | `connector_cancelreservation_accepted` | TC_051 | 5.13 Reserve Now, 5.1 Cancel Reservation, 4.9 Status Notification, 3.11 Reservations |
 
 `configuration_change_accepted` covers TC_021 fully when it runs with a
@@ -211,6 +221,7 @@ System. They stay useful as building blocks or as spec checks.
 | `connector_availability_operative` | No Central System case exercises it |
 | `connector_availability_inoperative` | No Central System case exercises it |
 | `connector_reservation_faulted` | No Central System case exercises it |
+| `transaction_remotestart_accepted` | Building block: the full stories for TC_010, TC_011_1 and TC_011_2 add the steps after RemoteStartTransaction |
 
 ## How to update this file
 

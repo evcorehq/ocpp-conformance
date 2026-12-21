@@ -10,6 +10,13 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `results/citrineos-v2.1.0`: run 18f35c8a78d5058e (local) of the engine
+  run's 32 stories and the four full stories for TC_010, TC_011_1,
+  TC_011_2 and TC_019_2. 33 of 36 pass; the rest are D-001 and the
+  reservation stories.
+- `certification.md`: TC_010, TC_011_1, TC_011_2, TC_012, TC_013, TC_014,
+  TC_019_1 and TC_019_2 name full stories; their partial-coverage rows are
+  gone.
 - `results/engine`: the first recorded engine run (18f35c399d8ac2b6, local).
   30 of the 31 stories in `certification.md` pass; TC_051 fails in its
   prerequisite story. The Engine column of `certification.md` is set, with
