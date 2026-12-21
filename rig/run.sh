@@ -14,7 +14,10 @@
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
 #
 # A target may hold rig/<target>/target.env, which sets its own defaults
-# for the settings below. A value in the environment wins over it.
+# for the settings below. A value in the environment wins over it. The file
+# holds plain KEY=value lines and # comments. It is not a shell or compose
+# env file: quotes and trailing spaces stay part of the value, so write
+# RIG_ENDPOINT=ws://localhost:9000, never RIG_ENDPOINT="ws://...".
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
@@ -93,17 +96,23 @@ trap stop_target EXIT
 "${compose[@]}" up --detach --wait --quiet-pull --build
 
 # Wait until the OCPP-J endpoint accepts TCP connections: a program without
-# a health check counts as healthy as soon as it runs.
+# a health check counts as healthy as soon as it runs. A target that never
+# opens it fails the run here, not at the first story. The EXIT trap still
+# saves the logs and stops the target.
 hostport="${endpoint#*://}"
 hostport="${hostport%%/*}"
 host="${hostport%:*}"
 port="${hostport##*:}"
-for _ in $(seq 1 60); do
-  if (exec 3<>"/dev/tcp/${host}/${port}") 2>/dev/null; then
-    break
-  fi
+endpoint_wait=60
+accepts() { (exec 3<>"/dev/tcp/${host}/${port}") 2>/dev/null; }
+for _ in $(seq 1 "${endpoint_wait}"); do
+  accepts && break
   sleep 1
 done
+if ! accepts; then
+  echo "rig: ${endpoint} did not accept connections within ${endpoint_wait}s" >&2
+  exit 1
+fi
 
 # 3. Check the control adapter.
 if "${compose[@]}" config --services | grep -qx control-adapter; then

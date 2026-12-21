@@ -58,7 +58,9 @@ The command exits with Octane's exit code: 0 when every story passes.
 
 A target may hold a `target.env` file with its own defaults for these
 settings; the engine sets `RIG_ENDPOINT=ws://localhost:9000` there. A
-value in the environment wins.
+value in the environment wins. The file holds plain `KEY=value` lines and
+`#` comments; quotes stay part of the value. When the endpoint does not
+accept connections within 60 seconds, the run fails before any story.
 
 To keep a target running while you work on it:
 
