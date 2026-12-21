@@ -8,7 +8,8 @@
 #   2. Start the target with its compose file, wait until it is healthy
 #      and until its OCPP-J endpoint accepts TCP connections.
 #   3. When the target has a control adapter, check that it serves the
-#      control contract (rig/smoke-control.sh).
+#      control contract (rig/smoke-control.sh) and pass it to Octane with
+#      --control-endpoint, for the operator steps of the stories.
 #   4. Run the stories in RIG_STORIES against the target, store the
 #      report in results/<target>/<run id>/ and print it.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
@@ -117,9 +118,11 @@ if ! accepts; then
   exit 1
 fi
 
-# 3. Check the control adapter.
+# 3. Check the control adapter. Stories reach it for their operator steps.
+control_flags=()
 if "${compose[@]}" config --services | grep -qx control-adapter; then
   "${root}/rig/smoke-control.sh" "${control}"
+  control_flags=(--control-endpoint "${control}")
 fi
 
 # 4. Run the stories and store the report.
@@ -130,6 +133,7 @@ status=0
   --no-cache \
   run "${story_paths[@]}" \
   --csms-endpoint "${endpoint}" \
+  "${control_flags[@]}" \
   --report-dir "${report_dir}" || status=$?
 
 # Print the report, so a CI log holds the whole verdict of the run.

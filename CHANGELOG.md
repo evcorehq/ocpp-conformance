@@ -61,6 +61,15 @@ with the section names of Conventional Changelog. The project follows
   program. The CitrineOS v2.1.0 rig target now runs it with the GraphQL
   engine, and `rig/smoke-control.sh` checks it on every rig run.
 
+### Bug Fixes
+
+- `rig/run.sh` passes the control adapter to Octane with
+  `--control-endpoint`. Before, the stories' operator steps were only
+  logged, so no CSMS-initiated story could pass against CitrineOS.
+- `rig/octane.yml` sets every parameter of Octane's OCPP 1.6 stories:
+  `idTag`, `unknown_idTag`, `expired_idTag`, `blocked_idTag`,
+  `transactionId`, `meterValue`, `key` and `value` are new.
+
 ### Build System
 
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared
