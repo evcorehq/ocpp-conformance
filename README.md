@@ -47,8 +47,9 @@ own adapter here, so no CSMS carries test-only code.
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
-Still to come: a passing engine run, the engine adapter's operations that
-wait for the 1.6 Command API, and the draft PICS. The engine target starts
+Still to come: a passing engine run, station registration and the
+BootNotification answer in the engine adapter, and the draft PICS. The
+engine target starts
 today, but the engine does not pass the stories yet.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be

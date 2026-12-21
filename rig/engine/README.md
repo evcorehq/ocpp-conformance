@@ -5,8 +5,9 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 
 > **State (M1):** the target starts, but the engine does not pass the
 > stories yet. The gateway, the core and the reference CSMS are built in
-> M1. The control adapter provisions id tokens today; its other
-> operations answer `501 not_supported` until the 1.6 Command API exists.
+> M1. The control adapter provisions id tokens and sends commands;
+> registering a station and the BootNotification answer still answer
+> `501 not_supported`.
 > The pinned reference CSMS does not serve the Decider yet, so the core
 > sends the spec fallback of each message (engine ADR 0017) until it does.
 
@@ -37,7 +38,7 @@ operation.
 | Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status alone. An `expiryDate` or a `parentIdTag` gets `501 not_supported`: the token table stores a status only |
 | Register a station | Engine API | `501 not_supported` until the engine has one |
 | Set the BootNotification answer | Reference CSMS | `501 not_supported` until the reference CSMS has one |
-| Send a command | Engine 1.6 Command API | `501 not_supported` until the API exists (M1) |
+| Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
 
 The gateway runs with the fixed node id `rig-gateway-1`
 (`OCPP_GATEWAY_ID`), so it keeps its id when its container restarts

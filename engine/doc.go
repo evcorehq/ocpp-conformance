@@ -10,9 +10,18 @@
 //     answers the engine's Decider calls from that table. The token API
 //     stores a status only, so a request that sets expiryDate or
 //     parentIdTag gets [control.ErrNotSupported].
-//   - Register a station, set the BootNotification answer and send a
-//     command: they need the engine's 1.6 Command API and the reference
-//     CSMS's operator commands, which are built in M1. Until then they
-//     return [control.ErrNotSupported], and the contract answers
+//   - Send a command: the operator commands of the reference CSMS,
+//     POST /stations/{id}/commands/{action} with the request payload,
+//     which it passes to the engine's 1.6 Command API. The reference CSMS
+//     answers only with the station's answer, so [Target.SendCommand]
+//     waits a short time for an early refusal and otherwise lets the
+//     request finish in the background. An unknown action is
+//     [control.ErrNotSupported]; an unknown route, which means a wrong URL
+//     or an older reference CSMS, is [control.ErrCSMSUnavailable]; and
+//     "engine failed", where the CALL may never have gone out, is
+//     [control.ErrCSMSRefused].
+//   - Register a station and set the BootNotification answer: they need
+//     an engine or reference CSMS API that does not exist yet. Until then
+//     they return [control.ErrNotSupported], and the contract answers
 //     501 not_supported.
 package engine

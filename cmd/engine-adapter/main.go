@@ -8,8 +8,8 @@
 //     Default ":8100".
 //   - CONTROL_TOKEN: the bearer token that callers must send.
 //     Default empty: no token.
-//   - REFERENCE_CSMS_TOKEN_API_URL: the token API of the reference CSMS.
-//     Default "http://reference-csms:8081".
+//   - REFERENCE_CSMS_URL: the HTTP API of the reference CSMS (token API
+//     and operator commands). Default "http://reference-csms:8081".
 //
 // It logs one line per request with log/slog, and stops on SIGINT or
 // SIGTERM.
@@ -33,9 +33,11 @@ import (
 
 const (
 	defaultListenAddress = ":8100"
-	defaultTokenAPIURL   = "http://reference-csms:8081" //nolint:revive // local test network
+	defaultReferenceCSMS = "http://reference-csms:8081" //nolint:revive // local test network
 
-	requestTimeout    = 30 * time.Second
+	// requestTimeout is longer than the engine's own CALL timeout, so a
+	// command request ends with the engine's answer, not with ours.
+	requestTimeout    = 90 * time.Second
 	readHeaderTimeout = 10 * time.Second
 	shutdownTimeout   = 10 * time.Second
 	exitFailure       = 1
@@ -67,7 +69,7 @@ func run(
 	logger *slog.Logger,
 	ready chan<- string,
 ) error {
-	target, err := newTarget(getenv)
+	target, err := newTarget(getenv, logger)
 	if err != nil {
 		return err
 	}
@@ -127,14 +129,23 @@ func shutdown(
 	return nil
 }
 
-// newTarget builds the engine target from the settings.
-func newTarget(getenv func(string) string) (*engine.Target, error) {
+// newTarget builds the engine target from the settings. The outcome of
+// a command that outlived its control call goes to the log.
+func newTarget(
+	getenv func(string) string,
+	logger *slog.Logger,
+) (*engine.Target, error) {
 	target, err := engine.New(engine.Config{
-		TokenAPIURL: setting(
-			getenv, "REFERENCE_CSMS_TOKEN_API_URL", defaultTokenAPIURL),
+		ReferenceCSMSURL: setting(
+			getenv, "REFERENCE_CSMS_URL", defaultReferenceCSMS),
 		HTTPClient: &http.Client{ //nolint:exhaustruct_v5 // defaults are wanted
 			Timeout: requestTimeout,
 		},
+		CommandDone: func(stationID, action string, err error) {
+			logger.Info("command finished", "station", stationID,
+				"action", action, "error", err)
+		},
+		CommandWait: engine.DefaultCommandWait,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("configure the engine target: %w", err)

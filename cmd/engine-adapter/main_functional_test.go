@@ -72,9 +72,8 @@ func TestRunBadSettings(t *testing.T) {
 	t.Parallel()
 
 	logger := slog.New(slog.DiscardHandler)
-	//nolint:gosec // G101: the setting holds a URL, not a credential
 	bad := []map[string]string{
-		{"REFERENCE_CSMS_TOKEN_API_URL": "reference-csms:8081"},
+		{"REFERENCE_CSMS_URL": "reference-csms:8081"},
 		{"CONTROL_LISTEN_ADDRESS": "127.0.0.1:-1"},
 	}
 

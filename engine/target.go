@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp16types"
@@ -18,32 +19,53 @@ import (
 // ErrConfig means a [Config] field is missing or wrong.
 var ErrConfig = errors.New("engine: invalid config")
 
-// maxAnswerBytes bounds how much of an answer body the target reads.
-const maxAnswerBytes = 1 << 16
+const (
+	// maxAnswerBytes bounds how much of an answer body the target reads.
+	maxAnswerBytes = 1 << 16
+	// DefaultCommandWait is how long SendCommand waits for an early
+	// answer when [Config] sets none.
+	DefaultCommandWait = 2 * time.Second
+	// doneBuffer lets the command request finish after SendCommand
+	// returned.
+	doneBuffer = 1
+	// noWait is a CommandWait that asks for the default.
+	noWait = 0
+)
 
 // Config is the configuration of a [Target].
 type Config struct {
-	// HTTPClient sends the requests. nil means [http.DefaultClient].
+	// HTTPClient sends the requests. Its Timeout bounds a command too.
+	// nil means [http.DefaultClient].
 	HTTPClient *http.Client
-	// TokenAPIURL is the base URL of the token API of the reference CSMS,
-	// for example http://reference-csms:8081.
-	TokenAPIURL string
+	// CommandDone, when not nil, gets the outcome of each command whose
+	// request outlived SendCommand (see [Target.SendCommand]).
+	CommandDone func(stationID, action string, err error)
+	// ReferenceCSMSURL is the base URL of the HTTP API of the reference
+	// CSMS (token API and operator commands), for example
+	// http://reference-csms:8081.
+	ReferenceCSMSURL string
+	// CommandWait is how long SendCommand waits for an early answer. 0
+	// means [DefaultCommandWait].
+	CommandWait time.Duration
 }
 
 // Target implements [control.Target] for the evcore OCPP engine.
 type Target struct {
-	client *http.Client
-	tokens *url.URL
+	client      *http.Client
+	commandDone func(stationID, action string, err error)
+	base        string
+	commandWait time.Duration
 }
 
 var _ control.Target = (*Target)(nil)
 
 // New returns a [Target] for cfg.
 func New(cfg Config) (*Target, error) {
-	tokens, err := url.Parse(cfg.TokenAPIURL)
-	if err != nil || tokens.Scheme == "" || tokens.Host == "" {
-		return nil, fmt.Errorf("%w: TokenAPIURL %q is not an absolute URL",
-			ErrConfig, cfg.TokenAPIURL)
+	base, err := url.Parse(cfg.ReferenceCSMSURL)
+	if err != nil || base.Scheme == "" || base.Host == "" {
+		return nil, fmt.Errorf(
+			"%w: ReferenceCSMSURL %q is not an absolute URL",
+			ErrConfig, cfg.ReferenceCSMSURL)
 	}
 
 	client := cfg.HTTPClient
@@ -51,7 +73,17 @@ func New(cfg Config) (*Target, error) {
 		client = http.DefaultClient
 	}
 
-	return &Target{client: client, tokens: tokens}, nil
+	wait := cfg.CommandWait
+	if wait <= noWait {
+		wait = DefaultCommandWait
+	}
+
+	return &Target{
+		client:      client,
+		commandDone: cfg.CommandDone,
+		base:        strings.TrimSuffix(base.String(), "/"),
+		commandWait: wait,
+	}, nil
 }
 
 // RegisterStation returns [control.ErrNotSupported] until the engine has
@@ -72,13 +104,108 @@ func (*Target) SetBootNotification(
 		control.ErrNotSupported)
 }
 
-// SendCommand returns [control.ErrNotSupported] until the engine's 1.6
-// Command API exists.
-func (*Target) SendCommand(
-	context.Context, string, string, json.RawMessage,
+// SendCommand asks the reference CSMS to send the action to the station:
+// POST /stations/{id}/commands/{action} with the request payload, which
+// the reference CSMS passes to the engine's 1.6 Command API unchanged.
+//
+// The reference CSMS answers only once the station has answered the
+// CALL, but in a story the station answers only after the control call
+// returns. So SendCommand waits CommandWait for an early answer, such as
+// an unknown action or a station that is not connected, and returns it.
+// When none comes, the CALL is on its way: SendCommand returns nil and
+// the request finishes in the background, reporting to CommandDone. The
+// story's verdict comes from the wire either way (Octane ADR 0021).
+func (t *Target) SendCommand(
+	ctx context.Context,
+	stationID, action string,
+	payload json.RawMessage,
 ) error {
-	return fmt.Errorf("%w: send a command: no engine Command API yet",
-		control.ErrNotSupported)
+	endpoint := t.base + "/stations/" + url.PathEscape(stationID) +
+		"/commands/" + url.PathEscape(action)
+	done := make(chan error, doneBuffer)
+
+	// The request must outlive the control call that started it.
+	go func() {
+		done <- t.send(context.WithoutCancel(ctx), http.MethodPost,
+			endpoint, payload, commandError)
+	}()
+
+	timer := time.NewTimer(t.commandWait)
+	defer timer.Stop()
+
+	select {
+	case err := <-done:
+		return err
+	case <-timer.C:
+	case <-ctx.Done():
+	}
+
+	go func() {
+		err := <-done
+		if t.commandDone != nil {
+			t.commandDone(stationID, action, err)
+		}
+	}()
+
+	return nil
+}
+
+// The error texts of the reference CSMS command API that SendCommand
+// tells apart. Its answers carry them as {"error": "..."}.
+const (
+	// csmsNoAction is the 404 for an action the API does not know.
+	csmsNoAction = "no such action"
+	// csmsEngineFailed is the 502 for an engine error other than the
+	// station's CALLERROR; the CALL may never have been sent.
+	csmsEngineFailed = "engine failed"
+)
+
+// commandError maps an answer of the reference CSMS command API to the
+// control errors. A CALLERROR (502) or no answer (504) from the station
+// still means the CSMS sent the CALL, so neither is an error here. A 502
+// "engine failed" may mean no CALL went out, so it is a refusal. A 404
+// is "not supported" only for an unknown action: a 404 for an unknown
+// route means a wrong URL or an old reference CSMS, so it must not pass
+// for a skipped story.
+func commandError(status int, answer []byte) error {
+	reason := errorText(answer)
+
+	switch {
+	case status == http.StatusOK, status == http.StatusGatewayTimeout,
+		status == http.StatusBadGateway && reason != csmsEngineFailed:
+		return nil
+	case status == http.StatusNotFound && reason == csmsNoAction:
+		return fmt.Errorf("%w: the reference CSMS cannot send this action: %s",
+			control.ErrNotSupported, answer)
+	case status == http.StatusNotFound:
+		return fmt.Errorf("%w: the reference CSMS has no command API here: %s",
+			control.ErrCSMSUnavailable, answer)
+	default:
+		return fmt.Errorf("%w: status %d: %s",
+			control.ErrCSMSRefused, status, answer)
+	}
+}
+
+// errorText returns the "error" member of an error answer, or "" when the
+// answer has none.
+func errorText(answer []byte) string {
+	var body struct {
+		Error string `json:"error"`
+	}
+
+	_ = json.Unmarshal(answer, &body)
+
+	return body.Error
+}
+
+// tokenError maps an answer of the token API to the control errors.
+func tokenError(status int, answer []byte) error {
+	if status >= http.StatusOK && status < http.StatusMultipleChoices {
+		return nil
+	}
+
+	return fmt.Errorf("%w: status %d: %s",
+		control.ErrCSMSRefused, status, answer)
 }
 
 // ProvisionIDToken stores the id token with its status in the token table
@@ -105,36 +232,40 @@ func (t *Target) ProvisionIDToken(
 
 	// The id goes into one path segment, percent-encoded: an idTag may
 	// hold "/", "?" or "#" (OCPP 1.6 section 7.28, CiString20Type).
-	endpoint := strings.TrimSuffix(t.tokens.String(), "/") +
-		"/tokens/" + url.PathEscape(idTag.String())
+	endpoint := t.base + "/tokens/" + url.PathEscape(idTag.String())
 
-	return t.put(ctx, endpoint, body)
+	return t.send(ctx, http.MethodPut, endpoint, body, tokenError)
 }
 
-// put sends one PUT request and maps the answer to the control errors.
-func (t *Target) put(ctx context.Context, endpoint string, body []byte) error {
+// send sends one request with a JSON body and maps the answer with
+// check. A request that gets no answer wraps [control.ErrCSMSUnavailable].
+func (t *Target) send(
+	ctx context.Context,
+	method, endpoint string,
+	body []byte,
+	check func(status int, answer []byte) error,
+) error {
 	req, err := http.NewRequestWithContext(
-		ctx, http.MethodPut, endpoint, bytes.NewReader(body))
+		ctx, method, endpoint, bytes.NewReader(body))
 	if err != nil {
-		return fmt.Errorf("%w: PUT %s: %w",
-			control.ErrCSMSUnavailable, endpoint, err)
+		return fmt.Errorf("%w: %s %s: %w",
+			control.ErrCSMSUnavailable, method, endpoint, err)
 	}
 
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := t.client.Do(req)
 	if err != nil {
-		return fmt.Errorf("%w: PUT %s: %w",
-			control.ErrCSMSUnavailable, endpoint, err)
+		return fmt.Errorf("%w: %s %s: %w",
+			control.ErrCSMSUnavailable, method, endpoint, err)
 	}
 	defer resp.Body.Close() //nolint:errcheck // the body is read below
 
 	answer, _ := io.ReadAll(io.LimitReader(resp.Body, maxAnswerBytes))
 
-	if resp.StatusCode < http.StatusOK ||
-		resp.StatusCode >= http.StatusMultipleChoices {
-		return fmt.Errorf("%w: PUT %s: status %d: %s",
-			control.ErrCSMSRefused, endpoint, resp.StatusCode, answer)
+	err = check(resp.StatusCode, answer)
+	if err != nil {
+		return fmt.Errorf("%s %s: %w", method, endpoint, err)
 	}
 
 	return nil
