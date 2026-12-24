@@ -25,3 +25,14 @@ parameters:
   # (section 9.1) and a valid value for it.
   key: "MeterValueSampleInterval"
   value: "60"
+  # ReserveNow.req (section 6.37): the id of the reservation, the
+  # parentIdTag of the reserved idTag, and another idTag of the same parent.
+  reservationId: "1"
+  parent_idTag: "FAMILY01"
+  member_idTag: "DDEEFF"
+  # GetDiagnostics.req (section 6.25): the directory to upload to.
+  diagnostics_location: "ftp://files.example.com/diagnostics/"
+  # Values that the station under test, OCTANE, does not know.
+  unknown_key: "UnknownKey01"
+  unknown_connectorId: "99"
+  unknown_transactionId: "999999"

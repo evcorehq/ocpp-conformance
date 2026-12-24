@@ -54,7 +54,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-42ac81fbbd12f4638a2d93fd54754917e639987c}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-160f3771482894e024f49c8d0909517ed3ac162e}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
@@ -70,7 +70,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-e00d8f75a9d8d2cb9917dd7397f4b11a17f4d77f}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-679b125f24f4e30f55aabd5f2638b3c21fb09cd2}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -89,7 +89,7 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-a21519abd73cd16d6868fa1b3a4d544b1f850eb8}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-1697d94948f138cb6354e1e0f65cedbc850893a5}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
