@@ -57,6 +57,7 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 	t.Cleanup(srv.Close)
 
 	target, err := engine.New(engine.Config{
+		Administration:   newAdministration(nil),
 		HTTPClient:       srv.Client(),
 		ReferenceCSMSURL: srv.URL + "/",
 		CommandDone:      nil,
@@ -188,7 +189,8 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 
 	target, err := engine.New(
 		engine.Config{
-			HTTPClient: nil, CommandDone: nil,
+			Administration: newAdministration(nil),
+			HTTPClient:     nil, CommandDone: nil,
 			ReferenceCSMSURL: srv.URL, CommandWait: engine.DefaultCommandWait,
 		})
 	if err != nil {
@@ -212,16 +214,9 @@ func TestOperationsWithoutAnEngineAPIAreNotSupported(t *testing.T) {
 		Status: ocpp16types.RegistrationStatusAccepted, Interval: nil,
 	}
 
-	errs := []error{
-		target.RegisterStation(
-			ctx, stationID, control.Station{BasicAuthPassword: nil}),
-		target.SetBootNotification(ctx, stationID, boot),
-	}
-
-	for _, err := range errs {
-		if !errors.Is(err, control.ErrNotSupported) {
-			t.Errorf(errFmt, err, control.ErrNotSupported)
-		}
+	err := target.SetBootNotification(ctx, stationID, boot)
+	if !errors.Is(err, control.ErrNotSupported) {
+		t.Errorf(errFmt, err, control.ErrNotSupported)
 	}
 }
 
@@ -230,7 +225,8 @@ func TestNewRefusesARelativeURL(t *testing.T) {
 
 	for _, raw := range []string{"", "reference-csms:8081", "/tokens"} {
 		_, err := engine.New(engine.Config{
-			HTTPClient: nil, CommandDone: nil,
+			Administration: newAdministration(nil),
+			HTTPClient:     nil, CommandDone: nil,
 			ReferenceCSMSURL: raw, CommandWait: engine.DefaultCommandWait,
 		})
 		if !errors.Is(err, engine.ErrConfig) {

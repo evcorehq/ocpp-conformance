@@ -3,6 +3,7 @@ package citrineos
 import (
 	"bytes"
 	"context"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -82,6 +83,9 @@ type Target struct {
 
 var _ control.Target = (*Target)(nil)
 
+// maxSecurityProfile is the highest security profile that the rig sets up.
+const maxSecurityProfile = 2
+
 // New returns a [Target] for cfg.
 func New(cfg Config) (*Target, error) {
 	err := checkURL("APIURL", cfg.APIURL)
@@ -132,17 +136,54 @@ func checkURL(name, raw string) error {
 // password with POST /commands/setStationPassword, with setOnCharger set:
 // the password is stored for the station's authentication and nothing is
 // sent to the station.
+//
+// CitrineOS keeps no security profile for each station: the port that the
+// station connects to sets it. So the profile needs no request. Profile 3
+// needs a client certificate, which the rig does not have: it gets
+// [control.ErrNotSupported].
 func (t *Target) RegisterStation(
 	ctx context.Context,
 	stationID string,
 	station control.Station,
 ) error {
+	if station.SecurityProfile > maxSecurityProfile {
+		return fmt.Errorf("%w: security profile %d",
+			control.ErrNotSupported, station.SecurityProfile)
+	}
+
 	err := t.ensureStation(ctx, stationID)
 	if err != nil || station.BasicAuthPassword == nil {
 		return err
 	}
 
-	return t.setPassword(ctx, stationID, *station.BasicAuthPassword)
+	password, err := passwordText(*station.BasicAuthPassword)
+	if err != nil {
+		return err
+	}
+
+	return t.setPassword(ctx, stationID, password)
+}
+
+// passwordText returns the password that password holds in hexadecimal
+// form, as AuthorizationKey does (OCPP 1.6 Security Whitepaper section
+// 2.3). CitrineOS stores the password as text and compares it with the
+// text of the Authorization header, so it cannot hold a password whose
+// bytes are not printable ASCII: that gets [control.ErrNotSupported].
+func passwordText(password string) (string, error) {
+	decoded, err := hex.DecodeString(password)
+	if err != nil {
+		return "", fmt.Errorf("%w: a password that is not hexadecimal",
+			control.ErrNotSupported)
+	}
+
+	for _, char := range decoded {
+		if char <= ' ' || char > '~' {
+			return "", fmt.Errorf("%w: a password of binary data",
+				control.ErrNotSupported)
+		}
+	}
+
+	return string(decoded), nil
 }
 
 // SetBootNotification sets the boot configuration of the station, which

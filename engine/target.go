@@ -14,6 +14,7 @@ import (
 
 	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp16types"
+	"github.com/evcorehq/ocppapi/admin"
 )
 
 // ErrConfig means a [Config] field is missing or wrong.
@@ -40,6 +41,9 @@ type Config struct {
 	// CommandDone, when not nil, gets the outcome of each command whose
 	// request outlived SendCommand (see [Target.SendCommand]).
 	CommandDone func(stationID, action string, err error)
+	// Administration is the client of the engine's Administration API,
+	// which registers the stations. Required.
+	Administration admin.AdministrationServiceClient
 	// ReferenceCSMSURL is the base URL of the HTTP API of the reference
 	// CSMS (token API and operator commands), for example
 	// http://reference-csms:8081.
@@ -52,6 +56,7 @@ type Config struct {
 // Target implements [control.Target] for the evcore OCPP engine.
 type Target struct {
 	client      *http.Client
+	admin       admin.AdministrationServiceClient
 	commandDone func(stationID, action string, err error)
 	base        string
 	commandWait time.Duration
@@ -68,6 +73,10 @@ func New(cfg Config) (*Target, error) {
 			ErrConfig, cfg.ReferenceCSMSURL)
 	}
 
+	if cfg.Administration == nil {
+		return nil, fmt.Errorf("%w: Administration is nil", ErrConfig)
+	}
+
 	client := cfg.HTTPClient
 	if client == nil {
 		client = http.DefaultClient
@@ -80,19 +89,11 @@ func New(cfg Config) (*Target, error) {
 
 	return &Target{
 		client:      client,
+		admin:       cfg.Administration,
 		commandDone: cfg.CommandDone,
 		base:        strings.TrimSuffix(base.String(), "/"),
 		commandWait: wait,
 	}, nil
-}
-
-// RegisterStation returns [control.ErrNotSupported] until the engine has
-// a public API to register a station.
-func (*Target) RegisterStation(
-	context.Context, string, control.Station,
-) error {
-	return fmt.Errorf("%w: register a station: no engine API yet",
-		control.ErrNotSupported)
 }
 
 // SetBootNotification returns [control.ErrNotSupported] until the

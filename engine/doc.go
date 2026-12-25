@@ -20,8 +20,10 @@
 //     or an older reference CSMS, is [control.ErrCSMSUnavailable]; and
 //     "engine failed", where the CALL may never have gone out, is
 //     [control.ErrCSMSRefused].
-//   - Register a station and set the BootNotification answer: they need
-//     an engine or reference CSMS API that does not exist yet. Until then
-//     they return [control.ErrNotSupported], and the contract answers
+//   - Register a station: the Administration API of the engine. A station
+//     that exists gets the new security profile and password.
+//   - Set the BootNotification answer: it needs a reference CSMS API that
+//     does not exist yet. Until then it returns
+//     [control.ErrNotSupported], and the contract answers
 //     501 not_supported.
 package engine
