@@ -19,6 +19,7 @@ pull request with `git add -f`, with the Octane commit it used
 | [18f45a6f991901e6](18f45a6f991901e6/) | f92edfd (`rig/octane.commit`) | all 74 stories, with security profiles 1 and 2, as in the engine run [18f45a78d54cb295](../engine/README.md) | 53 passed, 6 failed (D-001 and D-004 to D-007), 15 skipped (10 reservations and 5 certificate and log stories: no endpoint) | [CI run 51700530189](https://github.com/evcorehq/ocpp-conformance/actions/runs/51700530189) |
 | [18f4776554cd8280](18f4776554cd8280/) | 21b2004 (`rig/octane.commit`) | all 79 stories, the 5 of Smart Charging included, as in the engine run [18f477816bcf2617](../engine/README.md) | 58 passed, 6 failed (D-001 and D-004 to D-007), 15 skipped (no endpoint) | [CI run 51768065951](https://github.com/evcorehq/ocpp-conformance/actions/runs/51768065951) |
 | [18f4789e9f95be02](18f4789e9f95be02/) | 0e36ef0 (`rig/octane.commit`) | the same 79 stories and `station_clientcertificate_accepted` | 58 passed, 7 failed (D-001 and D-004 to D-007), 15 skipped (no endpoint) | [CI run 51770829788](https://github.com/evcorehq/ocpp-conformance/actions/runs/51770829788) |
+| [18f4793b537596dd](18f4793b537596dd/) | aea864d (`rig/octane.commit`) | all 82 stories, `certificate_renew_accepted` and `certificate_renew_rejected` included | 58 passed, 7 failed (D-001 and D-004 to D-007), 17 skipped (no endpoint) | [CI run 51772295185](https://github.com/evcorehq/ocpp-conformance/actions/runs/51772295185) |
 
 The files of a recorded run are copied from the CI log, where
 `rig/run.sh` prints them.

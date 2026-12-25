@@ -10,6 +10,12 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The engine passes all 72 cases of `certification.md`: 82 of 82 stories (run
+  18f4795d636bb9d2), TC_074 and TC_077 included. CitrineOS passes 58 (run
+  18f4793b537596dd).
+- `pics-ocpp-1.6.md` claims Core, Smart Charging and Advanced Security.
+- The rig renews the certificate of a station: the reference CSMS signs it
+  with the root certificate of the rig.
 - The five Smart Charging cases (TC_056, TC_057, TC_059, TC_066 and TC_067)
   pass on both targets. The engine passes 79 of 79 stories (run
   18f477816bcf2617), CitrineOS 58 of 79 (run 18f4776554cd8280).

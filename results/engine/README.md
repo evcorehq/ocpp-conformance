@@ -19,6 +19,19 @@ pull request with `git add -f`.
 | [18f46b007f8bab69](18f46b007f8bab69/) | gateway bf2897c (two nodes, one with TLS), core 0ae4f14, reference CSMS d71f844 | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51738505239](https://github.com/evcorehq/ocpp-conformance/actions/runs/51738505239) |
 | [18f477816bcf2617](18f477816bcf2617/) | gateway bf2897c (two nodes, one with TLS), core 0cc7b98, reference CSMS a0e3bd0 | 21b2004 (`rig/octane.commit`) | the same 74 stories and the 5 of Smart Charging | 79 passed | [CI run 51768063364](https://github.com/evcorehq/ocpp-conformance/actions/runs/51768063364) |
 | [18f478b684333c9c](18f478b684333c9c/) | gateway b20f22d (two nodes, one with TLS), core a4ca6e1, reference CSMS a0e3bd0 | 0e36ef0 (`rig/octane.commit`) | the same 79 stories and `station_clientcertificate_accepted` | 80 passed | [CI run 51770827070](https://github.com/evcorehq/ocpp-conformance/actions/runs/51770827070) |
+| [18f4795d636bb9d2](18f4795d636bb9d2/) | gateway b20f22d (two nodes, one with TLS), core 97603cc, reference CSMS fa9c484 | aea864d (`rig/octane.commit`) | the same 80 stories, `certificate_renew_accepted` and `certificate_renew_rejected` | 82 passed | [CI run 51772292874](https://github.com/evcorehq/ocpp-conformance/actions/runs/51772292874) |
+
+## Run 18f4795d636bb9d2
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+all 82 story paths. The two new ones renew the certificate of a station: the
+reference CSMS signs it with the root certificate of the rig. The programs
+are the ones that the [draft PICS](../../pics-ocpp-1.6.md) names. The same CI
+run passed `TestEngineKeepsSocketWhileCoreRestarts` and
+`TestEngineKeepsSessionState`.
+
+`octane compare` against the CitrineOS run 18f4793b537596dd reports the lines of
+the runs before, and the two renewal stories, which CitrineOS skips.
 
 ## Run 18f478b684333c9c
 
@@ -46,8 +59,8 @@ profiles. The other lines are the ones of run 18f45a78d54cb295 below.
 
 The `Rig engine` workflow ran it by hand, with the `stories` input set to
 all 74 story paths. The core asks for its API token (engine ADR 0034), and
-the reference CSMS and the control adapter send it. The core is the one that
-the [draft PICS](../../pics-ocpp-1.6.md) names. The same CI run passed
+the reference CSMS and the control adapter send it. The first draft PICS
+named this core. The same CI run passed
 `TestEngineKeepsSocketWhileCoreRestarts` and `TestEngineKeepsSessionState`.
 
 `octane compare` against the CitrineOS run 18f45a6f991901e6 reports the same
