@@ -47,8 +47,9 @@ on:
 permissions:
   contents: read
 
+# Two runs by hand with other stories can run next to each other.
 concurrency:
-  group: rig-engine-${{ github.ref }}
+  group: rig-engine-${{ github.ref }}-${{ inputs.stories }}
   cancel-in-progress: true
 
 jobs:
