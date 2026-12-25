@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Makes the TLS files of a rig run: a root certificate, and two server
+# Makes the TLS files of a rig run: a root certificate, two server
 # certificates for localhost that it signs, one with an RSA key and one
-# with an ECDSA key. The four cipher suites that the OCPP 1.6 Security
+# with an ECDSA key, and the client certificate of the station. The four cipher suites that the OCPP 1.6 Security
 # Whitepaper requires need both kinds (requirement A00.FR.317).
 #
 # Usage: rig/make-certificates.sh <directory>
 #
-#   ca.pem       the root certificate, for the stations
+#   ca.pem       the root certificate, for the stations and the CSMS
 #   server.pem   both server certificates, for the CSMS
 #   server.key   the private keys of both, for the CSMS
 #   rsa.pem      the RSA server certificate alone
 #   rsa.key      its private key
+#   station.pem  the client certificate of the station, for security
+#                profile 3
+#   station.key  its private key
 #
 # Every run makes new files, valid for a week. They protect nothing: the
 # keys are readable for everybody, because the programs run in containers
@@ -47,21 +50,32 @@ extendedKeyUsage=serverAuth
 subjectAltName=DNS:localhost,IP:127.0.0.1
 EXTENSIONS
 
+# The commonName is the serial number of the station, and the
+# organizationName is the CPO (requirements A00.FR.404 and A00.FR.405).
+cat >station.ext <<'EXTENSIONS'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature
+extendedKeyUsage=clientAuth
+EXTENSIONS
+
+# sign <name> <extensions> <commonName> <key options...>
 sign() {
-  local name="$1"
-  shift
+  local name="$1" extensions="$2" common_name="$3"
+  shift 3
   quiet_openssl req -new -nodes "$@" \
-    -subj "/O=${organization}/CN=localhost" \
+    -subj "/O=${organization}/CN=${common_name}" \
     -keyout "${name}.key" -out "${name}.csr"
   quiet_openssl x509 -req -sha256 -days "${days}" -in "${name}.csr" \
     -CA ca.pem -CAkey ca.key -set_serial "0x$(openssl rand -hex 16)" \
-    -extfile server.ext -out "${name}.pem"
+    -extfile "${extensions}" -out "${name}.pem"
 }
 
-sign rsa -newkey rsa:2048
-sign ecdsa -newkey ec -pkeyopt ec_paramgen_curve:P-256
+sign rsa server.ext localhost -newkey rsa:2048
+sign ecdsa server.ext localhost -newkey ec -pkeyopt ec_paramgen_curve:P-256
+sign station station.ext RIG-SN-0001 -newkey ec \
+  -pkeyopt ec_paramgen_curve:P-256
 
 cat rsa.pem ecdsa.pem >server.pem
 cat rsa.key ecdsa.key >server.key
-rm -f ca.key ./*.csr server.ext ecdsa.pem ecdsa.key
+rm -f ca.key ./*.csr ./*.ext ecdsa.pem ecdsa.key
 chmod 644 ./*.pem ./*.key

@@ -83,9 +83,6 @@ type Target struct {
 
 var _ control.Target = (*Target)(nil)
 
-// maxSecurityProfile is the highest security profile that the rig sets up.
-const maxSecurityProfile = 2
-
 // New returns a [Target] for cfg.
 func New(cfg Config) (*Target, error) {
 	err := checkURL("APIURL", cfg.APIURL)
@@ -138,19 +135,14 @@ func checkURL(name, raw string) error {
 // sent to the station.
 //
 // CitrineOS keeps no security profile for each station: the port that the
-// station connects to sets it. So the profile needs no request. Profile 3
-// needs a client certificate, which the rig does not have: it gets
-// [control.ErrNotSupported].
+// station connects to sets it. So the profile needs no request. In profile 3
+// it trusts every certificate that its root CA signed, so the subject of the
+// certificate needs no request either.
 func (t *Target) RegisterStation(
 	ctx context.Context,
 	stationID string,
 	station control.Station,
 ) error {
-	if station.SecurityProfile > maxSecurityProfile {
-		return fmt.Errorf("%w: security profile %d",
-			control.ErrNotSupported, station.SecurityProfile)
-	}
-
 	err := t.ensureStation(ctx, stationID)
 	if err != nil || station.BasicAuthPassword == nil {
 		return err

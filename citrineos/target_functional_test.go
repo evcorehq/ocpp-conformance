@@ -109,8 +109,16 @@ func idToken(t *testing.T, value string) ocpp16types.IdToken {
 	return ocpp16types.NewIdToken(text)
 }
 
+// registration returns a station with a security profile and a password.
+func registration(profile int, password *string) control.Station {
+	return control.Station{
+		SecurityProfile: profile, BasicAuthPassword: password,
+		SerialNumber: "", OrganizationName: "",
+	}
+}
+
 func noPassword() control.Station {
-	return control.Station{SecurityProfile: profileNone, BasicAuthPassword: nil}
+	return registration(profileNone, nil)
 }
 
 func accepted() control.BootNotification {
@@ -534,9 +542,7 @@ func TestRegisterStationPassword(t *testing.T) {
 	password := hex.EncodeToString([]byte(passwordText))
 
 	err := target.RegisterStation(t.Context(), stationID,
-		control.Station{
-			SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
-		})
+		registration(profileBasicAuth, &password))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -566,9 +572,7 @@ func TestRegisterStationPasswordRefused(t *testing.T) {
 		target := newTarget(t, fake)
 
 		err := target.RegisterStation(t.Context(), stationID,
-			control.Station{
-				SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
-			})
+			registration(profileBasicAuth, &password))
 		if !errors.Is(err, control.ErrCSMSRefused) {
 			t.Errorf(refusedFmt, body, err)
 		}
@@ -581,6 +585,7 @@ func TestRegisterStationPasswordRefused(t *testing.T) {
 	}
 }
 
+// CitrineOS checks a client certificate against its root CA alone.
 func TestRegisterStationClientCertificate(t *testing.T) {
 	t.Parallel()
 
@@ -589,9 +594,10 @@ func TestRegisterStationClientCertificate(t *testing.T) {
 	err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
 		control.Station{
 			SecurityProfile: profileCertificate, BasicAuthPassword: nil,
+			SerialNumber: "SN-0001", OrganizationName: "Example CPO",
 		})
-	if !errors.Is(err, control.ErrNotSupported) {
-		t.Errorf("error = %v, want %v", err, control.ErrNotSupported)
+	if err != nil {
+		t.Error(err)
 	}
 }
 
@@ -605,9 +611,7 @@ func TestRegisterStationBinaryPassword(t *testing.T) {
 		fake := newFake()
 
 		err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
-			control.Station{
-				SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
-			})
+			registration(profileBasicAuth, &password))
 		if !errors.Is(err, control.ErrNotSupported) {
 			t.Errorf("%q: error = %v, want %v",
 				password, err, control.ErrNotSupported)

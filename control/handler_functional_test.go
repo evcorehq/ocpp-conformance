@@ -176,6 +176,26 @@ func TestRegisterStation(t *testing.T) {
 	}
 }
 
+func TestRegisterStationCertificate(t *testing.T) {
+	t.Parallel()
+
+	target := newFakeTarget(nil)
+	handler := control.NewHandler(target, "")
+
+	got := serve(t, handler, http.MethodPut, pathStation,
+		`{"ocppVersion":"1.6","securityProfile":3,`+
+			`"serialNumber":"SN-0001","organizationName":"Example CPO"}`)
+	if got.code != http.StatusNoContent {
+		t.Fatalf(want204, got.code)
+	}
+
+	sent := target.calls[firstCall].station2
+	if sent.SerialNumber != "SN-0001" ||
+		sent.OrganizationName != "Example CPO" {
+		t.Errorf("station = %+v, want what the certificate names", sent)
+	}
+}
+
 func TestRegisterStationSecurityProfile(t *testing.T) {
 	t.Parallel()
 

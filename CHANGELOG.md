@@ -10,6 +10,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The rig runs security profile 3: `rig/make-certificates.sh` makes the client
+  certificate of the station, and both targets have a port that asks for it.
+  The control contract has the fields `serialNumber` and `organizationName`,
+  and the engine adapter registers them with `SetCertificateSubject`.
 - `results/engine`: run 18f46b007f8bab69, 74 of 74 stories pass on the core
   that the draft PICS names (0ae4f14).
 - The rig sends the API token that the core asks for (engine ADR 0034): the
