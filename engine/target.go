@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocpp-conformance/control"
-	"github.com/evcorehq/ocpp16types"
 	"github.com/evcorehq/ocppapi/admin"
 )
 
@@ -235,32 +234,32 @@ func storeError(status int, answer []byte) error {
 }
 
 // ProvisionIDToken stores the id token with its status in the token table
-// of the reference CSMS, with the parent id tag as its group. The token API
+// of the reference CSMS, with its group. The token API
 // keeps no expiry date: that gets [control.ErrNotSupported], never a silent
 // drop.
 func (t *Target) ProvisionIDToken(
 	ctx context.Context,
-	idTag ocpp16types.IdToken,
-	info control.IDToken,
+	idToken string,
+	token control.IDToken,
 ) error {
-	if info.ExpiryDate != nil {
+	if token.ExpiryDate != nil {
 		return fmt.Errorf("%w: the token API stores no expiryDate",
 			control.ErrNotSupported)
 	}
 
-	token := map[string]string{"status": info.Status.String()}
-	if info.ParentIDTag != nil {
-		token["groupId"] = info.ParentIDTag.String()
+	entry := map[string]string{"status": token.Status}
+	if token.GroupID != "" {
+		entry["groupId"] = token.GroupID
 	}
 
-	body, err := json.Marshal(token)
+	body, err := json.Marshal(entry)
 	if err != nil {
 		return fmt.Errorf("encode token: %w", err)
 	}
 
-	// The id goes into one path segment, percent-encoded: an idTag may
+	// The id goes into one path segment, percent-encoded: an id token may
 	// hold "/", "?" or "#" (OCPP 1.6 section 7.28, CiString20Type).
-	endpoint := t.base + "/tokens/" + url.PathEscape(idTag.String())
+	endpoint := t.base + "/tokens/" + url.PathEscape(idToken)
 
 	return t.send(ctx, http.MethodPut, endpoint, body, storeError)
 }

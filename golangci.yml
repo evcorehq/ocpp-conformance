@@ -82,9 +82,10 @@ linters:
           allow:
             - $gostd
             - github.com/evcorehq/ocpp-conformance
-            # The OCPP 1.6 types: the control contract checks every value
+            # The OCPP types: the control contract checks every value
             # against the spec with them.
             - github.com/evcorehq/ocpp16types
+            - github.com/evcorehq/ocpp201types
             # The Administration API of the engine: the engine adapter
             # registers the stations with it.
             - github.com/evcorehq/ocppapi

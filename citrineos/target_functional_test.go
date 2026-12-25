@@ -18,6 +18,7 @@ import (
 )
 
 const (
+	statusAccepted     = "Accepted"
 	profileNone        = 0
 	profileBasicAuth   = 1
 	profileCertificate = 3
@@ -99,17 +100,6 @@ func plainTarget(t *testing.T, base string) *citrineos.Target {
 	return target
 }
 
-func idToken(t *testing.T, value string) ocpp16types.IdToken {
-	t.Helper()
-
-	text, err := ocpp16types.NewCiString20Type(value)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	return ocpp16types.NewIdToken(text)
-}
-
 // registration returns a station with a security profile and a password.
 func registration(profile int, password *string) control.Station {
 	return control.Station{
@@ -130,11 +120,10 @@ func accepted() control.BootNotification {
 	}
 }
 
-func tokenInfo(
-	status ocpp16types.AuthorizationStatus,
-	parent *ocpp16types.IdToken,
-) control.IDToken {
-	return control.IDToken{Status: status, ExpiryDate: nil, ParentIDTag: parent}
+func tokenInfo(status, group string) control.IDToken {
+	return control.IDToken{
+		Status: status, ExpiryDate: nil, Type: "", GroupID: group,
+	}
 }
 
 func TestNew(t *testing.T) {
@@ -271,9 +260,7 @@ func TestSetBootNotification(t *testing.T) {
 	got := fake.last()
 	if got.line != "PUT /commands/bootConfig?ocppConnectionName=CP01"+
 		"&tenantId=1" || got.body[fieldStatus] != "Pending" ||
-		got.body["heartbeatInterval"] != float64(bootInterval) ||
-		got.body["bootRetryInterval"] != float64(bootInterval) ||
-		got.body["getBaseReportOnPending"] != false {
+		got.body["heartbeatInterval"] != float64(bootInterval) {
 		t.Fatalf(requestFmt, got.line, got.body)
 	}
 
@@ -290,6 +277,28 @@ func TestSetBootNotification(t *testing.T) {
 	if hasInterval || fake.tokens != tenantID {
 		t.Fatalf("body = %v, tokens = %d; want no interval, cached token",
 			fake.last().body, fake.tokens)
+	}
+}
+
+// A station that waits tries again after the same interval.
+func TestSetBootNotificationPending(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	interval := bootInterval
+
+	err := newTarget(t, fake).SetBootNotification(t.Context(), stationID,
+		control.BootNotification{
+			Status:   ocpp16types.RegistrationStatusPending,
+			Interval: &interval,
+		})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	body := fake.last().body
+	if body["bootRetryInterval"] != float64(bootInterval) {
+		t.Fatalf("body = %v, want the retry interval", body)
 	}
 }
 
@@ -365,11 +374,9 @@ func TestProvisionIDToken(t *testing.T) {
 
 	fake := newFake()
 	target := newTarget(t, fake)
-	parent := idToken(t, parentTag)
-	child := idToken(t, childTag)
 
-	err := target.ProvisionIDToken(t.Context(), parent,
-		tokenInfo(ocpp16types.AuthorizationStatusAccepted, nil))
+	err := target.ProvisionIDToken(t.Context(), parentTag,
+		tokenInfo(statusAccepted, ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -379,10 +386,10 @@ func TestProvisionIDToken(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	info := tokenInfo(ocpp16types.AuthorizationStatusExpired, &parent)
+	info := tokenInfo("Expired", parentTag)
 	info.ExpiryDate = &expiry
 
-	err = target.ProvisionIDToken(t.Context(), child, info)
+	err = target.ProvisionIDToken(t.Context(), childTag, info)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,8 +397,8 @@ func TestProvisionIDToken(t *testing.T) {
 	checkInsert(t, fake.last().object())
 
 	// Provisioning again updates the row.
-	err = target.ProvisionIDToken(t.Context(), child,
-		tokenInfo(ocpp16types.AuthorizationStatusBlocked, nil))
+	err = target.ProvisionIDToken(t.Context(), childTag,
+		tokenInfo("Blocked", ""))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -419,14 +426,30 @@ func checkInsert(t *testing.T, insert map[string]any) {
 	}
 }
 
+func TestProvisionTypedIDToken(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	token := tokenInfo(statusAccepted, "")
+	token.Type = "ISO14443"
+
+	err := newTarget(t, fake).ProvisionIDToken(t.Context(), childTag, token)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := fake.last().object()["idTokenType"]; got != token.Type {
+		t.Fatalf("idTokenType = %v, want %s", got, token.Type)
+	}
+}
+
 func TestProvisionIDTokenUnknownParent(t *testing.T) {
 	t.Parallel()
 
 	target := newTarget(t, newFake())
-	parent := idToken(t, "NOPE")
 
-	err := target.ProvisionIDToken(t.Context(), idToken(t, childTag),
-		tokenInfo(ocpp16types.AuthorizationStatusAccepted, &parent))
+	err := target.ProvisionIDToken(t.Context(), childTag,
+		tokenInfo(statusAccepted, parentTag))
 	if !errors.Is(err, control.ErrCSMSRefused) {
 		t.Fatalf(refusedFmt, "unknown parent", err)
 	}
@@ -457,15 +480,13 @@ func TestGraphQLErrors(t *testing.T) {
 		fake := newFake()
 		set(fake)
 		target := newTarget(t, fake)
-		parent := idToken(t, parentTag)
-		child := idToken(t, childTag)
 
 		errs := []error{
 			target.RegisterStation(t.Context(), stationID, noPassword()),
-			target.ProvisionIDToken(t.Context(), child,
-				tokenInfo(ocpp16types.AuthorizationStatusAccepted, nil)),
-			target.ProvisionIDToken(t.Context(), child,
-				tokenInfo(ocpp16types.AuthorizationStatusAccepted, &parent)),
+			target.ProvisionIDToken(t.Context(), childTag,
+				tokenInfo(statusAccepted, "")),
+			target.ProvisionIDToken(t.Context(), childTag,
+				tokenInfo(statusAccepted, parentTag)),
 		}
 
 		for _, err := range errs {

@@ -93,12 +93,12 @@ func (f *fakeTarget) SetBootNotification(
 
 func (f *fakeTarget) ProvisionIDToken(
 	_ context.Context,
-	tag ocpp16types.IdToken,
+	tag string,
 	info control.IDToken,
 ) error {
 	f.calls = append(f.calls, call{
 		method: "ProvisionIDToken", station2: nil, station: "",
-		boot: nil, idTag: tag.String(), token: &info,
+		boot: nil, idTag: tag, token: &info,
 		action: "", payload: "",
 	})
 
@@ -319,7 +319,7 @@ func TestProvisionIDToken(t *testing.T) {
 
 	second := *target.calls[secondCall].token
 	if got.code != http.StatusNoContent || second.ExpiryDate != nil ||
-		second.ParentIDTag != nil {
+		second.GroupID != "" {
 		t.Fatalf("status = %d, token = %+v; want 204, no optional fields",
 			got.code, second)
 	}
@@ -329,13 +329,65 @@ func checkFullToken(t *testing.T, got call) {
 	t.Helper()
 
 	if got.idTag != idTag || got.token == nil ||
-		got.token.Status != ocpp16types.AuthorizationStatusBlocked {
+		got.token.Status != "Blocked" {
 		t.Fatalf("call = %+v, want AABBCC Blocked", got)
 	}
 
-	if got.token.ExpiryDate == nil || got.token.ParentIDTag == nil ||
-		got.token.ParentIDTag.String() != parentIDTag {
+	if got.token.ExpiryDate == nil || got.token.Type != "" ||
+		got.token.GroupID != parentIDTag {
 		t.Fatalf("token = %+v, want expiry date and parent", got.token)
+	}
+}
+
+// An id token with a type follows the rules of OCPP 2.0.1: up to 36
+// characters, the statuses of that version, and a group.
+func TestProvisionTypedIDToken(t *testing.T) {
+	t.Parallel()
+
+	const (
+		uuid = "0f8fad5b-d9cb-469f-a165-70867728950e"
+		body = `{"status":"NoCredit","type":"ISO14443","groupId":"` + uuid +
+			jsonEnd
+	)
+
+	target := newFakeTarget(nil)
+
+	got := serve(t, control.NewHandler(target, ""), http.MethodPut,
+		"/v1/id-tokens/"+uuid, body)
+	if got.code != http.StatusNoContent {
+		t.Fatalf(want204, got.code)
+	}
+
+	want := control.IDToken{
+		Status: "NoCredit", ExpiryDate: nil, Type: "ISO14443", GroupID: uuid,
+	}
+
+	sent := target.calls[firstCall]
+	if sent.idTag != uuid || *sent.token != want {
+		t.Fatalf("call = %s %+v, want %s %+v",
+			sent.idTag, *sent.token, uuid, want)
+	}
+}
+
+func TestProvisionTypedIDTokenInvalid(t *testing.T) {
+	t.Parallel()
+
+	for _, body := range []string{
+		`{"status":"Accepted","type":"RFID"}`,
+		`{"status":"Maybe","type":"Central"}`,
+		`{"status":"ConcurrentTx","type":"Central"}`,
+		`{"status":"Accepted","type":"Central","groupId":"a group"}`,
+		`{"status":"Accepted","type":"Central","parentIdTag":"P"}`,
+		`{"status":"Accepted","groupId":"G"}`,
+		`{"status":"NoCredit"}`,
+	} {
+		target := newFakeTarget(nil)
+
+		got := serve(t, control.NewHandler(target, ""), http.MethodPut,
+			pathToken, body)
+		if got.code != http.StatusBadRequest || len(target.calls) != noCalls {
+			t.Errorf("%s: status = %d, want 400", body, got.code)
+		}
 	}
 }
 

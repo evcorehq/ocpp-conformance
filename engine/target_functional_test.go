@@ -16,15 +16,16 @@ import (
 )
 
 const (
-	stationID  = "CP01"
-	tagPlain   = "AABBCC"
-	tagSlash   = "AB/C?D"
-	pathPlain  = "/tokens/AABBCC"
-	pathSlash  = "/tokens/AB%2FC%3FD"
-	stateField = "status"
-	expiry     = "2027-01-01T00:00:00Z"
-	parent     = "PARENT"
-	errFmt     = "error = %v, want %v"
+	statusAccepted = "Accepted"
+	stationID      = "CP01"
+	tagPlain       = "AABBCC"
+	tagSlash       = "AB/C?D"
+	pathPlain      = "/tokens/AABBCC"
+	pathSlash      = "/tokens/AB%2FC%3FD"
+	stateField     = "status"
+	expiry         = "2027-01-01T00:00:00Z"
+	parent         = "PARENT"
+	errFmt         = "error = %v, want %v"
 )
 
 // tokenAPI records the last request to the token API of the reference
@@ -70,27 +71,17 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 	return target
 }
 
-func idTag(t *testing.T, value string) ocpp16types.IdToken {
-	t.Helper()
-
-	text, err := ocpp16types.NewCiString20Type(value)
-	if err != nil {
-		t.Fatal(err)
+func statusOnly(status string) control.IDToken {
+	return control.IDToken{
+		Status: status, ExpiryDate: nil, Type: "", GroupID: "",
 	}
-
-	return ocpp16types.NewIdToken(text)
-}
-
-func statusOnly(status ocpp16types.AuthorizationStatus) control.IDToken {
-	return control.IDToken{Status: status, ExpiryDate: nil, ParentIDTag: nil}
 }
 
 // checkPut provisions tag with status and checks the request that the
 // token API got.
 func checkPut(
 	t *testing.T,
-	tag, wantPath string,
-	status ocpp16types.AuthorizationStatus,
+	tag, wantPath, status string,
 ) {
 	t.Helper()
 
@@ -99,7 +90,7 @@ func checkPut(
 
 	err := target.ProvisionIDToken(
 		t.Context(),
-		idTag(t, tag),
+		tag,
 		statusOnly(status),
 	)
 	if err != nil {
@@ -111,7 +102,7 @@ func checkPut(
 			api.method, api.rawPath, wantPath)
 	}
 
-	if api.body[stateField] != status.String() {
+	if api.body[stateField] != status {
 		t.Errorf("body = %v, want status %s", api.body, status)
 	}
 }
@@ -119,7 +110,7 @@ func checkPut(
 func TestProvisionIDTokenPutsTheStatus(t *testing.T) {
 	t.Parallel()
 
-	checkPut(t, tagPlain, pathPlain, ocpp16types.AuthorizationStatusAccepted)
+	checkPut(t, tagPlain, pathPlain, statusAccepted)
 }
 
 // An idTag may hold "/" and "?" (OCPP 1.6 section 7.28): they stay in
@@ -127,7 +118,7 @@ func TestProvisionIDTokenPutsTheStatus(t *testing.T) {
 func TestProvisionIDTokenEscapesTheIDTag(t *testing.T) {
 	t.Parallel()
 
-	checkPut(t, tagSlash, pathSlash, ocpp16types.AuthorizationStatusBlocked)
+	checkPut(t, tagSlash, pathSlash, "Blocked")
 }
 
 func TestProvisionIDTokenRefusesWhatTheTableCannotHold(t *testing.T) {
@@ -141,10 +132,10 @@ func TestProvisionIDTokenRefusesWhatTheTableCannotHold(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	withExpiry := statusOnly(ocpp16types.AuthorizationStatusAccepted)
+	withExpiry := statusOnly(statusAccepted)
 	withExpiry.ExpiryDate = &date
 
-	err = target.ProvisionIDToken(t.Context(), idTag(t, tagPlain), withExpiry)
+	err = target.ProvisionIDToken(t.Context(), tagPlain, withExpiry)
 	if !errors.Is(err, control.ErrNotSupported) {
 		t.Errorf(errFmt, err, control.ErrNotSupported)
 	}
@@ -158,12 +149,11 @@ func TestProvisionIDTokenPutsTheParentAsGroup(t *testing.T) {
 	t.Parallel()
 
 	api := newAPI(http.StatusOK)
-	parentTag := idTag(t, parent)
-	info := statusOnly(ocpp16types.AuthorizationStatusAccepted)
-	info.ParentIDTag = &parentTag
+	info := statusOnly(statusAccepted)
+	info.GroupID = parent
 
 	err := newTarget(t, api).ProvisionIDToken(
-		t.Context(), idTag(t, tagPlain), info)
+		t.Context(), tagPlain, info)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -179,14 +169,14 @@ func TestProvisionIDTokenRefused(t *testing.T) {
 	statuses := []int{
 		http.StatusBadRequest, http.StatusInternalServerError,
 	}
-	accepted := statusOnly(ocpp16types.AuthorizationStatusAccepted)
+	accepted := statusOnly(statusAccepted)
 
 	for _, status := range statuses {
 		target := newTarget(t, newAPI(status))
 
 		err := target.ProvisionIDToken(
 			t.Context(),
-			idTag(t, tagPlain),
+			tagPlain,
 			accepted,
 		)
 		if !errors.Is(err, control.ErrCSMSRefused) {
@@ -211,9 +201,9 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	accepted := statusOnly(ocpp16types.AuthorizationStatusAccepted)
+	accepted := statusOnly(statusAccepted)
 
-	err = target.ProvisionIDToken(t.Context(), idTag(t, tagPlain), accepted)
+	err = target.ProvisionIDToken(t.Context(), tagPlain, accepted)
 	if !errors.Is(err, control.ErrCSMSUnavailable) {
 		t.Errorf(errFmt, err, control.ErrCSMSUnavailable)
 	}
@@ -225,6 +215,7 @@ func TestSetBootNotification(t *testing.T) {
 	t.Parallel()
 
 	const (
+		statusAccepted  = "Accepted"
 		pendingInterval = 5
 		intervalField   = "interval"
 	)

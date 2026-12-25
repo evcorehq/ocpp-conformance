@@ -10,6 +10,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The control contract provisions an OCPP 2.0.1 id token: `type` and `groupId`
+  in the body, checked against the rules of that version with
+  `github.com/evcorehq/ocpp201types`. `control.IDToken` has the fields `Type`
+  and `GroupID`, and its status is text, because the versions have different
+  statuses.
 - OCPP 2.0.1 stations. The control contract takes `ocppVersion` "2.0.1" and
   the actions that a CSMS sends in that version, `control.Station` has the new
   field `OCPPVersion`, and both adapters register such a station, with its
