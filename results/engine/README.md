@@ -22,6 +22,14 @@ pull request with `git add -f`.
 | [18f4795d636bb9d2](18f4795d636bb9d2/) | gateway b20f22d (two nodes, one with TLS), core 97603cc, reference CSMS fa9c484 | aea864d (`rig/octane.commit`) | the same 80 stories, `certificate_renew_accepted` and `certificate_renew_rejected` | 82 passed | [CI run 51772292874](https://github.com/evcorehq/ocpp-conformance/actions/runs/51772292874) |
 | [18f492b7a91418be](18f492b7a91418be/) | gateway b20f22d (two nodes, one with TLS), core 0a43e9b, reference CSMS a669f2e | 6867127 (`rig/octane.commit`) | the same 82 stories and the 182 of OCPP 2.0.1: 264 in all | 264 passed | [CI run 51829095495](https://github.com/evcorehq/ocpp-conformance/actions/runs/51829095495) |
 | [18f499ba59eb966b](18f499ba59eb966b/) | gateway b20f22d (two nodes, one with TLS), core 9272343, reference CSMS f8f1ba6 | 6867127 (`rig/octane.commit`) | the same 264 stories | 264 passed | [CI run 51844380766](https://github.com/evcorehq/ocpp-conformance/actions/runs/51844380766) |
+| [18f4a0fc618b9c3b](18f4a0fc618b9c3b/) | gateway b20f22d (two nodes, one with TLS), core 3701557, reference CSMS 5df1e39 | 4d6de70 (`rig/octane.commit`) | the stories of OCPP 2.0.1 and OCPP 2.1: 367 in all | 367 passed | [CI run 51859695520](https://github.com/evcorehq/ocpp-conformance/actions/runs/51859695520) |
+
+## Run 18f4a0fc618b9c3b
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+`scenarios/v201 scenarios/v21`. It is the first run with OCPP 2.1, and covers
+the 194 cases of Core and Advanced Security in
+[certification-ocpp-2.1.md](../../certification-ocpp-2.1.md) that have a story.
 
 ## Run 18f499ba59eb966b
 
