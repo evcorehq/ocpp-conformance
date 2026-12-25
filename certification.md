@@ -61,8 +61,8 @@ transaction ids and intervals). Where CitrineOS has no passing record, the
 story, written from the spec, decides alone.
 
 The engine results come from run
-[18f455dd03461d84](results/engine/README.md), compared with
-`octane compare` against the CitrineOS run 18f4564aa0d18996.
+[18f45a78d54cb295](results/engine/README.md), compared with
+`octane compare` against the CitrineOS run 18f45a6f991901e6.
 
 ## Core
 
@@ -90,7 +90,7 @@ The engine results come from run
 | TC_023_2 | Core | M | `authorize_idtag_expired` | passes | passes |
 | TC_023_3 | Core | M | `authorize_idtag_blocked` | passes | passes |
 | TC_024 | Core | M | `connector_lock_faulted` | passes | passes |
-| TC_043_1 | Core | O | `locallist_full_notsupported` | story written | passes |
+| TC_043_1 | Core | O | `locallist_full_notsupported` | passes | passes |
 | TC_042_1 | Core | O | `locallist_version_notsupported` | passes | passes |
 | TC_026 | Core | M | `transaction_remotestart_rejected` | passes | passes |
 | TC_028 | Core | O | `transaction_remotestop_rejected` | passes | passes |
@@ -106,23 +106,23 @@ The engine results come from run
 | TC_045_2 | Core | O | `diagnostics_upload_failed` | passes | passes |
 | TC_054 | Core | M | `trigger_message_accepted` | passes | passes |
 | TC_055 | Core | O | `trigger_message_rejected` | passes | passes |
-| TC_073 | Core | M | - | not started | not started |
-| TC_075_1 | Core | M | - | not started | not started |
-| TC_075_2 | Core | M | - | not started | not started |
-| TC_076 | Core | M | - | not started | not started |
-| TC_078 | Core | M | - | not started | not started |
-| TC_079 | Core | M | - | not started | not started |
-| TC_080 | Core | M | - | not started | not started |
-| TC_081 | Core | M | - | not started | not started |
-| TC_083 | Core | C | - | not started | not started |
-| TC_085 | Core | M | - | not started | not started |
-| TC_086 | Core | M | - | not started | not started |
+| TC_073 | Core | M | `station_password_update_accepted` | discrepancy | passes |
+| TC_075_1 | Core | M | `certificate_install_manufacturer_accepted` | no endpoint | passes |
+| TC_075_2 | Core | M | `certificate_install_centralsystem_accepted` | no endpoint | passes |
+| TC_076 | Core | M | `certificate_delete_accepted` | no endpoint | passes |
+| TC_078 | Core | M | `certificate_install_rejected` | no endpoint | passes |
+| TC_079 | Core | M | `log_security_upload_accepted` | no endpoint | passes |
+| TC_080 | Core | M | `firmware_signed_update_accepted` | discrepancy | passes |
+| TC_081 | Core | M | `firmware_signed_update_signature_invalid` | discrepancy | passes |
+| TC_083 | Core | C | `station_securityprofile_upgrade_accepted` | discrepancy | passes |
+| TC_085 | Core | M | `station_basicauth_accepted` | passes | passes |
+| TC_086 | Core | M | `station_tls_accepted` | discrepancy | passes |
 | TC_088 | Core | M | `station_subprotocol_negotiated` | passes | passes |
 | TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | passes |
 | TC_042_2 | Core | M | `locallist_version_empty` | passes | passes |
-| TC_043_3 | Core | M | `locallist_full_failed` | story written | passes |
-| TC_043_4 | Core | M | `locallist_full_accepted` | story written | passes |
-| TC_043_5 | Core | M | `locallist_differential_accepted` | story written | passes |
+| TC_043_3 | Core | M | `locallist_full_failed` | passes | passes |
+| TC_043_4 | Core | M | `locallist_full_accepted` | passes | passes |
+| TC_043_5 | Core | M | `locallist_differential_accepted` | passes | passes |
 | TC_046 | Core | M | `transaction_reservation_accepted` | no endpoint | passes |
 | TC_047 | Core | M | `connector_reservation_expired` | no endpoint | passes |
 | TC_048_2 | Core | O | `connector_reservation_occupied` | no endpoint | passes |
@@ -162,12 +162,15 @@ The engine results come from run
   TC_053: CitrineOS v2.1.0 has no OCPP 1.6 endpoint for ReserveNow and
   CancelReservation. The control adapter answers 501, and Octane skips the
   story.
-- TC_043_1, TC_043_3, TC_043_4 and TC_043_5: the stories did not reach
-  CitrineOS's SendLocalList in run `18f4564aa0d18996`. CitrineOS refuses
-  the operator's request before it sends anything, for two reasons: the
-  stories use the fixed `listVersion` 1, which an earlier story of the run
-  already used, and TC_043_5 adds an idTag that CitrineOS does not know.
-  Both are limits of the stories, not a spec difference.
+- TC_075_1, TC_075_2, TC_076, TC_078 and TC_079: CitrineOS v2.1.0 has no
+  OCPP 1.6 endpoint for InstallCertificate, DeleteCertificate and GetLog,
+  so Octane skips the stories.
+- TC_073 ([D-006](discrepancies.md)), TC_080 and TC_081
+  ([D-004](discrepancies.md)), TC_083 ([D-007](discrepancies.md)) and
+  TC_086 ([D-005](discrepancies.md)): CitrineOS v2.1.0 breaks a
+  requirement of the Security Whitepaper that the story checks.
+- TC_083 is conditional: it applies to a Central System that supports more
+  than one security profile. The engine does, so the case applies.
 - TC_053: the story does not check the `parentIdTag` of Authorize.conf. The
   field is optional (section 7.8), and the reference CSMS does not store
   one.
@@ -192,8 +195,14 @@ The engine results come from run
 - Run `18f4564aa0d18996`
   ([results/citrineos-v2.1.0/18f4564aa0d18996/](results/citrineos-v2.1.0/18f4564aa0d18996/))
   ran the 62 stories of the engine run `18f455dd03461d84` at Octane commit
-  246626e: 47 passed, 5 failed (D-001 and the four local list stories
-  above) and 10 were skipped (reservations).
+  246626e: 47 passed, 5 failed (D-001 and four local list stories, which
+  CitrineOS refused to send because of the values they used) and 10 were
+  skipped (reservations).
+- Run `18f45a6f991901e6`
+  ([results/citrineos-v2.1.0/18f45a6f991901e6/](results/citrineos-v2.1.0/18f45a6f991901e6/))
+  ran all 74 stories at Octane commit f92edfd, also with security profiles
+  1 and 2: 53 passed, 6 failed (D-001 and D-004 to D-007) and 15 were
+  skipped (no endpoint). The local list stories pass now.
 - TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
   with no `key`. Both ask for every key: section 5.8 says that when the
   list is empty or missing, the Charge Point SHALL return a list of all
