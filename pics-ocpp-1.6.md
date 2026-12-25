@@ -8,7 +8,7 @@ the engine for the OCPP 1.6 Core certificate. It follows Appendix A of
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run 18f45b6178235d7d,
+the evidence is our own run 18f46b007f8bab69,
 [certification.md](certification.md).
 
 ## General information
@@ -18,7 +18,7 @@ the evidence is our own run 18f45b6178235d7d,
 | Vendor name | To be decided |
 | DUT | CSMS |
 | Product subtype | N.A. |
-| OCPP Software version | Core 17326be, gateway af472ad, reference CSMS d62e1af. No release yet |
+| OCPP Software version | Core 0ae4f14, gateway bf2897c, reference CSMS d71f844. No release yet |
 | Support for milliseconds in OCPP messages | Yes |
 | Communication technology | Ethernet |
 
