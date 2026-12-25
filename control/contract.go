@@ -67,14 +67,20 @@ type BootNotification struct {
 }
 
 // IDToken is how the CSMS answers an Authorize for one id token
-// (OCPP 1.6 section 7.27, IdTagInfo).
+// (OCPP 1.6 section 7.27, IdTagInfo; OCPP 2.0.1 Part 2, section 2.29,
+// IdTokenInfoType).
 type IDToken struct {
-	// Status is the authorization status the CSMS sends.
-	Status ocpp16types.AuthorizationStatus
+	// Status is the authorization status the CSMS sends: one of the version
+	// of the token.
+	Status string
 	// ExpiryDate is when the token expires. It is nil when not set.
 	ExpiryDate *ocpp16types.DateTime
-	// ParentIDTag is the parent id token. It is nil when not set.
-	ParentIDTag *ocpp16types.IdToken
+	// Type is the type of an OCPP 2.0.1 id token (IdTokenEnumType). It is
+	// empty for an OCPP 1.6 one, which has no type.
+	Type string
+	// GroupID is the group of the token: parentIdTag in OCPP 1.6, the id of
+	// groupIdToken in OCPP 2.0.1. It is empty when not set.
+	GroupID string
 }
 
 // Target is the CSMS-specific part of a control adapter. Every method
@@ -97,11 +103,11 @@ type Target interface {
 		stationID string,
 		answer BootNotification,
 	) error
-	// ProvisionIDToken stores the id token with its IdTagInfo.
+	// ProvisionIDToken stores the id token with how the CSMS answers it.
 	ProvisionIDToken(
 		ctx context.Context,
-		idTag ocpp16types.IdToken,
-		info IDToken,
+		idToken string,
+		token IDToken,
 	) error
 	// SendCommand asks the CSMS to send the action to the station with
 	// the request payload. action is one that a CSMS sends in OCPP 1.6 or

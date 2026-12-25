@@ -40,10 +40,6 @@ const (
 	minInterval = 0
 )
 
-// errConcurrentTx is the answer to a token status of ConcurrentTx.
-var errConcurrentTx = errors.New(
-	"status: ConcurrentTx is not a stored token status")
-
 // NewHandler returns a handler that serves the control contract, version
 // 1, with target. When token is not empty, every request must carry the
 // header "Authorization: Bearer <token>"; a request without it gets
@@ -186,93 +182,6 @@ func (h *handler) setBootNotification(
 	writeResult(writer, http.StatusNoContent, err)
 }
 
-type idTokenBody struct {
-	Status      string  `json:"status"`
-	ExpiryDate  *string `json:"expiryDate"`
-	ParentIDTag *string `json:"parentIdTag"`
-}
-
-func (h *handler) provisionIDToken(
-	writer http.ResponseWriter,
-	req *http.Request,
-) {
-	idTag, err := parseIDToken(req.PathValue(paramIDTag))
-	if err != nil {
-		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
-			"idTag: "+err.Error())
-
-		return
-	}
-
-	var body idTokenBody
-	if !readJSON(writer, req, &body) {
-		return
-	}
-
-	info, err := parseIDTokenBody(body)
-	if err != nil {
-		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
-			err.Error())
-
-		return
-	}
-
-	err = h.target.ProvisionIDToken(req.Context(), idTag, info)
-	writeResult(writer, http.StatusNoContent, err)
-}
-
-// parseIDTokenBody checks the body of "provision an id token".
-func parseIDTokenBody(body idTokenBody) (IDToken, error) {
-	status, err := ocpp16types.ParseAuthorizationStatus(body.Status)
-	if err != nil {
-		return IDToken{}, fmt.Errorf("status: %w", err)
-	}
-
-	// ConcurrentTx comes from a running transaction, not from token
-	// data, so the contract leaves it out (Octane ADR 0021).
-	if status == ocpp16types.AuthorizationStatusConcurrentTx {
-		return IDToken{}, errConcurrentTx
-	}
-
-	expiry, err := parseExpiryDate(body.ExpiryDate)
-	if err != nil {
-		return IDToken{}, err
-	}
-
-	parent, err := parseParentIDTag(body.ParentIDTag)
-	if err != nil {
-		return IDToken{}, err
-	}
-
-	return IDToken{Status: status, ExpiryDate: expiry, ParentIDTag: parent}, nil
-}
-
-func parseExpiryDate(value *string) (*ocpp16types.DateTime, error) {
-	if value == nil {
-		return nil, nil //nolint:nilnil // no expiry date is not an error
-	}
-
-	expiry, err := ocpp16types.NewDateTime(*value)
-	if err != nil {
-		return nil, fmt.Errorf("expiryDate: %w", err)
-	}
-
-	return &expiry, nil
-}
-
-func parseParentIDTag(value *string) (*ocpp16types.IdToken, error) {
-	if value == nil {
-		return nil, nil //nolint:nilnil // no parent is not an error
-	}
-
-	parent, err := parseIDToken(*value)
-	if err != nil {
-		return nil, fmt.Errorf("parentIdTag: %w", err)
-	}
-
-	return &parent, nil
-}
-
 func (h *handler) sendCommand(writer http.ResponseWriter, req *http.Request) {
 	action := req.PathValue(paramAction)
 	if !isCSMSAction(action) {
@@ -290,15 +199,6 @@ func (h *handler) sendCommand(writer http.ResponseWriter, req *http.Request) {
 	err := h.target.SendCommand(
 		req.Context(), req.PathValue(paramStationID), action, payload)
 	writeResult(writer, http.StatusAccepted, err)
-}
-
-func parseIDToken(value string) (ocpp16types.IdToken, error) {
-	text, err := ocpp16types.NewCiString20Type(value)
-	if err != nil {
-		return ocpp16types.IdToken{}, err
-	}
-
-	return ocpp16types.NewIdToken(text), nil
 }
 
 // readObject reads a request body that must be one JSON object, of any

@@ -2,6 +2,7 @@ package citrineos
 
 import (
 	"bytes"
+	"cmp"
 	"context"
 	"encoding/hex"
 	"encoding/json"
@@ -17,15 +18,14 @@ import (
 	"unicode/utf8"
 
 	"github.com/evcorehq/ocpp-conformance/control"
-	"github.com/evcorehq/ocpp16types"
 )
 
 // ErrConfig means a [Config] field is missing or wrong.
 var ErrConfig = errors.New("citrineos: invalid config")
 
 const (
-	// idTokenType is the CitrineOS id token type the adapter stores. OCPP
-	// 1.6 has no token type; Central is the default of the CitrineOS
+	// idTokenType is the CitrineOS id token type of an OCPP 1.6 id token,
+	// which has no type; Central is the default of the CitrineOS
 	// operator UI.
 	idTokenType = "Central"
 	// adminRole is the CitrineOS role of the REST token.
@@ -210,18 +210,15 @@ func passwordText(version, password string) (string, error) {
 // SetBootNotification sets the boot configuration of the station, which
 // CitrineOS uses to answer its BootNotification. The interval sets both the
 // time between two heartbeats and the time that a station waits before it
-// tries again. CitrineOS can ask an OCPP 2.0.1 station that it answers with
-// Pending for a report by itself; SetBootNotification turns that off, so that
-// the station gets only what the operator asks for.
+// tries again. CitrineOS asks an OCPP 2.0.1 station that it answers with
+// Pending for a report by itself. That stays on: without it CitrineOS answers
+// Accepted, because it has nothing left to do before the station may start.
 func (t *Target) SetBootNotification(
 	ctx context.Context,
 	stationID string,
 	answer control.BootNotification,
 ) error {
-	body := map[string]any{
-		"status":                 answer.Status.String(),
-		"getBaseReportOnPending": false,
-	}
+	body := map[string]any{"status": answer.Status.String()}
 	if answer.Interval != nil {
 		body["heartbeatInterval"] = *answer.Interval
 		body["bootRetryInterval"] = *answer.Interval
@@ -247,19 +244,20 @@ func (t *Target) SetBootNotification(
 }
 
 // ProvisionIDToken stores the id token as a CitrineOS authorization:
-// status, cacheExpiryDateTime from expiryDate, and groupAuthorizationId
-// from parentIdTag. The parent must be provisioned first.
+// status, type, cacheExpiryDateTime from the expiry date, and
+// groupAuthorizationId from the group. The token of the group must be
+// provisioned first.
 func (t *Target) ProvisionIDToken(
 	ctx context.Context,
-	idTag ocpp16types.IdToken,
-	info control.IDToken,
+	idToken string,
+	token control.IDToken,
 ) error {
-	set, err := t.authorizationColumns(ctx, info)
+	set, err := t.authorizationColumns(ctx, token)
 	if err != nil {
 		return err
 	}
 
-	rowID, err := t.authorizationRowID(ctx, idTag.String())
+	rowID, err := t.authorizationRowID(ctx, idToken)
 	if err != nil {
 		return err
 	}
@@ -269,8 +267,7 @@ func (t *Target) ProvisionIDToken(
 			map[string]any{varID: rowID, varObject: set}, nil)
 	}
 
-	set["idToken"] = idTag.String()
-	set["idTokenType"] = idTokenType
+	set["idToken"] = idToken
 	set["isPrepaid"] = false
 	set[fieldTenantID] = t.cfg.TenantID
 	set[fieldCreatedAt] = set[fieldUpdatedAt]
@@ -338,36 +335,35 @@ func (t *Target) version(stationID string) string {
 // existing authorization.
 func (t *Target) authorizationColumns(
 	ctx context.Context,
-	info control.IDToken,
+	token control.IDToken,
 ) (map[string]any, error) {
 	set := map[string]any{
-		"status":               info.Status.String(),
+		"status":               token.Status,
 		"cacheExpiryDateTime":  nil,
 		"groupAuthorizationId": nil,
+		"idTokenType":          cmp.Or(token.Type, idTokenType),
 		fieldUpdatedAt:         t.timestamp(),
 	}
 
-	if info.ExpiryDate != nil {
-		set["cacheExpiryDateTime"] = info.ExpiryDate.String()
+	if token.ExpiryDate != nil {
+		set["cacheExpiryDateTime"] = token.ExpiryDate.String()
 	}
 
-	if info.ParentIDTag == nil {
+	if token.GroupID == "" {
 		return set, nil
 	}
 
-	parent := info.ParentIDTag.String()
-
-	parentID, err := t.authorizationRowID(ctx, parent)
+	groupID, err := t.authorizationRowID(ctx, token.GroupID)
 	if err != nil {
 		return nil, err
 	}
 
-	if parentID == noID {
-		return nil, fmt.Errorf("%w: parentIdTag %q is not provisioned",
-			control.ErrCSMSRefused, parent)
+	if groupID == noID {
+		return nil, fmt.Errorf("%w: the group %q is not provisioned",
+			control.ErrCSMSRefused, token.GroupID)
 	}
 
-	set["groupAuthorizationId"] = parentID
+	set["groupAuthorizationId"] = groupID
 
 	return set, nil
 }
