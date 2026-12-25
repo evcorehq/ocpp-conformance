@@ -14,6 +14,8 @@ with the section names of Conventional Changelog. The project follows
   the actions that a CSMS sends in that version, `control.Station` has the new
   field `OCPPVersion`, and both adapters register such a station, with its
   password as text. The rig runs the stories of both versions.
+- `certification-ocpp-2.0.1.md`: the certification map of OCPP 2.0.1, with the
+  191 cases of Core and Advanced Security for a CSMS.
 - The engine adapter sets the BootNotification answer of a station, and stores
   the `parentIdTag` of an id token.
 - The engine passes all 72 cases of `certification.md`: 82 of 82 stories (run
