@@ -10,6 +10,15 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The engine passes all 191 cases of `certification-ocpp-2.0.1.md`: 264 of
+  264 stories of both versions (run 18f492b7a91418be). CitrineOS passes 230
+  stories (run 18f49295510c2500), and 180 of the 191 cases.
+- `pics-ocpp-2.0.1.md`: the draft PICS of OCPP 2.0.1. It claims Core and
+  Advanced Security.
+- `discrepancies.md`: D-010 to D-012, where CitrineOS v2.1.0 does not follow
+  OCPP 2.0.1. All are simple.
+- The rig sets a price per kWh in the reference CSMS, and a run of all
+  stories may take 60 minutes.
 - The control contract provisions an OCPP 2.0.1 id token: `type` and `groupId`
   in the body, checked against the rules of that version with
   `github.com/evcorehq/ocpp201types`. `control.IDToken` has the fields `Type`

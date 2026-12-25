@@ -26,207 +26,212 @@ The engine covers every conditional case. Three groups are not in this map
 yet: Smart Charging, ISO 15118, and the cases that only a CSMS with ISO 15118
 certificates has.
 
-The engine results come from run `18f48c60ca19c427`.
-The CitrineOS results come from run `none`.
+The engine results come from run `18f492b7a91418be`.
+The CitrineOS results come from run `18f49295510c2500`.
 A case passes when all its stories pass.
 
 ## Core
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_A_01 | Core | M | `chargingstation_basicauth_accepted` | story written | passes |
-| TC_A_02 | Core | M | `chargingstation_basicauth_accepted` | story written | passes |
-| TC_A_03 | Core | M | `chargingstation_basicauth_accepted` | story written | passes |
-| TC_A_04 | Core | M | `chargingstation_tls_accepted` | story written | passes |
-| TC_A_06 | Core | M | `chargingstation_tls_accepted` | story written | passes |
-| TC_A_09 | Core | M | - | not started | not started |
-| TC_A_10 | Core | M | - | not started | not started |
-| TC_A_19 | Core | C | - | not started | not started |
-| TC_B_01 | Core | M | `chargingstation_boot_accepted` | story written | passes |
-| TC_B_02 | Core | C | `chargingstation_boot_pending` | story written | passes |
-| TC_B_06 | Core | M | - | not started | not started |
-| TC_B_07 | Core | C | - | not started | not started |
-| TC_B_09 | Core | M | - | not started | not started |
-| TC_B_10 | Core | C | - | not started | not started |
-| TC_B_12 | Core | C | - | not started | not started |
-| TC_B_13 | Core | C | - | not started | not started |
-| TC_B_18 | Core | C | - | not started | not started |
-| TC_B_20 | Core | M | - | not started | not started |
-| TC_B_21 | Core | M | - | not started | not started |
-| TC_B_22 | Core | M | - | not started | not started |
-| TC_B_25 | Core | C | - | not started | not started |
-| TC_B_26 | Core | C | - | not started | not started |
-| TC_B_27 | Core | C | - | not started | not started |
-| TC_B_30 | Core | C | `chargingstation_boot_messages_refused` | story written | passes |
-| TC_B_31 | Core | C | `chargingstation_boot_triggered` | story written | passes |
-| TC_B_42 | Core | M | - | not started | not started |
-| TC_B_44 | Core | M | - | not started | not started |
-| TC_B_58 | Core | M | `chargingstation_subprotocol_negotiated` | story written | passes |
-| TC_C_02 | Core | M | - | not started | not started |
-| TC_C_06 | Core | M | - | not started | not started |
-| TC_C_07 | Core | M | - | not started | not started |
-| TC_C_08 | Core | M | - | not started | not started |
-| TC_C_20 | Core | M | - | not started | not started |
-| TC_C_37 | Core | M | - | not started | not started |
-| TC_C_38 | Core | M | - | not started | not started |
-| TC_C_39 | Core | M | - | not started | not started |
-| TC_C_40 | Core | C | - | not started | not started |
-| TC_C_43 | Core | C | - | not started | not started |
-| TC_C_47 | Core | M | - | not started | not started |
-| TC_C_48 | Core | M | - | not started | not started |
-| TC_C_49 | Core | M | - | not started | not started |
-| TC_D_01 | Core | C | - | not started | not started |
-| TC_D_02 | Core | C | - | not started | not started |
-| TC_D_03 | Core | C | - | not started | not started |
-| TC_D_04 | Core | C | - | not started | not started |
-| TC_D_08 | Core | C | - | not started | not started |
-| TC_D_09 | Core | C | - | not started | not started |
-| TC_E_01 | Core | M | - | not started | not started |
-| TC_E_02 | Core | M | - | not started | not started |
-| TC_E_03 | Core | M | - | not started | not started |
-| TC_E_04 | Core | M | - | not started | not started |
-| TC_E_07 | Core | M | - | not started | not started |
-| TC_E_08 | Core | M | - | not started | not started |
-| TC_E_09 | Core | M | - | not started | not started |
-| TC_E_10 | Core | M | - | not started | not started |
-| TC_E_11 | Core | M | - | not started | not started |
-| TC_E_12 | Core | M | - | not started | not started |
-| TC_E_14 | Core | M | - | not started | not started |
-| TC_E_15 | Core | M | - | not started | not started |
-| TC_E_16 | Core | M | - | not started | not started |
-| TC_E_17 | Core | M | - | not started | not started |
-| TC_E_19 | Core | M | - | not started | not started |
-| TC_E_20 | Core | M | - | not started | not started |
-| TC_E_21 | Core | M | - | not started | not started |
-| TC_E_22 | Core | M | - | not started | not started |
-| TC_E_26 | Core | M | - | not started | not started |
-| TC_E_29 | Core | C | - | not started | not started |
-| TC_E_30 | Core | C | - | not started | not started |
-| TC_E_31 | Core | C | - | not started | not started |
-| TC_E_33 | Core | C | - | not started | not started |
-| TC_E_34 | Core | C | - | not started | not started |
-| TC_E_38 | Core | M | - | not started | not started |
-| TC_E_39 | Core | M | - | not started | not started |
-| TC_E_53 | Core | M | - | not started | not started |
-| TC_F_01 | Core | M | - | not started | not started |
-| TC_F_02 | Core | M | - | not started | not started |
-| TC_F_03 | Core | M | - | not started | not started |
-| TC_F_04 | Core | M | - | not started | not started |
-| TC_F_06 | Core | C | - | not started | not started |
-| TC_F_11 | Core | C | - | not started | not started |
-| TC_F_12 | Core | C | - | not started | not started |
-| TC_F_13 | Core | C | - | not started | not started |
-| TC_F_14 | Core | C | - | not started | not started |
-| TC_F_15 | Core | C | - | not started | not started |
-| TC_F_18 | Core | C | - | not started | not started |
-| TC_F_20 | Core | M | - | not started | not started |
-| TC_F_23 | Core | C | - | not started | not started |
-| TC_F_24 | Core | C | - | not started | not started |
-| TC_F_27 | Core | M | - | not started | not started |
-| TC_G_03 | Core | M | - | not started | not started |
-| TC_G_04 | Core | M | - | not started | not started |
-| TC_G_05 | Core | M | - | not started | not started |
-| TC_G_06 | Core | M | - | not started | not started |
-| TC_G_07 | Core | M | - | not started | not started |
-| TC_G_08 | Core | M | - | not started | not started |
-| TC_G_11 | Core | M | - | not started | not started |
-| TC_G_14 | Core | M | - | not started | not started |
-| TC_G_17 | Core | M | - | not started | not started |
-| TC_G_20 | Core | M | - | not started | not started |
-| TC_H_01 | Core | C | - | not started | not started |
-| TC_H_07 | Core | C | - | not started | not started |
-| TC_H_08 | Core | C | - | not started | not started |
-| TC_H_14 | Core | C | - | not started | not started |
-| TC_H_15 | Core | C | - | not started | not started |
-| TC_H_17 | Core | C | - | not started | not started |
-| TC_H_19 | Core | C | - | not started | not started |
-| TC_H_20 | Core | C | - | not started | not started |
-| TC_H_22 | Core | C | - | not started | not started |
-| TC_I_01 | Core | C | - | not started | not started |
-| TC_I_02 | Core | C | - | not started | not started |
-| TC_J_01 | Core | M | - | not started | not started |
-| TC_J_02 | Core | M | - | not started | not started |
-| TC_J_03 | Core | M | - | not started | not started |
-| TC_J_04 | Core | M | - | not started | not started |
-| TC_J_07 | Core | M | - | not started | not started |
-| TC_J_08 | Core | M | - | not started | not started |
-| TC_J_09 | Core | M | - | not started | not started |
-| TC_J_10 | Core | M | - | not started | not started |
-| TC_J_11 | Core | M | - | not started | not started |
-| TC_L_01 | Core | M | - | not started | not started |
-| TC_L_02 | Core | C | - | not started | not started |
-| TC_L_03 | Core | C | - | not started | not started |
-| TC_L_04 | Core | M | - | not started | not started |
-| TC_L_05 | Core | M | - | not started | not started |
-| TC_L_06 | Core | M | - | not started | not started |
-| TC_L_07 | Core | M | - | not started | not started |
-| TC_L_08 | Core | M | - | not started | not started |
-| TC_L_09 | Core | M | - | not started | not started |
-| TC_L_10 | Core | M | - | not started | not started |
-| TC_L_11 | Core | M | - | not started | not started |
-| TC_L_13 | Core | M | - | not started | not started |
-| TC_M_01 | Core | M | - | not started | not started |
-| TC_M_02 | Core | M | - | not started | not started |
-| TC_M_05 | Core | M | - | not started | not started |
-| TC_M_13 | Core | M | - | not started | not started |
-| TC_M_18 | Core | M | - | not started | not started |
-| TC_M_19 | Core | M | - | not started | not started |
-| TC_M_20 | Core | M | - | not started | not started |
-| TC_M_21 | Core | M | - | not started | not started |
-| TC_N_01 | Core | C | - | not started | not started |
-| TC_N_02 | Core | C | - | not started | not started |
-| TC_N_03 | Core | C | - | not started | not started |
-| TC_N_05 | Core | C | - | not started | not started |
-| TC_N_08 | Core | C | - | not started | not started |
-| TC_N_16 | Core | C | - | not started | not started |
-| TC_N_17 | Core | C | - | not started | not started |
-| TC_N_18 | Core | C | - | not started | not started |
-| TC_N_21 | Core | C | - | not started | not started |
-| TC_N_24 | Core | C | - | not started | not started |
-| TC_N_25 | Core | M | - | not started | not started |
-| TC_N_27 | Core | M | - | not started | not started |
-| TC_N_28 | Core | M | - | not started | not started |
-| TC_N_29 | Core | M | - | not started | not started |
-| TC_N_30 | Core | M | - | not started | not started |
-| TC_N_31 | Core | M | - | not started | not started |
-| TC_N_32 | Core | M | - | not started | not started |
-| TC_N_34 | Core | M | - | not started | not started |
-| TC_N_35 | Core | M | - | not started | not started |
-| TC_N_36 | Core | M | - | not started | not started |
-| TC_N_44 | Core | C | - | not started | not started |
-| TC_N_46 | Core | C | - | not started | not started |
-| TC_N_47 | Core | C | - | not started | not started |
-| TC_N_49 | Core | C | - | not started | not started |
-| TC_N_50 | Core | C | - | not started | not started |
-| TC_N_60 | Core | C | - | not started | not started |
-| TC_N_62 | Core | C | - | not started | not started |
-| TC_O_01 | Core | C | - | not started | not started |
-| TC_O_02 | Core | C | - | not started | not started |
-| TC_O_03 | Core | C | - | not started | not started |
-| TC_O_04 | Core | C | - | not started | not started |
-| TC_O_05 | Core | C | - | not started | not started |
-| TC_O_06 | Core | C | - | not started | not started |
-| TC_O_07 | Core | C | - | not started | not started |
-| TC_O_08 | Core | C | - | not started | not started |
-| TC_O_09 | Core | C | - | not started | not started |
-| TC_O_10 | Core | C | - | not started | not started |
-| TC_O_12 | Core | C | - | not started | not started |
-| TC_O_13 | Core | C | - | not started | not started |
-| TC_O_14 | Core | C | - | not started | not started |
-| TC_O_17 | Core | C | - | not started | not started |
-| TC_O_18 | Core | C | - | not started | not started |
-| TC_O_19 | Core | C | - | not started | not started |
-| TC_O_26 | Core | C | - | not started | not started |
-| TC_O_27 | Core | C | - | not started | not started |
-| TC_O_28 | Core | C | - | not started | not started |
-| TC_P_02 | Core | M | - | not started | not started |
-| TC_P_03 | Core | M | - | not started | not started |
+| TC_A_01 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
+| TC_A_02 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
+| TC_A_03 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
+| TC_A_04 | Core | M | `chargingstation_tls_accepted` | discrepancy | passes |
+| TC_A_06 | Core | M | `chargingstation_tls_accepted` | discrepancy | passes |
+| TC_A_09 | Core | M | `basicauthpassword_update_accepted` | passes | passes |
+| TC_A_10 | Core | M | `basicauthpassword_update_rejected` | passes | passes |
+| TC_A_19 | Core | C | `securityprofile_upgrade_accepted` | discrepancy | passes |
+| TC_B_01 | Core | M | `chargingstation_boot_accepted` | passes | passes |
+| TC_B_02 | Core | C | `chargingstation_boot_pending` | passes | passes |
+| TC_B_06 | Core | M | `variables_get_single_accepted` | passes | passes |
+| TC_B_07 | Core | C | `variables_get_multiple_accepted` | passes | passes |
+| TC_B_09 | Core | M | `variables_set_single_accepted` | passes | passes |
+| TC_B_10 | Core | C | `variables_set_multiple_accepted` | passes | passes |
+| TC_B_12 | Core | C | `basereport_configuration_accepted` | passes | passes |
+| TC_B_13 | Core | C | `basereport_full_accepted` | passes | passes |
+| TC_B_18 | Core | C | `customreport_component_accepted` | passes | passes |
+| TC_B_20 | Core | M | `chargingstation_reset_onidle_accepted` | passes | passes |
+| TC_B_21 | Core | M | `chargingstation_reset_onidle_scheduled` | passes | passes |
+| TC_B_22 | Core | M | `chargingstation_reset_immediate_accepted` | passes | passes |
+| TC_B_25 | Core | C | `evse_reset_onidle_accepted` | passes | passes |
+| TC_B_26 | Core | C | `evse_reset_onidle_scheduled` | passes | passes |
+| TC_B_27 | Core | C | `evse_reset_immediate_accepted` | passes | passes |
+| TC_B_30 | Core | C | `chargingstation_boot_messages_refused` | passes | passes |
+| TC_B_31 | Core | C | `chargingstation_boot_triggered` | discrepancy | passes |
+| TC_B_42 | Core | M | `networkprofile_set_accepted` | passes | passes |
+| TC_B_44 | Core | M | `networkprofile_set_failed` | passes | passes |
+| TC_B_58 | Core | M | `chargingstation_subprotocol_negotiated` | passes | passes |
+| TC_C_02 | Core | M | `idtoken_unknown_refused` | passes | passes |
+| TC_C_06 | Core | M | `idtoken_blocked_refused` | passes | passes |
+| TC_C_07 | Core | M | `idtoken_expired_refused` | passes | passes |
+| TC_C_08 | Core | M | `transaction_cachedtoken_accepted` | passes | passes |
+| TC_C_20 | Core | M | `transaction_cachedtoken_refused` | passes | passes |
+| TC_C_37 | Core | M | `authorizationcache_clear_accepted` | passes | passes |
+| TC_C_38 | Core | M | `authorizationcache_clear_rejected` | passes | passes |
+| TC_C_39 | Core | M | `idtoken_group_accepted` | passes | passes |
+| TC_C_40 | Core | C | `localauthlist_group_accepted` | passes | passes |
+| TC_C_43 | Core | C | `localauthlist_group_confirmed` | passes | passes |
+| TC_C_47 | Core | M | `masterpass_stop_all_accepted` | passes | passes |
+| TC_C_48 | Core | M | `masterpass_stop_one_accepted` | passes | passes |
+| TC_C_49 | Core | M | `masterpass_stop_all_accepted` | passes | passes |
+| TC_D_01 | Core | C | `localauthlist_full_accepted` | passes | passes |
+| TC_D_02 | Core | C | `localauthlist_differential_accepted` | passes | passes |
+| TC_D_03 | Core | C | `localauthlist_differential_removed` | passes | passes |
+| TC_D_04 | Core | C | `localauthlist_full_empty` | passes | passes |
+| TC_D_08 | Core | C | `localauthlist_version_accepted` | passes | passes |
+| TC_D_09 | Core | C | `localauthlist_version_none` | passes | passes |
+| TC_E_01 | Core | M | `transaction_start_powerpathclosed` | passes | passes |
+| TC_E_02 | Core | M | `transaction_start_energytransfer` | passes | passes |
+| TC_E_03 | Core | M | `transaction_cablefirst_accepted` | passes | passes |
+| TC_E_04 | Core | M | `transaction_tokenfirst_accepted` | passes | passes |
+| TC_E_07 | Core | M | `transaction_stop_local` | passes | passes |
+| TC_E_08 | Core | M | `transaction_stop_energytransfer` | passes | passes |
+| TC_E_09 | Core | M | `transaction_cablefirst_accepted` | passes | passes |
+| TC_E_10 | Core | M | `transaction_tokenfirst_accepted` | passes | passes |
+| TC_E_11 | Core | M | `transaction_start_datasigned` | passes | passes |
+| TC_E_12 | Core | M | `transaction_start_parkingbay` | passes | passes |
+| TC_E_14 | Core | M | `transaction_cablefirst_accepted` | passes | passes |
+| TC_E_15 | Core | M | `transaction_stop_local` | passes | passes |
+| TC_E_16 | Core | M | `transaction_deauthorized_token` | passes | passes |
+| TC_E_17 | Core | M | `transaction_stop_evdisconnected` | passes | passes |
+| TC_E_19 | Core | M | `transaction_start_parkingbay` | passes | passes |
+| TC_E_20 | Core | M | `transaction_stop_evdisconnected` | passes | passes |
+| TC_E_21 | Core | M | `transaction_stop_remote` | passes | passes |
+| TC_E_22 | Core | M | `transaction_stop_byev` | passes | passes |
+| TC_E_26 | Core | M | `transaction_evside_reconnected` | passes | passes |
+| TC_E_29 | Core | C | `transactionstatus_ongoing_queued` | passes | passes |
+| TC_E_30 | Core | C | `transactionstatus_ongoing_empty` | passes | passes |
+| TC_E_31 | Core | C | `transactionstatus_ended_queued` | passes | passes |
+| TC_E_33 | Core | C | `transactionstatus_station_queued` | passes | passes |
+| TC_E_34 | Core | C | `transactionstatus_station_empty` | passes | passes |
+| TC_E_38 | Core | M | `transaction_ev_notready` | passes | passes |
+| TC_E_39 | Core | M | `transaction_deauthorized_timeout` | passes | passes |
+| TC_E_53 | Core | M | `transaction_sequence_restarted` | passes | passes |
+| TC_F_01 | Core | M | `remotestart_cablefirst_accepted` | passes | passes |
+| TC_F_02 | Core | M | `remotestart_authorize_accepted` | passes | passes |
+| TC_F_03 | Core | M | `remotestart_remotefirst_accepted` | passes | passes |
+| TC_F_04 | Core | M | `remotestart_cable_timeout` | passes | passes |
+| TC_F_06 | Core | C | `connector_unlock_unlocked` | passes | passes |
+| TC_F_11 | Core | C | `triggermessage_metervalues_evse` | passes | passes |
+| TC_F_12 | Core | C | `triggermessage_metervalues_station` | passes | passes |
+| TC_F_13 | Core | C | `triggermessage_transactionevent_evse` | passes | passes |
+| TC_F_14 | Core | C | `triggermessage_transactionevent_station` | passes | passes |
+| TC_F_15 | Core | C | `triggermessage_logstatus_idle` | passes | passes |
+| TC_F_18 | Core | C | `triggermessage_firmwarestatus_idle` | passes | passes |
+| TC_F_20 | Core | M | `triggermessage_heartbeat_accepted` | passes | passes |
+| TC_F_23 | Core | C | `triggermessage_statusnotification_available` | passes | passes |
+| TC_F_24 | Core | C | `triggermessage_statusnotification_occupied` | passes | passes |
+| TC_F_27 | Core | M | `triggermessage_unsupported_notimplemented` | passes | passes |
+| TC_G_03 | Core | M | `evse_changeavailability_inoperative` | passes | passes |
+| TC_G_04 | Core | M | `evse_changeavailability_operative` | passes | passes |
+| TC_G_05 | Core | M | `chargingstation_changeavailability_inoperative` | passes | passes |
+| TC_G_06 | Core | M | `chargingstation_changeavailability_operative` | passes | passes |
+| TC_G_07 | Core | M | `connector_changeavailability_inoperative` | passes | passes |
+| TC_G_08 | Core | M | `connector_changeavailability_operative` | passes | passes |
+| TC_G_11 | Core | M | `evse_changeavailability_scheduled` | passes | passes |
+| TC_G_14 | Core | M | `chargingstation_changeavailability_scheduled` | passes | passes |
+| TC_G_17 | Core | M | `connector_changeavailability_scheduled` | passes | passes |
+| TC_G_20 | Core | M | `connector_lock_problem` | passes | passes |
+| TC_H_01 | Core | C | `reservation_evse_accepted` | passes | passes |
+| TC_H_07 | Core | C | `reservation_evse_expired` | passes | passes |
+| TC_H_08 | Core | C | `reservation_station_accepted` | passes | passes |
+| TC_H_14 | Core | C | `reservation_station_full` | passes | passes |
+| TC_H_15 | Core | C | `reservation_connectortype_accepted` | passes | passes |
+| TC_H_17 | Core | C | `reservation_cancel_accepted` | passes | passes |
+| TC_H_19 | Core | C | `reservation_group_accepted` | passes | passes |
+| TC_H_20 | Core | C | `reservation_evse_removed` | passes | passes |
+| TC_H_22 | Core | C | `reservation_evse_rejected` | passes | passes |
+| TC_I_01 | Core | C | `cost_running_updated` | passes | passes |
+| TC_I_02 | Core | C | `cost_total_accepted` | passes | passes |
+| TC_J_01 | Core | M | `metervalues_clock_idle` | passes | passes |
+| TC_J_02 | Core | M | `metervalues_clock_transaction` | passes | passes |
+| TC_J_03 | Core | M | `metervalues_clock_ended` | passes | passes |
+| TC_J_04 | Core | M | `metervalues_clock_ended_signed` | passes | passes |
+| TC_J_07 | Core | M | `metervalues_start_evseknown` | passes | passes |
+| TC_J_08 | Core | M | `metervalues_start_evseunknown` | passes | passes |
+| TC_J_09 | Core | M | `metervalues_sampled_updated` | passes | passes |
+| TC_J_10 | Core | M | `metervalues_sampled_ended` | passes | passes |
+| TC_J_11 | Core | M | `metervalues_sampled_ended_signed` | passes | passes |
+| TC_L_01 | Core | M | `firmwareupdate_installed_accepted` | passes | passes |
+| TC_L_02 | Core | C | `firmwareupdate_install_scheduled` | passes | passes |
+| TC_L_03 | Core | C | `firmwareupdate_download_scheduled` | passes | passes |
+| TC_L_04 | Core | M | `firmwareupdate_certificate_revoked` | passes | passes |
+| TC_L_05 | Core | M | `firmwareupdate_certificate_invalid` | passes | passes |
+| TC_L_06 | Core | M | `firmwareupdate_signature_invalid` | passes | passes |
+| TC_L_07 | Core | M | `firmwareupdate_download_failed` | passes | passes |
+| TC_L_08 | Core | M | `firmwareupdate_verification_failed` | passes | passes |
+| TC_L_09 | Core | M | `firmwareupdate_installation_failed` | passes | passes |
+| TC_L_10 | Core | M | `firmwareupdate_replaced_accepted` | passes | passes |
+| TC_L_11 | Core | M | `firmwareupdate_replaced_rejected` | passes | passes |
+| TC_L_13 | Core | M | `firmwareupdate_transaction_scheduled` | passes | passes |
+| TC_M_01 | Core | M | `cacertificate_install_csmsroot` | passes | passes |
+| TC_M_02 | Core | M | `cacertificate_install_manufacturerroot` | passes | passes |
+| TC_M_05 | Core | M | `cacertificate_install_failed` | passes | passes |
+| TC_M_13 | Core | M | `cacertificate_list_manufacturerroot` | passes | passes |
+| TC_M_18 | Core | M | `cacertificate_list_all` | passes | passes |
+| TC_M_19 | Core | M | `cacertificate_list_notfound` | passes | passes |
+| TC_M_20 | Core | M | `cacertificate_delete_accepted` | passes | passes |
+| TC_M_21 | Core | M | `cacertificate_delete_failed` | passes | passes |
+| TC_N_01 | Core | C | `monitoringreport_criteria_accepted` | passes | passes |
+| TC_N_02 | Core | C | `monitoringreport_component_accepted` | passes | passes |
+| TC_N_03 | Core | C | `monitoringreport_criteriacomponent_accepted` | passes | passes |
+| TC_N_05 | Core | C | `monitoringbase_set_accepted` | passes | passes |
+| TC_N_08 | Core | C | `variablemonitor_set_accepted` | passes | passes |
+| TC_N_16 | Core | C | `monitoringlevel_set_accepted` | passes | passes |
+| TC_N_17 | Core | C | `monitoringlevel_set_rejected` | passes | passes |
+| TC_N_18 | Core | C | `variablemonitor_clear_split` | discrepancy | passes |
+| TC_N_21 | Core | C | `monitoringevent_hardwired_accepted` | passes | passes |
+| TC_N_24 | Core | C | `monitoringevent_periodic_repeated` | passes | passes |
+| TC_N_25 | Core | M | `log_diagnostics_uploaded` | passes | passes |
+| TC_N_27 | Core | M | `customerinformation_report_accepted` | passes | passes |
+| TC_N_28 | Core | M | `customerinformation_report_empty` | passes | passes |
+| TC_N_29 | Core | M | `customerinformation_report_rejected` | passes | passes |
+| TC_N_30 | Core | M | `customerinformation_clearreport_accepted` | passes | passes |
+| TC_N_31 | Core | M | `customerinformation_clearreport_empty` | passes | passes |
+| TC_N_32 | Core | M | `customerinformation_clear_accepted` | passes | passes |
+| TC_N_34 | Core | M | `log_diagnostics_rejected` | passes | passes |
+| TC_N_35 | Core | M | `log_security_uploaded` | passes | passes |
+| TC_N_36 | Core | M | `log_diagnostics_replaced` | passes | passes |
+| TC_N_44 | Core | C | `variablemonitor_clear_rejected` | passes | passes |
+| TC_N_46 | Core | C | `customerinformation_clear_localauthlist` | passes | passes |
+| TC_N_47 | Core | C | `monitoringreport_all_accepted` | passes | passes |
+| TC_N_49 | Core | C | `monitoringevent_threshold_cleared` | passes | passes |
+| TC_N_50 | Core | C | `monitoringevent_periodic_accepted` | passes | passes |
+| TC_N_60 | Core | C | `monitoringreport_criterialist_accepted` | passes | passes |
+| TC_N_62 | Core | C | `customerinformation_identifier_accepted` | passes | passes |
+| TC_O_01 | Core | C | `displaymessage_set_accepted` | passes | passes |
+| TC_O_02 | Core | C | `displaymessage_get_all` | discrepancy | passes |
+| TC_O_03 | Core | C | `displaymessage_get_none` | passes | passes |
+| TC_O_04 | Core | C | `displaymessage_clear_accepted` | passes | passes |
+| TC_O_05 | Core | C | `displaymessage_clear_unknown` | passes | passes |
+| TC_O_06 | Core | C | `displaymessage_transaction_accepted` | passes | passes |
+| TC_O_07 | Core | C | `displaymessage_get_id` | discrepancy | passes |
+| TC_O_08 | Core | C | `displaymessage_get_priority` | passes | passes |
+| TC_O_09 | Core | C | `displaymessage_get_state` | passes | passes |
+| TC_O_10 | Core | C | `displaymessage_transaction_unknown` | passes | passes |
+| TC_O_12 | Core | C | `displaymessage_replace_accepted` | passes | passes |
+| TC_O_13 | Core | C | `displaymessage_starttime_accepted` | discrepancy | passes |
+| TC_O_14 | Core | C | `displaymessage_endtime_accepted` | passes | passes |
+| TC_O_17 | Core | C | `displaymessage_priority_notsupported` | passes | passes |
+| TC_O_18 | Core | C | `displaymessage_state_notsupported` | passes | passes |
+| TC_O_19 | Core | C | `displaymessage_format_notsupported` | passes | passes |
+| TC_O_26 | Core | C | `displaymessage_set_rejected` | passes | passes |
+| TC_O_27 | Core | C | `displaymessage_transaction_starttime` | passes | passes |
+| TC_O_28 | Core | C | `displaymessage_transaction_endtime` | passes | passes |
+| TC_P_02 | Core | M | `datatransfer_vendor_refused` | passes | passes |
+| TC_P_03 | Core | M | `customdata_received_accepted` | passes | passes |
 
 ## Advanced Security
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_A_07 | Advanced Security | M | - | not started | not started |
-| TC_A_08 | Advanced Security | M | - | not started | not started |
-| TC_A_11 | Advanced Security | M | - | not started | not started |
-| TC_A_14 | Advanced Security | M | - | not started | not started |
+| TC_A_07 | Advanced Security | M | `chargingstation_clientcertificate_accepted` | discrepancy | passes |
+| TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused` | passes | passes |
+| TC_A_11 | Advanced Security | M | `stationcertificate_renew_accepted` | fails | passes |
+| TC_A_14 | Advanced Security | M | `stationcertificate_renew_rejected` | fails | passes |
+
+In TC_A_11 and TC_A_14, CitrineOS accepts the SignCertificateRequest, but
+sends no CertificateSignedRequest within 60 seconds. The rig gives CitrineOS no
+Certificate Authority, so these two are not in the discrepancy log. In the
+engine rig, the reference CSMS signs the certificate.

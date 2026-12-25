@@ -51,9 +51,10 @@ own adapter here, so no CSMS carries test-only code.
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System
-([certification.md](certification.md)). OCPP 2.0.1 is in
-progress ([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)). Still
-to come: OCPP 2.1.
+([certification.md](certification.md)), and every case of OCPP 2.0.1 Core and
+Advanced Security
+([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)). Still to come:
+Smart Charging and ISO 15118 of OCPP 2.0.1, and OCPP 2.1.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
