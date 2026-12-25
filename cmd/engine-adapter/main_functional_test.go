@@ -5,10 +5,16 @@ package main
 import (
 	"context"
 	"log/slog"
+	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/evcorehq/ocppapi/admin"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 )
 
 const (
@@ -82,5 +88,64 @@ func TestRunBadSettings(t *testing.T) {
 		if err == nil {
 			t.Errorf("run(%v) = nil, want an error", values)
 		}
+	}
+}
+
+// core is an Administration API that keeps the Authorization of each call.
+type core struct {
+	admin.UnimplementedAdministrationServiceServer
+
+	seen chan []string
+}
+
+func (c *core) CreateStation(
+	ctx context.Context, _ *admin.CreateStationRequest,
+) (*admin.CreateStationResponse, error) {
+	c.seen <- metadata.ValueFromIncomingContext(ctx, "authorization")
+
+	return new(admin.CreateStationResponse), nil
+}
+
+// The adapter sends ENGINE_API_TOKEN to the core.
+func TestDialEngineSendsToken(t *testing.T) {
+	t.Parallel()
+
+	listener, err := new(net.ListenConfig).Listen(
+		t.Context(), "tcp", "127.0.0.1:0",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	served := new(core)
+	served.seen = make(chan []string, oneResult)
+
+	server := grpc.NewServer()
+	admin.RegisterAdministrationServiceServer(server, served)
+
+	go func() { _ = server.Serve(listener) }()
+
+	t.Cleanup(server.Stop)
+
+	conn, err := dialEngine(env(map[string]string{
+		"ENGINE_API_ADDRESS": listener.Addr().String(),
+		"ENGINE_API_TOKEN":   "secret",
+	}))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer func() { _ = conn.Close() }()
+
+	_, err = admin.NewAdministrationServiceClient(conn).CreateStation(
+		t.Context(), new(admin.CreateStationRequest),
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"Bearer secret"}
+	if got := <-served.seen; !slices.Equal(got, want) {
+		t.Errorf("authorization = %q, want %q", got, want)
 	}
 }

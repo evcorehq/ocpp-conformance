@@ -23,6 +23,8 @@ const (
 	// stationData is the REST path of the Data API for the station of the
 	// stories, on the core of the engine target.
 	stationData = "http://localhost:8080/v1/stations/CP01/ocpp16"
+	// apiToken is the token of the core's API in rig/engine/compose.yaml.
+	apiToken = "rig-api-token-for-tests-only-0001" //nolint:gosec // test only
 	// coreStart bounds the wait for a core that starts.
 	coreStart = 30 * time.Second
 	// downTime bounds the removal of the target.
@@ -137,6 +139,8 @@ func get(ctx context.Context, url string) ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("request: %w", err)
 	}
+
+	request.Header.Set("Authorization", "Bearer "+apiToken)
 
 	answer, err := http.DefaultClient.Do(request)
 	if err != nil {

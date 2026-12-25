@@ -23,7 +23,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | --- | --- |
 | 9000 | OCPP-J WebSocket of the gateway, security profiles 0 and 1 |
 | 9443 | OCPP-J WebSocket with TLS, security profile 2 |
-| 8080 | The API of the core, on this host only: gRPC, REST and MCP |
+| 8080 | The API of the core, on this host only: gRPC, REST and MCP. Each request needs the test token of [compose.yaml](compose.yaml) (engine ADR 0034) |
 | 8100 | The control adapter |
 
 ## The control adapter
