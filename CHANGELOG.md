@@ -10,6 +10,15 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The engine passes all 74 stories (run 18f45a78d54cb295), and with them every
+  Core case of `certification.md`, the 51 mandatory ones and the 13 others.
+  CitrineOS run 18f45a6f991901e6 of the same stories: 53 pass.
+- `discrepancies.md`: D-004 to D-007, where CitrineOS v2.1.0 breaks a
+  requirement of the Security Whitepaper. All are simple.
+- The rig runs security profiles 1 and 2: `rig/make-certificates.sh` makes
+  the test certificates, and each target has a port with TLS. The control
+  contract has the field `securityProfile`, and the engine adapter registers
+  the stations through the Administration API.
 - The engine passes 62 of 62 stories (run 18f455dd03461d84), now with its
   state in PostgreSQL. CitrineOS run 18f4564aa0d18996 of the same stories:
   47 pass. `certification.md` maps 23 more Core cases (local list,
