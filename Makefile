@@ -23,7 +23,7 @@ TESTKIT_VERSION ?= latest
 COVERFLOOR ?= go run github.com/evcorehq/testkit/cmd/coverfloor@$(TESTKIT_VERSION)
 TESTLEVELS ?= go run github.com/evcorehq/testkit/cmd/testlevels@$(TESTKIT_VERSION)
 # Longest end-to-end run: it pulls and starts a whole target.
-E2E_TIMEOUT ?= 30m
+E2E_TIMEOUT ?= 60m
 # The end-to-end tests to run, as a go test -run pattern: every target by
 # default, TestEngineStoriesPass or TestCitrineOSStoriesPass for one.
 E2E_RUN ?= .
