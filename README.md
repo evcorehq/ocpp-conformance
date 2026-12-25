@@ -89,6 +89,8 @@ modules:
 | Module | Why |
 | --- | --- |
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract checks every value against the spec with them |
+| [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
+| [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
 
 ## Documentation
 

@@ -28,6 +28,10 @@ var (
 // Station is what the CSMS learns about a station when the station is
 // registered.
 type Station struct {
+	// SecurityProfile is the security profile that the station must use
+	// (OCPP 1.6 Security Whitepaper section 2.1): 1, 2 or 3, or 0 for
+	// none.
+	SecurityProfile int
 	// BasicAuthPassword is the station's password for HTTP Basic
 	// authentication (OCPP 1.6 Security Whitepaper, AuthorizationKey).
 	// It is nil when the request did not set it.

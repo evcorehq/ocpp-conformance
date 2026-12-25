@@ -10,6 +10,8 @@
 //     Default empty: no token.
 //   - REFERENCE_CSMS_URL: the HTTP API of the reference CSMS (token API
 //     and operator commands). Default "http://reference-csms:8081".
+//   - ENGINE_API_ADDRESS: the API of the engine's core (gRPC, no TLS), for
+//     the Administration API. Default "core:8080".
 //
 // It logs one line per request with log/slog, and stops on SIGINT or
 // SIGTERM.
@@ -29,10 +31,14 @@ import (
 
 	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp-conformance/engine"
+	"github.com/evcorehq/ocppapi/admin"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
 )
 
 const (
 	defaultListenAddress = ":8100"
+	defaultEngineAPI     = "core:8080"
 	defaultReferenceCSMS = "http://reference-csms:8081" //nolint:revive // local test network
 
 	// requestTimeout is longer than the engine's own CALL timeout, so a
@@ -69,7 +75,16 @@ func run(
 	logger *slog.Logger,
 	ready chan<- string,
 ) error {
-	target, err := newTarget(getenv, logger)
+	conn, err := grpc.NewClient(
+		setting(getenv, "ENGINE_API_ADDRESS", defaultEngineAPI),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		return fmt.Errorf("configure the engine API: %w", err)
+	}
+	defer conn.Close() //nolint:errcheck // the program ends here
+
+	target, err := newTarget(getenv, conn, logger)
 	if err != nil {
 		return err
 	}
@@ -133,9 +148,11 @@ func shutdown(
 // a command that outlived its control call goes to the log.
 func newTarget(
 	getenv func(string) string,
+	engineAPI grpc.ClientConnInterface,
 	logger *slog.Logger,
 ) (*engine.Target, error) {
 	target, err := engine.New(engine.Config{
+		Administration: admin.NewAdministrationServiceClient(engineAPI),
 		ReferenceCSMSURL: setting(
 			getenv, "REFERENCE_CSMS_URL", defaultReferenceCSMS),
 		HTTPClient: &http.Client{ //nolint:exhaustruct_v5 // defaults are wanted

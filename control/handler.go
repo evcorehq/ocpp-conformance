@@ -101,9 +101,17 @@ type handler struct {
 	target Target
 }
 
+// The security profiles (OCPP 1.6 Security Whitepaper section 2.1). 0 means
+// none.
+const (
+	minSecurityProfile = 0
+	maxSecurityProfile = 3
+)
+
 type registerStationBody struct {
 	BasicAuthPassword *string `json:"basicAuthPassword"`
 	OCPPVersion       string  `json:"ocppVersion"`
+	SecurityProfile   int     `json:"securityProfile"`
 }
 
 func (h *handler) registerStation(
@@ -123,7 +131,19 @@ func (h *handler) registerStation(
 		return
 	}
 
-	station := Station{BasicAuthPassword: body.BasicAuthPassword}
+	if body.SecurityProfile < minSecurityProfile ||
+		body.SecurityProfile > maxSecurityProfile {
+		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
+			fmt.Sprintf("securityProfile %d: want %d to %d",
+				body.SecurityProfile, minSecurityProfile, maxSecurityProfile))
+
+		return
+	}
+
+	station := Station{
+		SecurityProfile:   body.SecurityProfile,
+		BasicAuthPassword: body.BasicAuthPassword,
+	}
 	err := h.target.RegisterStation(
 		req.Context(), req.PathValue(paramStationID), station)
 	writeResult(writer, http.StatusNoContent, err)

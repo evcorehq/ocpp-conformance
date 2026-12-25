@@ -85,6 +85,11 @@ linters:
             # The OCPP 1.6 types: the control contract checks every value
             # against the spec with them.
             - github.com/evcorehq/ocpp16types
+            # The Administration API of the engine: the engine adapter
+            # registers the stations with it.
+            - github.com/evcorehq/ocppapi
+            # The client of that API.
+            - google.golang.org/grpc
             # The rig runs Octane and CitrineOS as programs and imports no
             # Go package from them. Add an entry, with its reason, in the
             # commit that first imports it.

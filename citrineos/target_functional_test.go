@@ -3,6 +3,7 @@
 package citrineos_test
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -17,24 +18,28 @@ import (
 )
 
 const (
-	stationID      = "CP01"
-	adminSecret    = "s3cret"
-	tenantID       = 1
-	bootInterval   = 300
-	wantTokens     = 2
-	wantRequests   = 3
-	wantAuths      = 2
-	actionReset    = "Reset"
-	payloadReset   = `{"type":"Hard"}`
-	childTag       = "CHILD"
-	parentTag      = "PARENT"
-	refusedFmt     = "%s: error = %v, want ErrCSMSRefused"
-	unavailableFmt = "%s: error = %v, want ErrCSMSUnavailable"
-	requestFmt     = "request = %s %v"
-	emptyObject    = `{}`
-	successBody    = `[{"success":true}]`
-	fieldStatus    = "status"
-	exchangeBoot   = 1
+	profileNone        = 0
+	profileBasicAuth   = 1
+	profileCertificate = 3
+	passwordText       = "station-password"
+	stationID          = "CP01"
+	adminSecret        = "s3cret"
+	tenantID           = 1
+	bootInterval       = 300
+	wantTokens         = 2
+	wantRequests       = 3
+	wantAuths          = 2
+	actionReset        = "Reset"
+	payloadReset       = `{"type":"Hard"}`
+	childTag           = "CHILD"
+	parentTag          = "PARENT"
+	refusedFmt         = "%s: error = %v, want ErrCSMSRefused"
+	unavailableFmt     = "%s: error = %v, want ErrCSMSUnavailable"
+	requestFmt         = "request = %s %v"
+	emptyObject        = `{}`
+	successBody        = `[{"success":true}]`
+	fieldStatus        = "status"
+	exchangeBoot       = 1
 )
 
 // fixedNow is 2026-12-20T17:00:00Z.
@@ -105,7 +110,7 @@ func idToken(t *testing.T, value string) ocpp16types.IdToken {
 }
 
 func noPassword() control.Station {
-	return control.Station{BasicAuthPassword: nil}
+	return control.Station{SecurityProfile: profileNone, BasicAuthPassword: nil}
 }
 
 func accepted() control.BootNotification {
@@ -526,17 +531,19 @@ func TestRegisterStationPassword(t *testing.T) {
 	fake := newFake()
 	fake.restBody = `{"success":true,"payload":"Updated 1 attributes"}`
 	target := newTarget(t, fake)
-	password := "0123456789abcdef"
+	password := hex.EncodeToString([]byte(passwordText))
 
 	err := target.RegisterStation(t.Context(), stationID,
-		control.Station{BasicAuthPassword: &password})
+		control.Station{
+			SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
+		})
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	got := fake.last()
 	if got.line != "POST /commands/setStationPassword?tenantId=1" ||
-		got.body["password"] != password ||
+		got.body["password"] != passwordText ||
 		got.body["setOnCharger"] != any(true) ||
 		got.body["ocppConnectionName"] != stationID {
 		t.Fatalf(requestFmt, got.line, got.body)
@@ -546,7 +553,7 @@ func TestRegisterStationPassword(t *testing.T) {
 func TestRegisterStationPasswordRefused(t *testing.T) {
 	t.Parallel()
 
-	password := "short"
+	password := hex.EncodeToString([]byte(passwordText))
 	answers := map[string]int{
 		`{"success":false,"payload":"Invalid password"}`: notSet,
 		emptyObject: http.StatusInternalServerError,
@@ -559,7 +566,9 @@ func TestRegisterStationPasswordRefused(t *testing.T) {
 		target := newTarget(t, fake)
 
 		err := target.RegisterStation(t.Context(), stationID,
-			control.Station{BasicAuthPassword: &password})
+			control.Station{
+				SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
+			})
 		if !errors.Is(err, control.ErrCSMSRefused) {
 			t.Errorf(refusedFmt, body, err)
 		}
@@ -569,5 +578,39 @@ func TestRegisterStationPasswordRefused(t *testing.T) {
 		noPassword())
 	if !errors.Is(err, control.ErrCSMSUnavailable) {
 		t.Errorf(unavailableFmt, "unreachable", err)
+	}
+}
+
+func TestRegisterStationClientCertificate(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+
+	err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
+		control.Station{
+			SecurityProfile: profileCertificate, BasicAuthPassword: nil,
+		})
+	if !errors.Is(err, control.ErrNotSupported) {
+		t.Errorf("error = %v, want %v", err, control.ErrNotSupported)
+	}
+}
+
+// CitrineOS keeps the password as text, so a password whose bytes are no
+// printable ASCII cannot be set.
+func TestRegisterStationBinaryPassword(t *testing.T) {
+	t.Parallel()
+
+	binary := "00112233445566778899aabbccddeeff"
+	for _, password := range []string{binary, "no"} {
+		fake := newFake()
+
+		err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
+			control.Station{
+				SecurityProfile: profileBasicAuth, BasicAuthPassword: &password,
+			})
+		if !errors.Is(err, control.ErrNotSupported) {
+			t.Errorf("%q: error = %v, want %v",
+				password, err, control.ErrNotSupported)
+		}
 	}
 }

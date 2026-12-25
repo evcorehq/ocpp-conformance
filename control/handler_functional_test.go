@@ -16,30 +16,33 @@ import (
 )
 
 const (
-	stationID     = "CP01"
-	idTag         = "AABBCC"
-	parentIDTag   = "PARENT"
-	pathStation   = "/v1/stations/" + stationID
-	pathBoot      = pathStation + "/boot-notification"
-	pathToken     = "/v1/id-tokens/" + idTag
-	pathCommands  = pathStation + "/commands/"
-	bodyStation   = `{"ocppVersion":"1.6"}`
-	bodyAccepted  = `{"status":"Accepted"}`
-	codeInvalid   = "invalid_request"
-	headerAuth    = "Authorization"
-	bootInterval  = 300
-	tooLongIDTag  = 21
-	oneMiB        = 1 << 20
-	noCalls       = 0
-	firstCall     = 0
-	secondCall    = 1
-	wantOneCall   = 1
-	bearerToken   = "secret"
-	methodBoot    = "SetBootNotification"
-	actionResetTo = "Reset"
-	want204       = "status = %d, want 204"
-	password      = "0123456789abcdef"
-	jsonEnd       = `"}`
+	profileNone        = 0
+	profileTLS         = 2
+	profileCertificate = 3
+	stationID          = "CP01"
+	idTag              = "AABBCC"
+	parentIDTag        = "PARENT"
+	pathStation        = "/v1/stations/" + stationID
+	pathBoot           = pathStation + "/boot-notification"
+	pathToken          = "/v1/id-tokens/" + idTag
+	pathCommands       = pathStation + "/commands/"
+	bodyStation        = `{"ocppVersion":"1.6"}`
+	bodyAccepted       = `{"status":"Accepted"}`
+	codeInvalid        = "invalid_request"
+	headerAuth         = "Authorization"
+	bootInterval       = 300
+	tooLongIDTag       = 21
+	oneMiB             = 1 << 20
+	noCalls            = 0
+	firstCall          = 0
+	secondCall         = 1
+	wantOneCall        = 1
+	bearerToken        = "secret"
+	methodBoot         = "SetBootNotification"
+	actionResetTo      = "Reset"
+	want204            = "status = %d, want 204"
+	password           = "0123456789abcdef"
+	jsonEnd            = `"}`
 )
 
 type call struct {
@@ -170,6 +173,44 @@ func TestRegisterStation(t *testing.T) {
 	if got.code != http.StatusNoContent || sent == nil || *sent != password {
 		t.Fatalf("status = %d, password = %v; want 204 and the password",
 			got.code, sent)
+	}
+}
+
+func TestRegisterStationSecurityProfile(t *testing.T) {
+	t.Parallel()
+
+	for field, want := range map[string]int{
+		``:                     profileNone,
+		`,"securityProfile":2`: profileTLS,
+		`,"securityProfile":3`: profileCertificate,
+	} {
+		target := newFakeTarget(nil)
+		got := serve(t, control.NewHandler(target, ""), http.MethodPut,
+			pathStation, `{"ocppVersion":"1.6"`+field+`}`)
+
+		if got.code != http.StatusNoContent {
+			t.Fatalf(want204, got.code)
+		}
+
+		sent := target.calls[firstCall].station2.SecurityProfile
+		if sent != want {
+			t.Errorf("%s: profile = %d, want %d", field, sent, want)
+		}
+	}
+}
+
+func TestRegisterStationInvalidSecurityProfile(t *testing.T) {
+	t.Parallel()
+
+	for _, value := range []string{`4`, `-1`, `"1"`} {
+		target := newFakeTarget(nil)
+		got := serve(t, control.NewHandler(target, ""), http.MethodPut,
+			pathStation, `{"ocppVersion":"1.6","securityProfile":`+value+`}`)
+
+		if got.code != http.StatusBadRequest || len(target.calls) != noCalls {
+			t.Errorf("%s: status = %d, calls = %v; want 400 and no call",
+				value, got.code, target.calls)
+		}
 	}
 }
 
