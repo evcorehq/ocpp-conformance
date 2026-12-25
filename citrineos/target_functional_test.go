@@ -271,7 +271,9 @@ func TestSetBootNotification(t *testing.T) {
 	got := fake.last()
 	if got.line != "PUT /commands/bootConfig?ocppConnectionName=CP01"+
 		"&tenantId=1" || got.body[fieldStatus] != "Pending" ||
-		got.body["heartbeatInterval"] != float64(bootInterval) {
+		got.body["heartbeatInterval"] != float64(bootInterval) ||
+		got.body["bootRetryInterval"] != float64(bootInterval) ||
+		got.body["getBaseReportOnPending"] != false {
 		t.Fatalf(requestFmt, got.line, got.body)
 	}
 

@@ -208,15 +208,23 @@ func passwordText(version, password string) (string, error) {
 }
 
 // SetBootNotification sets the boot configuration of the station, which
-// CitrineOS uses to answer its BootNotification.
+// CitrineOS uses to answer its BootNotification. The interval sets both the
+// time between two heartbeats and the time that a station waits before it
+// tries again. CitrineOS can ask an OCPP 2.0.1 station that it answers with
+// Pending for a report by itself; SetBootNotification turns that off, so that
+// the station gets only what the operator asks for.
 func (t *Target) SetBootNotification(
 	ctx context.Context,
 	stationID string,
 	answer control.BootNotification,
 ) error {
-	body := map[string]any{"status": answer.Status.String()}
+	body := map[string]any{
+		"status":                 answer.Status.String(),
+		"getBaseReportOnPending": false,
+	}
 	if answer.Interval != nil {
 		body["heartbeatInterval"] = *answer.Interval
+		body["bootRetryInterval"] = *answer.Interval
 	}
 
 	query := url.Values{}
