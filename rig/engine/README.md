@@ -4,9 +4,9 @@ This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, the reference CSMS and PostgreSQL 19.
 
 > **State (M2):** the gateway, the core and the reference CSMS are pinned
-> at merged commits. The control adapter provisions id tokens and sends commands;
-> registering a station and the BootNotification answer still answer
-> `501 not_supported`.
+> at merged commits. The control adapter registers
+> stations, provisions id tokens and sends commands; the BootNotification
+> answer still gets `501 not_supported`.
 
 ## Services
 
@@ -14,13 +14,15 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | --- | --- | --- |
 | `database` | `postgres:19` | The one database of the engine (engine ADR 0027). It also carries the queue between the gateway and the core (engine ADR 0011) |
 | `gateway` | [evcorehq/ocpp-gateway](https://github.com/evcorehq/ocpp-gateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
+| `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh) |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
 | `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens and commands) listens on port 8081 and its 1.6 Decider (gRPC) on port 8082, inside the rig network. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
 
 | Port on the host | What it is |
 | --- | --- |
-| 9000 | OCPP-J WebSocket of the gateway, security profile 0 |
+| 9000 | OCPP-J WebSocket of the gateway, security profiles 0 and 1 |
+| 9443 | OCPP-J WebSocket with TLS, security profile 2 |
 | 8100 | The control adapter |
 
 ## The control adapter
@@ -33,12 +35,13 @@ operation.
 | Operation | API | State |
 | --- | --- | --- |
 | Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status alone. An `expiryDate` or a `parentIdTag` gets `501 not_supported`: the token table stores a status only |
-| Register a station | Engine API | `501 not_supported` until the engine has one |
+| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 2. Profile 3 gets `501 not_supported`: the engine has no client certificates yet |
 | Set the BootNotification answer | Reference CSMS | `501 not_supported` until the reference CSMS has one |
 | Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
 
-The gateway runs with the fixed node id `rig-gateway-1`
-(`OCPP_GATEWAY_ID`), so it keeps its id when its container restarts
+The gateways run with the fixed node ids `rig-gateway-1` and
+`rig-gateway-2` (`OCPP_GATEWAY_ID`), so they keep their ids when their
+containers restart
 (engine ADR 0028).
 
 ## Which code runs
@@ -88,7 +91,8 @@ make rig-down RIG_TARGET=engine      # stop it and remove its data
 ```
 
 [target.env](target.env) sets the defaults of `rig/run.sh` for this
-target: the OCPP-J endpoint `ws://localhost:9000`, the control adapter
+target: the OCPP-J endpoints `ws://localhost:9000` and
+`wss://localhost:9443`, the control adapter
 `http://localhost:8100`, and `RIG_CONTROL_ALLOW_NOT_SUPPORTED=1`, so the
-smoke check passes while the adapter answers 501 for some operations.
+smoke check passes while the adapter answers 501 for the BootNotification answer.
 Every run starts from an empty database: the compose file has no volumes.

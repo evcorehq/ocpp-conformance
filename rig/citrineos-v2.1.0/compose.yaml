@@ -18,8 +18,15 @@
 # Ports on the host:
 #   8080  CitrineOS REST API (the control adapter calls it)
 #   8081  OCPP-J WebSocket, security profile 0, unknown stations allowed
+#   8082  OCPP-J WebSocket, security profile 1
+#   8443  OCPP-J WebSocket with TLS, security profile 2
 #   8090  CitrineOS GraphQL API (Hasura)
 #   8100  control adapter (Octane control contract, version 1)
+#
+# The TLS files of the image are for the host name host.docker.internal and
+# expired on 2026-09-15, so the rig mounts its own over them
+# (rig/make-certificates.sh). CitrineOS takes one certificate for a port;
+# the rig gives it the RSA one.
 #
 # Start it with `make rig-up`, or through `make rig-citrineos`.
 
@@ -49,6 +56,12 @@ services:
     ports:
       - "8080:8080"
       - "8081:8081"
+      - "8082:8082"
+      - "8443:8443"
+    volumes:
+      - "../../.cache/rig/tls/rsa.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
+      - "../../.cache/rig/tls/rsa.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"
+      - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/rootCertificate.pem:ro"
     healthcheck:
       test:
         - "CMD-SHELL"

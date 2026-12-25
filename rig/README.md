@@ -8,7 +8,7 @@ OCPP-J wire, and stores the run report in `results/<target>/`.
 | Target | Folder | State |
 | --- | --- | --- |
 | CitrineOS v2.1.0 | [citrineos-v2.1.0/](citrineos-v2.1.0/) | Runs |
-| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Starts; does not pass the stories yet (M1) |
+| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Runs |
 
 Each target has one compose file. The CitrineOS images are the ones that
 [evcorehq/CitrineOS-Server](https://github.com/evcorehq/CitrineOS-Server)
@@ -16,7 +16,7 @@ pins in `docker-compose.pin.yml`. The rig never changes CitrineOS code.
 
 ## Run it
 
-Requirements: Docker with Docker Compose v2, Go, and Git.
+Requirements: Docker with Docker Compose v2, Go, Git and OpenSSL.
 
 ```sh
 make test-e2e        # the end-to-end tests: every target, report checked
@@ -35,7 +35,9 @@ runs them.
 Every command runs [run.sh](run.sh) for one target, which:
 
 1. builds Octane at the commit in [octane.commit](octane.commit);
-2. builds the control adapter, starts the target, waits until every
+2. makes the TLS files of the run
+   ([make-certificates.sh](make-certificates.sh)) in `.cache/rig/tls/`,
+   builds the control adapter, starts the target, waits until every
    service is healthy and until the target's OCPP-J endpoint accepts
    connections;
 3. checks that the control adapter answers the control contract
@@ -54,13 +56,16 @@ The command exits with Octane's exit code: 0 when every story passes.
 | --- | --- | --- |
 | `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story` | Story files, relative to the Octane checkout |
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
+| `RIG_BASIC_AUTH_ENDPOINT` | `RIG_ENDPOINT` | OCPP-J endpoint for security profile 1 |
+| `RIG_TLS_ENDPOINT` | none | OCPP-J endpoint with TLS, for security profile 2. Without it, Octane skips the stories that need it |
+| `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `RIG_CONTROL_ALLOW_NOT_SUPPORTED` | `0` | `1` lets the smoke check pass a `501 not_supported` answer of the control adapter |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
 
 A target may hold a `target.env` file with its own defaults for these
-settings; the engine sets `RIG_ENDPOINT=ws://localhost:9000` there. A
+settings, such as its endpoints. A
 value in the environment wins. The file holds plain `KEY=value` lines and
 `#` comments; quotes stay part of the value. When the endpoint does not
 accept connections within 60 seconds, the run fails before any story.
@@ -79,6 +84,8 @@ make rig-up RIG_TARGET=engine   # the same for the engine
 | --- | --- |
 | 8080 | CitrineOS REST API |
 | 8081 | OCPP-J WebSocket, security profile 0 |
+| 8082 | OCPP-J WebSocket, security profile 1 |
+| 8443 | OCPP-J WebSocket with TLS, security profile 2 |
 | 8090 | CitrineOS GraphQL API (the Hasura engine that ships with CitrineOS) |
 | 8100 | The control adapter: Octane's control contract, version 1 |
 
@@ -96,10 +103,14 @@ uses only CitrineOS's public APIs: the REST API and the GraphQL API. The
 [package documentation](../citrineos/doc.go) lists the CitrineOS call
 behind each contract operation.
 
-CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow and
-CancelReservation. For these two commands the adapter answers
-`501 not_supported`, so a story that needs them cannot pass against this
-target.
+CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow,
+CancelReservation, InstallCertificate, DeleteCertificate and GetLog. For
+these commands the adapter answers `501 not_supported`, so a story that
+needs them cannot pass against this target.
+
+The TLS files in the CitrineOS image are for another host name and have
+expired, so the rig mounts its own over them. CitrineOS takes one
+certificate for a port; the rig gives it the RSA one.
 
 Every run starts from an empty database: the compose file has no volumes.
 
