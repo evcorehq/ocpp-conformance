@@ -29,8 +29,9 @@ on:
 permissions:
   contents: read
 
+# Two runs by hand with other stories can run next to each other.
 concurrency:
-  group: rig-citrineos-${{ github.ref }}
+  group: rig-citrineos-${{ github.ref }}-${{ inputs.stories }}
   cancel-in-progress: true
 
 jobs:
