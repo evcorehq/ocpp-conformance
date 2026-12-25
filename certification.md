@@ -61,8 +61,8 @@ transaction ids and intervals). Where CitrineOS has no passing record, the
 story, written from the spec, decides alone.
 
 The engine results come from run
-[18f46b007f8bab69](results/engine/README.md), compared with
-`octane compare` against the CitrineOS run 18f45a6f991901e6.
+[18f477816bcf2617](results/engine/README.md), compared with
+`octane compare` against the CitrineOS run 18f4776554cd8280.
 
 ## Core
 
@@ -137,11 +137,11 @@ The engine results come from run
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_056 | Smart Charging | M | - | not started | not started |
-| TC_057 | Smart Charging | M | - | not started | not started |
-| TC_066 | Smart Charging | M | - | not started | not started |
-| TC_067 | Smart Charging | M | - | not started | not started |
-| TC_059 | Smart Charging | M | - | not started | not started |
+| TC_056 | Smart Charging | M | `chargingprofile_txdefault_accepted` | passes | passes |
+| TC_057 | Smart Charging | M | `chargingprofile_tx_accepted` | passes | passes |
+| TC_066 | Smart Charging | M | `chargingprofile_composite_accepted` | passes | passes |
+| TC_067 | Smart Charging | M | `chargingprofile_clear_accepted` | passes | passes |
+| TC_059 | Smart Charging | M | `transaction_remotestart_chargingprofile_accepted` | passes | passes |
 
 ## Advanced Security
 
@@ -203,6 +203,11 @@ The engine results come from run
   ran all 74 stories at Octane commit f92edfd, also with security profiles
   1 and 2: 53 passed, 6 failed (D-001 and D-004 to D-007) and 15 were
   skipped (no endpoint). The local list stories pass now.
+- Run `18f4776554cd8280`
+  ([results/citrineos-v2.1.0/18f4776554cd8280/](results/citrineos-v2.1.0/18f4776554cd8280/))
+  ran all 79 stories at Octane commit 21b2004: the five Smart Charging
+  stories pass, and the other 74 have the same status as in run
+  `18f45a6f991901e6`.
 - TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
   with no `key`. Both ask for every key: section 5.8 says that when the
   list is empty or missing, the Charge Point SHALL return a list of all

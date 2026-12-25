@@ -17,6 +17,18 @@ pull request with `git add -f`.
 | [18f45a78d54cb295](18f45a78d54cb295/) | gateway af472ad (two nodes, one with TLS), core a4316ee, reference CSMS d62e1af | f92edfd (`rig/octane.commit`) | all 74 stories: the 62 of the run before, the 11 security stories and `station_heartbeat_after_idle` | 74 passed | [CI run 51700532883](https://github.com/evcorehq/ocpp-conformance/actions/runs/51700532883) |
 | [18f45b6178235d7d](18f45b6178235d7d/) | gateway af472ad (two nodes, one with TLS), core 17326be, reference CSMS d62e1af | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51702419426](https://github.com/evcorehq/ocpp-conformance/actions/runs/51702419426) |
 | [18f46b007f8bab69](18f46b007f8bab69/) | gateway bf2897c (two nodes, one with TLS), core 0ae4f14, reference CSMS d71f844 | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51738505239](https://github.com/evcorehq/ocpp-conformance/actions/runs/51738505239) |
+| [18f477816bcf2617](18f477816bcf2617/) | gateway bf2897c (two nodes, one with TLS), core 0cc7b98, reference CSMS a0e3bd0 | 21b2004 (`rig/octane.commit`) | the same 74 stories and the 5 of Smart Charging | 79 passed | [CI run 51768063364](https://github.com/evcorehq/ocpp-conformance/actions/runs/51768063364) |
+
+## Run 18f477816bcf2617
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+all 79 story paths. The five new ones are the Smart Charging cases. The same
+CI run passed `TestEngineKeepsSocketWhileCoreRestarts` and
+`TestEngineKeepsSessionState`.
+
+`octane compare` against the CitrineOS run 18f4776554cd8280 finds no
+difference in the Smart Charging stories: both send the same charging
+profiles. The other lines are the ones of run 18f45a78d54cb295 below.
 
 ## Run 18f46b007f8bab69
 

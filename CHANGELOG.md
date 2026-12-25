@@ -10,6 +10,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The five Smart Charging cases (TC_056, TC_057, TC_059, TC_066 and TC_067)
+  pass on both targets. The engine passes 79 of 79 stories (run
+  18f477816bcf2617), CitrineOS 58 of 79 (run 18f4776554cd8280).
 - `results/engine`: run 18f46b007f8bab69, 74 of 74 stories pass on the core
   that the draft PICS names (0ae4f14).
 - The rig sends the API token that the core asks for (engine ADR 0034): the
