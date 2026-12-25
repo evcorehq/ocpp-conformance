@@ -38,6 +38,7 @@ own adapter here, so no CSMS carries test-only code.
 | Path | What it holds |
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
+| [pics-ocpp-1.6.md](pics-ocpp-1.6.md) | The draft PICS for the OCPP 1.6 Core certificate: what the engine claims, with its evidence |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
 | [control/](control/doc.go) | Go package that serves Octane's control contract for any CSMS, given a CSMS-specific target |

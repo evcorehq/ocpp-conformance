@@ -23,6 +23,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | --- | --- |
 | 9000 | OCPP-J WebSocket of the gateway, security profiles 0 and 1 |
 | 9443 | OCPP-J WebSocket with TLS, security profile 2 |
+| 8080 | The API of the core, on this host only: gRPC, REST and MCP |
 | 8100 | The control adapter |
 
 ## The control adapter
@@ -80,12 +81,22 @@ stayed open and that Heartbeat got its answer once the core was back. The
 outage stays under the 30 seconds after which the gateway closes the
 socket.
 
+## The session-state test
+
+`TestEngineKeepsSessionState` (in
+[session_state_e2e_test.go](../session_state_e2e_test.go)) checks that the
+core keeps all its state in PostgreSQL (engine ADR 0012). Octane runs a full
+charging session: boot, status, authorize, start, meter values and stop. The
+test then restarts the core and reads the Charge Point and its transactions
+through the REST form of the Data API.
+
 ## Run it
 
 ```sh
 make rig-engine                      # run the stories, store the report
 make test-e2e E2E_RUN=TestEngineStoriesPass   # the same, and check the report
 make test-e2e E2E_RUN=TestEngineKeepsSocketWhileCoreRestarts  # the core-restart test
+make test-e2e E2E_RUN=TestEngineKeepsSessionState  # the session-state test
 make rig-up RIG_TARGET=engine        # start the target and leave it running
 make rig-down RIG_TARGET=engine      # stop it and remove its data
 ```

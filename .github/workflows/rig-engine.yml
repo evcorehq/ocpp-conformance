@@ -5,8 +5,7 @@ name: Rig engine
 # built from its repository at the commit that rig/engine/compose.yaml
 # pins. It keeps the run report.
 #
-# It runs by hand only: a run takes minutes, and the pull request of a new
-# pin links its run.
+# It runs by hand, once a week, and on pull requests that change the rig.
 on:
   workflow_dispatch:
     inputs:
@@ -30,6 +29,19 @@ on:
         description: "Regular expression of the end-to-end tests to run"
         required: false
         default: "TestEngine"
+  schedule:
+    - cron: "0 6 * * 1"
+  pull_request:
+    paths:
+      - "rig/**"
+      - "cmd/**"
+      - "engine/**"
+      - "control/**"
+      - "go.mod"
+      - "go.sum"
+      - "Dockerfile"
+      - "Makefile"
+      - ".github/workflows/rig-engine.yml"
 
 permissions:
   contents: read
