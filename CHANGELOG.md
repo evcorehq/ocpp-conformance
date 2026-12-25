@@ -10,6 +10,15 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The engine passes 62 of 62 stories (run 18f455dd03461d84), now with its
+  state in PostgreSQL. CitrineOS run 18f4564aa0d18996 of the same stories:
+  47 pass. `certification.md` maps 23 more Core cases (local list,
+  reservations, diagnostics, trigger and refused commands), and TC_051 is
+  no longer partial. The new status "no endpoint" marks a case that
+  CitrineOS v2.1.0 cannot run.
+- The engine target pins the gateway at 679b125, the core at 160f377, the
+  reference CSMS at 1697d94 and Octane at 246626e. `rig-citrineos.yml`
+  takes the input `stories`.
 - `results/citrineos-v2.1.0`: run 18f35d6e808fbf66 (local, with wire
   traces) of the engine run's 36 stories at the pinned Octane commit. 33
   pass; the rest are D-001 and the reservation stories. The CitrineOS
