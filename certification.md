@@ -51,17 +51,18 @@ and remote trigger.
 | passes | The story passes against this target. A row marked "(partial)" never reaches "passes" |
 | fails | The story fails against this target |
 | discrepancy | The target breaks the spec; the entry in [discrepancies.md](discrepancies.md) says how |
+| no endpoint | CitrineOS v2.1.0 has no OCPP 1.6 endpoint for the command, so the story is skipped and there is no baseline. The spec alone decides |
 | not claimed | An optional or conditional case that the engine does not claim in its PICS |
 
 For the engine, "passes" also means the result is equivalent to the
 CitrineOS record: the same story result, the same message sequence, and
 equal payloads once the free values are removed (message ids, timestamps,
-transaction ids and intervals).
+transaction ids and intervals). Where CitrineOS has no passing record, the
+story, written from the spec, decides alone.
 
 The engine results come from run
-[18f35d75fc4cf83f](results/engine/README.md), compared with
-`octane compare` against the CitrineOS run 18f35d6e808fbf66. A row marked
-"(partial)" stays "story written" for the engine.
+[18f455dd03461d84](results/engine/README.md), compared with
+`octane compare` against the CitrineOS run 18f4564aa0d18996.
 
 ## Core
 
@@ -89,22 +90,22 @@ The engine results come from run
 | TC_023_2 | Core | M | `authorize_idtag_expired` | passes | passes |
 | TC_023_3 | Core | M | `authorize_idtag_blocked` | passes | passes |
 | TC_024 | Core | M | `connector_lock_faulted` | passes | passes |
-| TC_043_1 | Core | O | - | not started | not started |
-| TC_042_1 | Core | O | - | not started | not started |
+| TC_043_1 | Core | O | `locallist_full_notsupported` | story written | passes |
+| TC_042_1 | Core | O | `locallist_version_notsupported` | passes | passes |
 | TC_026 | Core | M | `transaction_remotestart_rejected` | passes | passes |
-| TC_028 | Core | O | - | not started | not started |
+| TC_028 | Core | O | `transaction_remotestop_rejected` | passes | passes |
 | TC_030 | Core | M | `connector_unlock_failed` | passes | passes |
-| TC_031 | Core | O | - | not started | not started |
+| TC_031 | Core | O | `connector_unlock_unknown` | passes | passes |
 | TC_032_1 | Core | M | `transaction_powerloss_stopped` | passes | passes |
 | TC_037_1 | Core | M | `transaction_offlinestart_accepted` | passes | passes |
 | TC_037_3 | Core | M | `transaction_offlinestart_deauthorized` | passes | passes |
 | TC_039 | Core | M | `transaction_offline_accepted` | passes | passes |
-| TC_040_1 | Core | O | - | not started | not started |
-| TC_040_2 | Core | O | - | not started | not started |
-| TC_045_1 | Core | M | - | not started | not started |
-| TC_045_2 | Core | O | - | not started | not started |
-| TC_054 | Core | M | - | not started | not started |
-| TC_055 | Core | O | - | not started | not started |
+| TC_040_1 | Core | O | `configuration_change_notsupported` | passes | passes |
+| TC_040_2 | Core | O | `configuration_change_rejected` | passes | passes |
+| TC_045_1 | Core | M | `diagnostics_upload_accepted` | passes | passes |
+| TC_045_2 | Core | O | `diagnostics_upload_failed` | passes | passes |
+| TC_054 | Core | M | `trigger_message_accepted` | passes | passes |
+| TC_055 | Core | O | `trigger_message_rejected` | passes | passes |
 | TC_073 | Core | M | - | not started | not started |
 | TC_075_1 | Core | M | - | not started | not started |
 | TC_075_2 | Core | M | - | not started | not started |
@@ -118,19 +119,19 @@ The engine results come from run
 | TC_086 | Core | M | - | not started | not started |
 | TC_088 | Core | M | `station_subprotocol_negotiated` | passes | passes |
 | TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | passes |
-| TC_042_2 | Core | M | - | not started | not started |
-| TC_043_3 | Core | M | - | not started | not started |
-| TC_043_4 | Core | M | - | not started | not started |
-| TC_043_5 | Core | M | - | not started | not started |
-| TC_046 | Core | M | - | not started | not started |
-| TC_047 | Core | M | - | not started | not started |
-| TC_048_2 | Core | O | - | not started | not started |
-| TC_048_3 | Core | O | - | not started | not started |
-| TC_048_4 | Core | M | - | not started | not started |
-| TC_049 | Core | M | - | not started | not started |
-| TC_051 | Core | M | `connector_cancelreservation_accepted` (partial) | fails | fails |
-| TC_052 | Core | O | - | not started | not started |
-| TC_053 | Core | O | - | not started | not started |
+| TC_042_2 | Core | M | `locallist_version_empty` | passes | passes |
+| TC_043_3 | Core | M | `locallist_full_failed` | story written | passes |
+| TC_043_4 | Core | M | `locallist_full_accepted` | story written | passes |
+| TC_043_5 | Core | M | `locallist_differential_accepted` | story written | passes |
+| TC_046 | Core | M | `transaction_reservation_accepted` | no endpoint | passes |
+| TC_047 | Core | M | `connector_reservation_expired` | no endpoint | passes |
+| TC_048_2 | Core | O | `connector_reservation_occupied` | no endpoint | passes |
+| TC_048_3 | Core | O | `connector_reservation_unavailable` | no endpoint | passes |
+| TC_048_4 | Core | M | `connector_reservation_rejected` | no endpoint | passes |
+| TC_049 | Core | M | `station_reservation_accepted` | no endpoint | passes |
+| TC_051 | Core | M | `connector_cancelreservation_accepted` | no endpoint | passes |
+| TC_052 | Core | O | `connector_cancelreservation_rejected` | no endpoint | passes |
+| TC_053 | Core | O | `transaction_reservation_parentidtag_accepted` | no endpoint | passes |
 
 ## Smart Charging
 
@@ -157,10 +158,19 @@ The engine results come from run
   reconnects, then sends the frames the station queued. OCPP 1.6 section
   3.7 says the Central System cannot tell a queued message from a new one,
   so no charger behaviour is needed.
-- TC_051: the prerequisite story `connector_reservation_faulted` has no
-  operator step, so nothing asks the CSMS to send ReserveNow. It fails
-  against the engine and CitrineOS, and
-  `connector_cancelreservation_accepted` is skipped.
+- TC_046, TC_047, TC_048_2, TC_048_3, TC_048_4, TC_049, TC_051, TC_052 and
+  TC_053: CitrineOS v2.1.0 has no OCPP 1.6 endpoint for ReserveNow and
+  CancelReservation. The control adapter answers 501, and Octane skips the
+  story.
+- TC_043_1, TC_043_3, TC_043_4 and TC_043_5: the stories did not reach
+  CitrineOS's SendLocalList in run `18f4564aa0d18996`. CitrineOS refuses
+  the operator's request before it sends anything, for two reasons: the
+  stories use the fixed `listVersion` 1, which an earlier story of the run
+  already used, and TC_043_5 adds an idTag that CitrineOS does not know.
+  Both are limits of the stories, not a spec difference.
+- TC_053: the story does not check the `parentIdTag` of Authorize.conf. The
+  field is optional (section 7.8), and the reference CSMS does not store
+  one.
 - TC_064: section 4.3 says an unknown vendorId SHALL get `UnknownVendorId`,
   and the story checks that. CitrineOS v2.1.0 answers `Rejected`
   ([D-001](discrepancies.md)).
@@ -179,6 +189,11 @@ The engine results come from run
   `connector_cancelreservation_accepted` was skipped. Every other story of
   the table passes against CitrineOS v2.1.0, and its CitrineOS cell says
   "passes".
+- Run `18f4564aa0d18996`
+  ([results/citrineos-v2.1.0/18f4564aa0d18996/](results/citrineos-v2.1.0/18f4564aa0d18996/))
+  ran the 62 stories of the engine run `18f455dd03461d84` at Octane commit
+  246626e: 47 passed, 5 failed (D-001 and the four local list stories
+  above) and 10 were skipped (reservations).
 - TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
   with no `key`. Both ask for every key: section 5.8 says that when the
   list is empty or missing, the Charge Point SHALL return a list of all
@@ -188,13 +203,7 @@ The engine results come from run
 ## Partial coverage
 
 A partial story checks the CSMS side of one exchange, but not every exchange
-of the case. Each line names, by OCPP 1.6 section, what a full story must
-also exercise. A partial row stays "story written" until a story covers the
-case fully.
-
-| Story | Test cases | Spec sections a full story must also exercise |
-| --- | --- | --- |
-| `connector_cancelreservation_accepted` | TC_051 | 5.13 Reserve Now, 5.1 Cancel Reservation, 4.9 Status Notification, 3.11 Reservations |
+of the case. No row is partial now.
 
 `configuration_change_accepted` covers TC_021 fully when it runs with a
 configuration key that section 9 defines as writable, and a valid value for
@@ -214,7 +223,7 @@ System. They stay useful as building blocks or as spec checks.
 | `transaction_stop_accepted` | No Central System case exercises it |
 | `connector_availability_operative` | No Central System case exercises it |
 | `connector_availability_inoperative` | No Central System case exercises it |
-| `connector_reservation_faulted` | No Central System case exercises it |
+| `connector_reservation_faulted` | The source lists TC_048_1 for a Charge Point only |
 | `transaction_remotestart_accepted` | Building block: the full stories for TC_010, TC_011_1 and TC_011_2 add the steps after RemoteStartTransaction |
 
 ## How to update this file

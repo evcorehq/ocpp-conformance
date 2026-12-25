@@ -5,9 +5,8 @@ name: Rig engine
 # built from its repository at the commit that rig/engine/compose.yaml
 # pins. It keeps the run report.
 #
-# It runs by hand only while the engine is built in M1: the engine does not
-# pass the stories yet, and a red check would block every pull request.
-# Pull requests that change the rig trigger it once the engine passes.
+# It runs by hand only: a run takes minutes, and the pull request of a new
+# pin links its run.
 on:
   workflow_dispatch:
     inputs:

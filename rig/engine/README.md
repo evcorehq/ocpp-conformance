@@ -3,7 +3,7 @@
 This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, the reference CSMS and PostgreSQL 19.
 
-> **State (M1):** the gateway, the core and the reference CSMS are pinned
+> **State (M2):** the gateway, the core and the reference CSMS are pinned
 > at merged commits. The control adapter provisions id tokens and sends commands;
 > registering a station and the BootNotification answer still answer
 > `501 not_supported`.
