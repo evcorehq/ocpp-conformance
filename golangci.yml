@@ -85,7 +85,7 @@ linters:
             # The OCPP types: the control contract checks every value
             # against the spec with them.
             - github.com/evcorehq/ocpp16types
-            - github.com/evcorehq/ocpp201types
+            - github.com/evcorehq/ocpp21types
             # The Administration API of the engine: the engine adapter
             # registers the stations with it.
             - github.com/evcorehq/ocppapi

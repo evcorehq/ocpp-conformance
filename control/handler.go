@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
+	"strings"
 
 	"github.com/evcorehq/ocpp16types"
 )
@@ -118,10 +120,11 @@ func (h *handler) registerStation(
 		return
 	}
 
-	if body.OCPPVersion != Version16 && body.OCPPVersion != Version201 {
+	versions := []string{Version16, Version201, Version21}
+	if !slices.Contains(versions, body.OCPPVersion) {
 		writeError(writer, http.StatusNotImplemented, codeNotSupported,
-			fmt.Sprintf("ocppVersion %q: this adapter supports %s and %s",
-				body.OCPPVersion, Version16, Version201))
+			fmt.Sprintf("ocppVersion %q: this adapter supports %s",
+				body.OCPPVersion, strings.Join(versions, ", ")))
 
 		return
 	}

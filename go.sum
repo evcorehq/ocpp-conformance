@@ -1,9 +1,9 @@
 github.com/evcorehq/ocpp16types v1.2.0 h1:HK7fqyYlL7GiGoeNqcDhKw3Ni8yIqxtC3JNaJ0wDDY4=
 github.com/evcorehq/ocpp16types v1.2.0/go.mod h1:cLktvs0djJfvocNf6Wvh1k64V5xzHIuKf6L0bbjYc2Q=
-github.com/evcorehq/ocpp201types v1.2.0 h1:FlnY42ZJNuZJTBD3zHMAI4ZX3hSwF56fEYnuKn4IYFU=
-github.com/evcorehq/ocpp201types v1.2.0/go.mod h1:I8j/uSNguYnusCeYx3DDpcf6uBhDC1XKwdC+H12UOp0=
-github.com/evcorehq/ocppapi v0.0.0-20261225162754-e46516c2d2cc h1:Hn/RDKJKkZGRCH73tMkUizaqUxNxLQjKoi0iVvjrXtw=
-github.com/evcorehq/ocppapi v0.0.0-20261225162754-e46516c2d2cc/go.mod h1:1chYwCc2Oi8VC7BRUBVit8Ic9rXG/20mwqNSIqnuav0=
+github.com/evcorehq/ocpp21types v1.1.0 h1:65X3fvgXSLsN9g2t6cgYwSJoukyTxDTpqkSwPT/Yegg=
+github.com/evcorehq/ocpp21types v1.1.0/go.mod h1:SKZA+Wh6Tg1ELixu9jKhFDfxkK0hBjoh+jJw0v4qFV8=
+github.com/evcorehq/ocppapi v0.0.0-20261225212832-6e40b62effae h1:dTJIYU8x+l3Jmg2SQagdIflr1Qpjr6SDFniTrB8hq0w=
+github.com/evcorehq/ocppapi v0.0.0-20261225212832-6e40b62effae/go.mod h1:1chYwCc2Oi8VC7BRUBVit8Ic9rXG/20mwqNSIqnuav0=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
 github.com/golang/protobuf v1.5.4/go.mod h1:lnTiLA8Wa4RWRcIUkrtSVa5nRhsEGBg48fD6rSs7xps=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=

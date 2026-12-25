@@ -43,4 +43,5 @@ call() {
 call PUT "/v1/stations/${station}" '{"ocppVersion":"1.6"}'
 call PUT "/v1/stations/${station}/boot-notification" '{"status":"Accepted","interval":300}'
 call PUT "/v1/stations/${station}201" '{"ocppVersion":"2.0.1"}'
+call PUT "/v1/stations/${station}21" '{"ocppVersion":"2.1"}'
 call PUT "/v1/id-tokens/${token}" '{"status":"Blocked"}'

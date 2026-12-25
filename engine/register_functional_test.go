@@ -55,7 +55,7 @@ func newAdministration(errs map[string]error) *administration {
 	}
 }
 
-// textPassword returns the OCPP 2.0.1 password of a request, marked as text.
+// textPassword returns the OCPP 2.x password of a request, marked as text.
 func textPassword(req interface{ GetBasicAuthPassword() string }) string {
 	password := req.GetBasicAuthPassword()
 	if password == "" {
@@ -202,18 +202,20 @@ func TestRegisterKnownStation(t *testing.T) {
 		"profile CP01 2")
 }
 
-// The password of an OCPP 2.0.1 station is a text.
-func TestRegisterStation201(t *testing.T) {
+// The password of an OCPP 2.x station is a text.
+func TestRegisterStation2(t *testing.T) {
 	t.Parallel()
 
-	registration := station(profileBasicAuth, stationPassword)
-	registration.OCPPVersion = control.Version201
+	for _, version := range []string{control.Version201, control.Version21} {
+		registration := station(profileBasicAuth, stationPassword)
+		registration.OCPPVersion = version
 
-	checkCalls(t, map[string]error{callCreate: errStationExists},
-		registration,
-		"create CP01 1 text "+stationPassword,
-		"password CP01 text "+stationPassword,
-		"profile CP01 1")
+		checkCalls(t, map[string]error{callCreate: errStationExists},
+			registration,
+			"create CP01 1 text "+stationPassword,
+			"password CP01 text "+stationPassword,
+			"profile CP01 1")
+	}
 }
 
 func TestRegisterStationErrors(t *testing.T) {

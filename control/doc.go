@@ -19,11 +19,11 @@
 //   - Ask the CSMS to send a command:
 //     POST /v1/stations/{stationId}/commands/{action}, answer 202.
 //
-// A station speaks OCPP 1.6 or OCPP 2.0.1: ocppVersion in the request that
-// registers it says which. The handler checks every request against the OCPP
-// rules before it calls the [Target], with the types of
-// github.com/evcorehq/ocpp16types and github.com/evcorehq/ocpp201types. An id
-// token with a type is one of OCPP 2.0.1; one without is of OCPP 1.6.
+// A station speaks OCPP 1.6, OCPP 2.0.1 or OCPP 2.1: ocppVersion in the
+// request that registers it says which. The handler checks every request
+// against the OCPP rules before it calls the [Target], with the types of
+// github.com/evcorehq/ocpp16types and github.com/evcorehq/ocpp21types. An id
+// token with a type is one of OCPP 2.x; one without is of OCPP 1.6.
 // An error answer has the JSON body
 // {"error": "<code>", "message": "<text>"}.
 // A [Target] reports why it failed with the sentinel errors of this package:

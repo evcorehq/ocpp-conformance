@@ -177,27 +177,41 @@ func TestRegisterStation(t *testing.T) {
 }
 
 // The Target learns the version of the station, and may get an action that
-// only OCPP 2.0.1 has.
-func TestOCPP201Station(t *testing.T) {
+// only OCPP 2.x has.
+func TestOCPP2Station(t *testing.T) {
 	t.Parallel()
+
+	for version, action := range map[string]string{
+		control.Version201: "GetBaseReport",
+		control.Version21:  "SetDefaultTariff",
+	} {
+		t.Run(version, func(t *testing.T) {
+			t.Parallel()
+
+			checkVersion(t, version, action)
+		})
+	}
+}
+
+func checkVersion(t *testing.T, version, action string) {
+	t.Helper()
 
 	target := newFakeTarget(nil)
 	handler := control.NewHandler(target, "")
 
 	got := serve(t, handler, http.MethodPut, pathStation,
-		`{"ocppVersion":"2.0.1"}`)
+		`{"ocppVersion":"`+version+jsonEnd)
 	if got.code != http.StatusNoContent ||
-		target.calls[firstCall].station2.OCPPVersion != control.Version201 {
-		t.Fatalf("status = %d, calls = %+v; want 204 and 2.0.1",
-			got.code, target.calls)
+		target.calls[firstCall].station2.OCPPVersion != version {
+		t.Fatalf("status = %d, calls = %+v; want 204 and %s",
+			got.code, target.calls, version)
 	}
 
-	got = serve(t, handler, http.MethodPost, pathCommands+"GetBaseReport",
-		`{"requestId":1,"reportBase":"FullInventory"}`)
+	got = serve(t, handler, http.MethodPost, pathCommands+action, `{}`)
 	if got.code != http.StatusAccepted ||
-		target.calls[secondCall].action != "GetBaseReport" {
-		t.Errorf("status = %d, calls = %+v; want 202 and GetBaseReport",
-			got.code, target.calls)
+		target.calls[secondCall].action != action {
+		t.Errorf("status = %d, calls = %+v; want 202 and %s",
+			got.code, target.calls, action)
 	}
 }
 
@@ -339,8 +353,8 @@ func checkFullToken(t *testing.T, got call) {
 	}
 }
 
-// An id token with a type follows the rules of OCPP 2.0.1: up to 36
-// characters, the statuses of that version, and a group.
+// An id token with a type follows the rules of OCPP 2.x: a longer identifier
+// than in OCPP 1.6, the statuses of these versions, and a group.
 func TestProvisionTypedIDToken(t *testing.T) {
 	t.Parallel()
 
@@ -373,7 +387,7 @@ func TestProvisionTypedIDTokenInvalid(t *testing.T) {
 	t.Parallel()
 
 	for _, body := range []string{
-		`{"status":"Accepted","type":"RFID"}`,
+		`{"status":"Accepted","type":"a type of 21 letters."}`,
 		`{"status":"Maybe","type":"Central"}`,
 		`{"status":"ConcurrentTx","type":"Central"}`,
 		`{"status":"Accepted","type":"Central","groupId":"a group"}`,
@@ -420,7 +434,7 @@ func invalidCases() []invalidCase {
 	cases := []invalidCase{
 		{
 			"version", http.MethodPut, pathStation,
-			`{"ocppVersion":"2.1"}`, http.StatusNotImplemented,
+			`{"ocppVersion":"2.0"}`, http.StatusNotImplemented,
 			"not_supported",
 		},
 		{

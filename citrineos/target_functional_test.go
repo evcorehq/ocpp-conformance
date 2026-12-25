@@ -166,8 +166,13 @@ func TestRegisterStation(t *testing.T) {
 
 // registration201 returns the registration of an OCPP 2.0.1 station.
 func registration201(profile int, password *string) control.Station {
+	return versioned(control.Version201, profile, password)
+}
+
+// versioned returns the registration of a station that speaks version.
+func versioned(version string, profile int, password *string) control.Station {
 	station := registration(profile, password)
-	station.OCPPVersion = control.Version201
+	station.OCPPVersion = version
 
 	return station
 }
@@ -649,6 +654,42 @@ func TestCommandModules201(t *testing.T) {
 		json.RawMessage(emptyObject))
 	if !errors.Is(err, control.ErrNotSupported) {
 		t.Errorf("ChangeConfiguration: error = %v, want ErrNotSupported", err)
+	}
+}
+
+// CitrineOS has the endpoints of OCPP 2.0.1 for OCPP 2.1 too, and two more.
+func TestCommandModules21(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.restBody = successBody
+	target := newTarget(t, fake)
+
+	err := target.RegisterStation(t.Context(), stationID,
+		versioned(control.Version21, profileNone, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for action, path := range map[string]string{
+		"GetLog":                  "reporting/getLog",
+		"SetDefaultTariff":        "transactions/setDefaultTariff",
+		"NotifyWebPaymentStarted": "evdriver/notifyWebPaymentStarted",
+	} {
+		want := "/ocpp/2.1/" + path + "?"
+
+		err := target.SendCommand(t.Context(), stationID, action,
+			json.RawMessage(emptyObject))
+		if err != nil || !strings.Contains(fake.last().line, want) {
+			t.Errorf("%s: error = %v, request = %s; want %s",
+				action, err, fake.last().line, want)
+		}
+	}
+
+	err = target.SendCommand(t.Context(), stationID, "SetDERControl",
+		json.RawMessage(emptyObject))
+	if !errors.Is(err, control.ErrNotSupported) {
+		t.Errorf("SetDERControl: error = %v, want ErrNotSupported", err)
 	}
 }
 

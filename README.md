@@ -39,6 +39,7 @@ own adapter here, so no CSMS carries test-only code.
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
 | [certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md) | The certification map of OCPP 2.0.1: Core and Advanced Security |
+| [certification-ocpp-2.1.md](certification-ocpp-2.1.md) | The certification map of OCPP 2.1: all six profiles |
 | [pics-ocpp-1.6.md](pics-ocpp-1.6.md) | The draft PICS for the full OCPP 1.6 certificate: what the engine claims, with its evidence |
 | [pics-ocpp-2.0.1.md](pics-ocpp-2.0.1.md) | The draft PICS for OCPP 2.0.1 Core and Advanced Security |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
@@ -54,7 +55,8 @@ The engine passes every OCPP 1.6 certification case of a Central System
 ([certification.md](certification.md)), and every case of OCPP 2.0.1 Core and
 Advanced Security
 ([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)). Still to come:
-Smart Charging and ISO 15118 of OCPP 2.0.1, and OCPP 2.1.
+Smart Charging and ISO 15118 of OCPP 2.0.1, and most of what is new in OCPP
+2.1 ([certification-ocpp-2.1.md](certification-ocpp-2.1.md)).
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
@@ -93,7 +95,7 @@ modules:
 | Module | Why |
 | --- | --- |
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract checks every value against the spec with them |
-| [github.com/evcorehq/ocpp201types](https://pkg.go.dev/github.com/evcorehq/ocpp201types) | The OCPP 2.0.1 types: the same check for an id token of that version |
+| [github.com/evcorehq/ocpp21types](https://pkg.go.dev/github.com/evcorehq/ocpp21types) | The OCPP 2.1 types: the same check for an id token of OCPP 2.x |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
 
