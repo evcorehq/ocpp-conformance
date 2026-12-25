@@ -21,14 +21,23 @@ pull request with `git add -f`.
 | [18f478b684333c9c](18f478b684333c9c/) | gateway b20f22d (two nodes, one with TLS), core a4ca6e1, reference CSMS a0e3bd0 | 0e36ef0 (`rig/octane.commit`) | the same 79 stories and `station_clientcertificate_accepted` | 80 passed | [CI run 51770827070](https://github.com/evcorehq/ocpp-conformance/actions/runs/51770827070) |
 | [18f4795d636bb9d2](18f4795d636bb9d2/) | gateway b20f22d (two nodes, one with TLS), core 97603cc, reference CSMS fa9c484 | aea864d (`rig/octane.commit`) | the same 80 stories, `certificate_renew_accepted` and `certificate_renew_rejected` | 82 passed | [CI run 51772292874](https://github.com/evcorehq/ocpp-conformance/actions/runs/51772292874) |
 | [18f492b7a91418be](18f492b7a91418be/) | gateway b20f22d (two nodes, one with TLS), core 0a43e9b, reference CSMS a669f2e | 6867127 (`rig/octane.commit`) | the same 82 stories and the 182 of OCPP 2.0.1: 264 in all | 264 passed | [CI run 51829095495](https://github.com/evcorehq/ocpp-conformance/actions/runs/51829095495) |
+| [18f499ba59eb966b](18f499ba59eb966b/) | gateway b20f22d (two nodes, one with TLS), core 9272343, reference CSMS f8f1ba6 | 6867127 (`rig/octane.commit`) | the same 264 stories | 264 passed | [CI run 51844380766](https://github.com/evcorehq/ocpp-conformance/actions/runs/51844380766) |
+
+## Run 18f499ba59eb966b
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+`scenarios`. The core now sends no command to a station that it answered
+Rejected (OCPP 2.0.1, B03.FR.03) and refuses an identity that the version does
+not allow with HTTP 404. The reference CSMS sends the running cost of a
+transaction (I02.FR.01), which the trace of `cost_running_updated` shows. The
+programs are the ones that the [draft PICS](../../pics-ocpp-2.0.1.md) names.
 
 ## Run 18f492b7a91418be
 
 The `Rig engine` workflow ran it by hand, with the `stories` input set to
 `scenarios`: all stories of both versions. It covers the 72 cases of
 [certification.md](../../certification.md) and the 191 cases of
-[certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md). The programs
-are the ones that the [draft PICS](../../pics-ocpp-2.0.1.md) names. The same CI
+[certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md). The same CI
 run passed `TestEngineKeepsSocketWhileCoreRestarts` and
 `TestEngineKeepsSessionState`.
 
