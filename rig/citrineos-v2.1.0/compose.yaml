@@ -20,6 +20,7 @@
 #   8081  OCPP-J WebSocket, security profile 0, unknown stations allowed
 #   8082  OCPP-J WebSocket, security profile 1
 #   8443  OCPP-J WebSocket with TLS, security profile 2
+#   8444  the same, security profile 3
 #   8090  CitrineOS GraphQL API (Hasura)
 #   8100  control adapter (Octane control contract, version 1)
 #
@@ -58,6 +59,7 @@ services:
       - "8081:8081"
       - "8082:8082"
       - "8443:8443"
+      - "8444:8444"
     volumes:
       - "../../.cache/rig/tls/rsa.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
       - "../../.cache/rig/tls/rsa.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"

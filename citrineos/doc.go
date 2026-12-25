@@ -6,7 +6,8 @@
 //
 //   - Register a station: GraphQL ChargingStations, read by
 //     ocppConnectionName, insert when absent. A basicAuthPassword goes
-//     to REST POST /commands/setStationPassword with setOnCharger true.
+//     to REST POST /commands/setStationPassword with setOnCharger true,
+//     and a serialNumber to chargePointSerialNumber.
 //   - Set the BootNotification answer: REST
 //     PUT /commands/bootConfig?tenantId=&ocppConnectionName=.
 //   - Provision an id token: GraphQL Authorizations, read by idToken,

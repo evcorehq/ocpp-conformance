@@ -10,31 +10,24 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// maxSecurityProfile is the highest security profile that the rig sets up.
-// Profile 3 needs a client certificate for the station.
-const maxSecurityProfile = 2
-
 // RegisterStation makes the station known to the engine with the
 // Administration API: CreateStation, and for a station that exists,
-// SetAuthorizationKey when the request sets a password, then
-// SetSecurityProfile. The engine uses the new values from the station's
-// next connection on. Security profile 3 gets [control.ErrNotSupported].
+// SetAuthorizationKey when the request sets a password, SetCertificateSubject
+// when it names a client certificate, then SetSecurityProfile. The engine uses
+// the new values from the station's next connection on.
 func (t *Target) RegisterStation(
 	ctx context.Context,
 	stationID string,
 	station control.Station,
 ) error {
-	if station.SecurityProfile > maxSecurityProfile {
-		return fmt.Errorf("%w: security profile %d",
-			control.ErrNotSupported, station.SecurityProfile)
-	}
-
-	profile := int32(station.SecurityProfile) //nolint:gosec // 0 to 2
+	profile := int32(station.SecurityProfile) //nolint:gosec // 0 to 3
+	subject := certificateSubject(station)
 
 	_, err := t.admin.CreateStation(ctx, &admin.CreateStationRequest{
-		StationId:        stationID,
-		SecurityProfile:  profile,
-		AuthorizationKey: station.BasicAuthPassword,
+		StationId:          stationID,
+		SecurityProfile:    profile,
+		AuthorizationKey:   station.BasicAuthPassword,
+		CertificateSubject: subject,
 	})
 	if status.Code(err) != codes.AlreadyExists {
 		return administrationError("create station", err)
@@ -51,12 +44,35 @@ func (t *Target) RegisterStation(
 		}
 	}
 
+	if subject != nil {
+		_, err = t.admin.SetCertificateSubject(ctx,
+			&admin.SetCertificateSubjectRequest{
+				StationId: stationID, CertificateSubject: subject,
+			})
+		if err != nil {
+			return administrationError("set certificate subject", err)
+		}
+	}
+
 	_, err = t.admin.SetSecurityProfile(ctx, &admin.SetSecurityProfileRequest{
 		StationId:       stationID,
 		SecurityProfile: profile,
 	})
 
 	return administrationError("set security profile", err)
+}
+
+// certificateSubject returns what the certificate of the station must name,
+// or nil when the request names no certificate.
+func certificateSubject(station control.Station) *admin.CertificateSubject {
+	if station.SerialNumber == "" && station.OrganizationName == "" {
+		return nil
+	}
+
+	return &admin.CertificateSubject{
+		SerialNumber:     station.SerialNumber,
+		OrganizationName: station.OrganizationName,
+	}
 }
 
 // administrationError maps an error of the Administration API to the

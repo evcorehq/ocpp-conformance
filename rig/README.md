@@ -58,6 +58,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
 | `RIG_BASIC_AUTH_ENDPOINT` | `RIG_ENDPOINT` | OCPP-J endpoint for security profile 1 |
 | `RIG_TLS_ENDPOINT` | none | OCPP-J endpoint with TLS, for security profile 2. Without it, Octane skips the stories that need it |
+| `RIG_CLIENT_CERTIFICATE_ENDPOINT` | `RIG_TLS_ENDPOINT` | OCPP-J endpoint with TLS, for security profile 3 |
 | `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |

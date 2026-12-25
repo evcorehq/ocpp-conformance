@@ -111,6 +111,8 @@ const (
 type registerStationBody struct {
 	BasicAuthPassword *string `json:"basicAuthPassword"`
 	OCPPVersion       string  `json:"ocppVersion"`
+	SerialNumber      string  `json:"serialNumber"`
+	OrganizationName  string  `json:"organizationName"`
 	SecurityProfile   int     `json:"securityProfile"`
 }
 
@@ -143,6 +145,8 @@ func (h *handler) registerStation(
 	station := Station{
 		SecurityProfile:   body.SecurityProfile,
 		BasicAuthPassword: body.BasicAuthPassword,
+		SerialNumber:      body.SerialNumber,
+		OrganizationName:  body.OrganizationName,
 	}
 	err := h.target.RegisterStation(
 		req.Context(), req.PathValue(paramStationID), station)

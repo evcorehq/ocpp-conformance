@@ -36,7 +36,7 @@ operation.
 | Operation | API | State |
 | --- | --- | --- |
 | Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status alone. An `expiryDate` or a `parentIdTag` gets `501 not_supported`: the token table stores a status only |
-| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 2. Profile 3 gets `501 not_supported`: the engine has no client certificates yet |
+| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey`, `SetCertificateSubject` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 3 |
 | Set the BootNotification answer | Reference CSMS | `501 not_supported` until the reference CSMS has one |
 | Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
 
