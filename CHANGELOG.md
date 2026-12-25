@@ -11,7 +11,7 @@ with the section names of Conventional Changelog. The project follows
 ### Features
 
 - The engine passes all 191 cases of `certification-ocpp-2.0.1.md`: 264 of
-  264 stories of both versions (run 18f492b7a91418be). CitrineOS passes 230
+  264 stories of both versions (run 18f499ba59eb966b). CitrineOS passes 230
   stories (run 18f49295510c2500), and 180 of the 191 cases.
 - `pics-ocpp-2.0.1.md`: the draft PICS of OCPP 2.0.1. It claims Core and
   Advanced Security.

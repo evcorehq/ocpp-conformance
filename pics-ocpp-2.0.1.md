@@ -9,7 +9,7 @@ Security. It follows OCPP 2.0.1 Part 5 (Certification Profiles), section 3.2
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run `18f492b7a91418be`,
+the evidence is our own run `18f499ba59eb966b`,
 [certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md).
 
 ## General information
@@ -18,7 +18,7 @@ the evidence is our own run `18f492b7a91418be`,
 | --- | --- |
 | Vendor name | To be decided |
 | DUT | CSMS |
-| OCPP Software version | Core 0a43e9b, gateway b20f22d, reference CSMS a669f2e. No release yet |
+| OCPP Software version | Core 9272343, gateway b20f22d, reference CSMS f8f1ba6. No release yet |
 | Communication technology | Ethernet |
 
 ## Claimed profiles

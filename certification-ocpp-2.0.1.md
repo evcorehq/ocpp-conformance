@@ -26,7 +26,7 @@ The engine covers every conditional case. Three groups are not in this map
 yet: Smart Charging, ISO 15118, and the cases that only a CSMS with ISO 15118
 certificates has.
 
-The engine results come from run `18f492b7a91418be`.
+The engine results come from run `18f499ba59eb966b`.
 The CitrineOS results come from run `18f49295510c2500`.
 A case passes when all its stories pass.
 
