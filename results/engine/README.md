@@ -15,6 +15,17 @@ pull request with `git add -f`.
 | [18f35d75fc4cf83f](18f35d75fc4cf83f/) | gateway e00d8f7, core 42ac81f, reference CSMS a21519a | dcbc78b (`rig/octane.commit`) | the stories of [certification.md](../../certification.md), the four full stories of octane#31, `transaction_remotestart_accepted` and the prerequisites: 36 in all | 34 passed, 1 failed (`connector_reservation_faulted`), 1 skipped (`connector_cancelreservation_accepted`) | [CI run 50886872349](https://github.com/evcorehq/ocpp-conformance/actions/runs/50886872349) |
 | [18f455dd03461d84](18f455dd03461d84/) | gateway 679b125, core 160f377, reference CSMS 1697d94 | 246626e (`rig/octane.commit`) | the 36 stories of the first run and the 26 new stories for local list, reservations, diagnostics, trigger and refused commands: 62 in all | 62 passed | [CI run 51689522384](https://github.com/evcorehq/ocpp-conformance/actions/runs/51689522384) |
 | [18f45a78d54cb295](18f45a78d54cb295/) | gateway af472ad (two nodes, one with TLS), core a4316ee, reference CSMS d62e1af | f92edfd (`rig/octane.commit`) | all 74 stories: the 62 of the run before, the 11 security stories and `station_heartbeat_after_idle` | 74 passed | [CI run 51700532883](https://github.com/evcorehq/ocpp-conformance/actions/runs/51700532883) |
+| [18f45b6178235d7d](18f45b6178235d7d/) | gateway af472ad (two nodes, one with TLS), core 17326be, reference CSMS d62e1af | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51702419426](https://github.com/evcorehq/ocpp-conformance/actions/runs/51702419426) |
+
+## Run 18f45b6178235d7d
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+all 74 story paths. The core is the one that the
+[draft PICS](../../pics-ocpp-1.6.md) names. The same CI run passed
+`TestEngineKeepsSocketWhileCoreRestarts` and `TestEngineKeepsSessionState`.
+
+`octane compare` against the CitrineOS run 18f45a6f991901e6 reports the same
+lines as for run 18f45a78d54cb295 below.
 
 ## Run 18f45a78d54cb295
 
