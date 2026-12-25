@@ -113,6 +113,7 @@ func idToken(t *testing.T, value string) ocpp16types.IdToken {
 // registration returns a station with a security profile and a password.
 func registration(profile int, password *string) control.Station {
 	return control.Station{
+		OCPPVersion:     control.Version16,
 		SecurityProfile: profile, BasicAuthPassword: password,
 		SerialNumber: "", OrganizationName: "",
 	}
@@ -172,6 +173,68 @@ func TestRegisterStation(t *testing.T) {
 	}
 
 	checkStationInsert(t, fake.exchanges[exchangeBoot])
+}
+
+// registration201 returns the registration of an OCPP 2.0.1 station.
+func registration201(profile int, password *string) control.Station {
+	station := registration(profile, password)
+	station.OCPPVersion = control.Version201
+
+	return station
+}
+
+// A station that comes back with another OCPP version keeps its row, and its
+// commands go to the endpoints of that version.
+func TestStationChangesVersion(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.restBody = successBody
+	target := newTarget(t, fake)
+
+	for _, station := range []control.Station{
+		noPassword(), registration201(profileNone, nil),
+	} {
+		err := target.RegisterStation(t.Context(), stationID, station)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if got := fake.last().object()["protocol"]; got != "ocpp2.0.1" {
+		t.Errorf("protocol = %v, want ocpp2.0.1", got)
+	}
+
+	err := target.SendCommand(t.Context(), stationID, "GetBaseReport",
+		json.RawMessage(emptyObject))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const want = "POST /ocpp/2.0.1/reporting/getBaseReport" +
+		"?identifier=CP01&tenantId=1"
+	if got := fake.last().line; got != want {
+		t.Errorf("request = %s, want %s", got, want)
+	}
+}
+
+// The password of an OCPP 2.0.1 station goes to CitrineOS as it is.
+func TestRegisterStationPassword201(t *testing.T) {
+	t.Parallel()
+
+	fake := newFake()
+	fake.restBody = `{"success":true}`
+	password := passwordText
+
+	err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
+		registration201(profileBasicAuth, &password))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if got := fake.last().body["password"]; got != passwordText {
+		t.Errorf("password = %v, want %s", got, passwordText)
+	}
 }
 
 func checkStationInsert(t *testing.T, insert exchange) {
@@ -492,15 +555,23 @@ func TestSendCommandErrors(t *testing.T) {
 	}
 }
 
+// moduleConfiguration is the CitrineOS module of the configuration messages.
+const moduleConfiguration = "configuration"
+
+// moduleSegment is the segment of module in the path of an endpoint.
+func moduleSegment(module string) string {
+	return "/" + module + "/"
+}
+
 func TestCommandModules(t *testing.T) {
 	t.Parallel()
 
 	actions := map[string]string{
-		"ChangeConfiguration":  "configuration",
+		"ChangeConfiguration":  moduleConfiguration,
 		"ClearCache":           "evdriver",
 		"GetDiagnostics":       "reporting",
 		"SetChargingProfile":   "smartcharging",
-		"SignedUpdateFirmware": "configuration",
+		"SignedUpdateFirmware": moduleConfiguration,
 	}
 
 	for action, module := range actions {
@@ -510,10 +581,51 @@ func TestCommandModules(t *testing.T) {
 
 		err := target.SendCommand(t.Context(), stationID, action,
 			json.RawMessage(emptyObject))
-		if err != nil || !strings.Contains(fake.last().line, "/"+module+"/") {
+		if err != nil ||
+			!strings.Contains(fake.last().line, moduleSegment(module)) {
 			t.Errorf("%s: error = %v, request = %s; want module %s",
 				action, err, fake.last().line, module)
 		}
+	}
+}
+
+func TestCommandModules201(t *testing.T) {
+	t.Parallel()
+
+	actions := map[string]string{
+		"CertificateSigned":       "certificates",
+		"SetNetworkProfile":       moduleConfiguration,
+		"RequestStartTransaction": "evdriver",
+		"SetVariables":            "monitoring",
+		"GetLog":                  "reporting",
+		"GetCompositeSchedule":    "smartcharging",
+		"CostUpdated":             "transactions",
+	}
+
+	fake := newFake()
+	fake.restBody = successBody
+	target := newTarget(t, fake)
+
+	err := target.RegisterStation(
+		t.Context(), stationID, registration201(profileNone, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for action, module := range actions {
+		err := target.SendCommand(t.Context(), stationID, action,
+			json.RawMessage(emptyObject))
+		if err != nil ||
+			!strings.Contains(fake.last().line, moduleSegment(module)) {
+			t.Errorf("%s: error = %v, request = %s; want module %s",
+				action, err, fake.last().line, module)
+		}
+	}
+
+	err = target.SendCommand(t.Context(), stationID, "ChangeConfiguration",
+		json.RawMessage(emptyObject))
+	if !errors.Is(err, control.ErrNotSupported) {
+		t.Errorf("ChangeConfiguration: error = %v, want ErrNotSupported", err)
 	}
 }
 
@@ -595,6 +707,7 @@ func TestRegisterStationClientCertificate(t *testing.T) {
 
 	err := newTarget(t, fake).RegisterStation(t.Context(), stationID,
 		control.Station{
+			OCPPVersion:     control.Version16,
 			SecurityProfile: profileCertificate, BasicAuthPassword: nil,
 			SerialNumber: "SN-0001", OrganizationName: "Example CPO",
 		})

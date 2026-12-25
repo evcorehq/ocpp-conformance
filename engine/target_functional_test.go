@@ -33,7 +33,7 @@ type tokenAPI struct {
 	status  int
 	method  string
 	rawPath string
-	body    map[string]string
+	body    map[string]any
 }
 
 func newAPI(status int) *tokenAPI {
@@ -141,21 +141,35 @@ func TestProvisionIDTokenRefusesWhatTheTableCannotHold(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	parentTag := idTag(t, parent)
 	withExpiry := statusOnly(ocpp16types.AuthorizationStatusAccepted)
 	withExpiry.ExpiryDate = &date
-	withParent := statusOnly(ocpp16types.AuthorizationStatusAccepted)
-	withParent.ParentIDTag = &parentTag
 
-	for _, info := range []control.IDToken{withExpiry, withParent} {
-		err := target.ProvisionIDToken(t.Context(), idTag(t, tagPlain), info)
-		if !errors.Is(err, control.ErrNotSupported) {
-			t.Errorf(errFmt, err, control.ErrNotSupported)
-		}
+	err = target.ProvisionIDToken(t.Context(), idTag(t, tagPlain), withExpiry)
+	if !errors.Is(err, control.ErrNotSupported) {
+		t.Errorf(errFmt, err, control.ErrNotSupported)
 	}
 
 	if api.method != "" {
 		t.Errorf("sent %s %s, want no request", api.method, api.rawPath)
+	}
+}
+
+func TestProvisionIDTokenPutsTheParentAsGroup(t *testing.T) {
+	t.Parallel()
+
+	api := newAPI(http.StatusOK)
+	parentTag := idTag(t, parent)
+	info := statusOnly(ocpp16types.AuthorizationStatusAccepted)
+	info.ParentIDTag = &parentTag
+
+	err := newTarget(t, api).ProvisionIDToken(
+		t.Context(), idTag(t, tagPlain), info)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if api.body["groupId"] != parent {
+		t.Errorf("body = %v, want group %s", api.body, parent)
 	}
 }
 
@@ -205,18 +219,43 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 	}
 }
 
-func TestOperationsWithoutAnEngineAPIAreNotSupported(t *testing.T) {
+// The reference CSMS needs an interval, so an answer without one gets the
+// default.
+func TestSetBootNotification(t *testing.T) {
 	t.Parallel()
 
-	target := newTarget(t, newAPI(http.StatusOK))
-	ctx := t.Context()
-	boot := control.BootNotification{
-		Status: ocpp16types.RegistrationStatusAccepted, Interval: nil,
-	}
+	const (
+		pendingInterval = 5
+		intervalField   = "interval"
+	)
 
-	err := target.SetBootNotification(ctx, stationID, boot)
-	if !errors.Is(err, control.ErrNotSupported) {
-		t.Errorf(errFmt, err, control.ErrNotSupported)
+	given := pendingInterval
+
+	for _, test := range []struct {
+		interval *int
+		want     float64
+	}{
+		{interval: &given, want: pendingInterval},
+		{interval: nil, want: engine.DefaultInterval},
+	} {
+		api := newAPI(http.StatusOK)
+
+		err := newTarget(t, api).SetBootNotification(t.Context(), stationID,
+			control.BootNotification{
+				Status:   ocpp16types.RegistrationStatusPending,
+				Interval: test.interval,
+			})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if api.method != http.MethodPut ||
+			api.rawPath != "/stations/CP01/boot-notification" ||
+			api.body[stateField] != "Pending" ||
+			api.body[intervalField] != test.want {
+			t.Errorf("request = %s %s %v, want Pending and %v",
+				api.method, api.rawPath, api.body, test.want)
+		}
 	}
 }
 

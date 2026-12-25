@@ -54,7 +54,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `RIG_STORIES` | `scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story` | Story files, relative to the Octane checkout |
+| `RIG_STORIES` | the boot story of each OCPP version, with its prerequisite | Story files, relative to the Octane checkout |
 | `RIG_ENDPOINT` | `ws://localhost:8081` | OCPP-J endpoint of the target |
 | `RIG_BASIC_AUTH_ENDPOINT` | `RIG_ENDPOINT` | OCPP-J endpoint for security profile 1 |
 | `RIG_TLS_ENDPOINT` | none | OCPP-J endpoint with TLS, for security profile 2. Without it, Octane skips the stories that need it |

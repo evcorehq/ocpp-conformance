@@ -5,7 +5,8 @@
 // [Target] implements [github.com/evcorehq/ocpp-conformance/control.Target]:
 //
 //   - Register a station: GraphQL ChargingStations, read by
-//     ocppConnectionName, insert when absent. A basicAuthPassword goes
+//     ocppConnectionName, insert when absent, with the protocol of its
+//     OCPP version. A basicAuthPassword goes
 //     to REST POST /commands/setStationPassword with setOnCharger true,
 //     and a serialNumber to chargePointSerialNumber.
 //   - Set the BootNotification answer: REST
@@ -13,7 +14,8 @@
 //   - Provision an id token: GraphQL Authorizations, read by idToken,
 //     then insert or update.
 //   - Ask the CSMS to send a command: REST
-//     POST /ocpp/1.6/<module>/<action>?identifier=&tenantId=.
+//     POST /ocpp/<version>/<module>/<action>?identifier=&tenantId=, with
+//     the OCPP version that the station was registered with.
 //
 // The REST API needs a bearer token. CitrineOS v2.1.0 in its default
 // auth mode, localDev, mints one at POST /dev/token; [Target] asks for a

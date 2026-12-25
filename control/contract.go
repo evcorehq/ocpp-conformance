@@ -25,16 +25,27 @@ var (
 	ErrCSMSUnavailable = errors.New("control: CSMS unavailable")
 )
 
+// The OCPP versions of the contract.
+const (
+	Version16  = "1.6"
+	Version201 = "2.0.1"
+)
+
 // Station is what the CSMS learns about a station when the station is
 // registered.
 type Station struct {
+	// OCPPVersion is the version that the station speaks: [Version16] or
+	// [Version201].
+	OCPPVersion string
 	// SecurityProfile is the security profile that the station must use
 	// (OCPP 1.6 Security Whitepaper section 2.1): 1, 2 or 3, or 0 for
 	// none.
 	SecurityProfile int
 	// BasicAuthPassword is the station's password for HTTP Basic
-	// authentication (OCPP 1.6 Security Whitepaper, AuthorizationKey).
-	// It is nil when the request did not set it.
+	// authentication. It is nil when the request did not set it. In OCPP
+	// 1.6 it holds the bytes of the password in hexadecimal digits
+	// (Security Whitepaper, AuthorizationKey). In OCPP 2.0.1 it is the text
+	// that the station sends (Part 2, BasicAuthPassword).
 	BasicAuthPassword *string
 	// SerialNumber and OrganizationName are what the client certificate of
 	// the station names, for security profile 3 (OCPP 1.6 Security
@@ -45,7 +56,8 @@ type Station struct {
 }
 
 // BootNotification is how the CSMS answers the BootNotification of one
-// station (OCPP 1.6 section 6.4, BootNotification.conf).
+// station (OCPP 1.6 section 6.4, BootNotification.conf; OCPP 2.0.1 Part 2,
+// BootNotificationResponse). Both versions have the same statuses.
 type BootNotification struct {
 	// Status is the registration status the CSMS sends.
 	Status ocpp16types.RegistrationStatus
@@ -66,8 +78,8 @@ type IDToken struct {
 }
 
 // Target is the CSMS-specific part of a control adapter. Every method
-// gets values that the handler has already checked against the OCPP 1.6
-// rules. Every method must be idempotent: two calls with the same values
+// gets values that the handler has already checked against the OCPP rules.
+// Every method must be idempotent: two calls with the same values
 // leave the same state.
 type Target interface {
 	// RegisterStation makes the station known to the CSMS. A Target that
@@ -92,13 +104,44 @@ type Target interface {
 		info IDToken,
 	) error
 	// SendCommand asks the CSMS to send the action to the station with
-	// the request payload. action is one of the OCPP 1.6 actions that a
-	// Central System sends (see [CentralSystemActions]).
+	// the request payload. action is one that a CSMS sends in OCPP 1.6 or
+	// OCPP 2.0.1. The version of the station tells which payload it is.
 	SendCommand(
 		ctx context.Context,
 		stationID, action string,
 		payload json.RawMessage,
 	) error
+}
+
+// isCSMSAction reports whether a CSMS sends action in one of the versions of
+// the contract.
+func isCSMSAction(action string) bool {
+	return isCentralSystemAction(action) || isCSMSAction201(action)
+}
+
+// isCSMSAction201 reports whether action is an OCPP 2.0.1 action that the
+// CSMS sends to a Charging Station (Part 2, section 1).
+func isCSMSAction201(action string) bool {
+	switch action {
+	case "CancelReservation", "CertificateSigned", "ChangeAvailability",
+		"ClearCache", "ClearChargingProfile", "ClearDisplayMessage",
+		"ClearVariableMonitoring", "CostUpdated", "CustomerInformation",
+		"DataTransfer", "DeleteCertificate", "GetBaseReport",
+		"GetChargingProfiles", "GetCompositeSchedule",
+		"GetDisplayMessages", "GetInstalledCertificateIds",
+		"GetLocalListVersion", "GetLog", "GetMonitoringReport",
+		"GetReport", "GetTransactionStatus", "GetVariables",
+		"InstallCertificate", "PublishFirmware",
+		"RequestStartTransaction", "RequestStopTransaction",
+		"ReserveNow", "Reset", "SendLocalList", "SetChargingProfile",
+		"SetDisplayMessage", "SetMonitoringBase", "SetMonitoringLevel",
+		"SetNetworkProfile", "SetVariableMonitoring", "SetVariables",
+		"TriggerMessage", "UnlockConnector", "UnpublishFirmware",
+		"UpdateFirmware":
+		return true
+	default:
+		return false
+	}
 }
 
 // isCentralSystemAction reports whether action is an OCPP 1.6 action that

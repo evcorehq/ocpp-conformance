@@ -6,24 +6,24 @@
 // goes through a public API:
 //
 //   - Provision an id token: the token API of the reference CSMS,
-//     PUT /tokens/{id} with the authorization status. The reference CSMS
-//     answers the engine's Decider calls from that table. The token API
-//     stores a status only, so a request that sets expiryDate or
-//     parentIdTag gets [control.ErrNotSupported].
+//     PUT /tokens/{id} with the authorization status and the group, which
+//     is the parentIdTag. The reference CSMS answers the engine's Decider
+//     calls from that table. The token API stores no expiry date, so a
+//     request that sets expiryDate gets [control.ErrNotSupported].
 //   - Send a command: the operator commands of the reference CSMS,
 //     POST /stations/{id}/commands/{action} with the request payload,
-//     which it passes to the engine's 1.6 Command API. The reference CSMS
+//     which it passes to the Command API of the station's version. It
 //     answers only with the station's answer, so [Target.SendCommand]
 //     waits a short time for an early refusal and otherwise lets the
 //     request finish in the background. An unknown action is
-//     [control.ErrNotSupported]; an unknown route, which means a wrong URL
+//     [control.ErrNotSupported]; an unknown station is
+//     [control.ErrUnknownStation]; an unknown route, which means a wrong URL
 //     or an older reference CSMS, is [control.ErrCSMSUnavailable]; and
 //     "engine failed", where the CALL may never have gone out, is
 //     [control.ErrCSMSRefused].
 //   - Register a station: the Administration API of the engine. A station
 //     that exists gets the new security profile and password.
-//   - Set the BootNotification answer: it needs a reference CSMS API that
-//     does not exist yet. Until then it returns
-//     [control.ErrNotSupported], and the contract answers
-//     501 not_supported.
+//   - Set the BootNotification answer: the reference CSMS,
+//     PUT /stations/{id}/boot-notification with the status and the
+//     interval.
 package engine

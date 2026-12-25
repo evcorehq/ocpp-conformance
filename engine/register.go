@@ -23,11 +23,15 @@ func (t *Target) RegisterStation(
 	profile := int32(station.SecurityProfile) //nolint:gosec // 0 to 3
 	subject := certificateSubject(station)
 
+	key := passwordOf(station, control.Version16)
+	password := passwordOf(station, control.Version201)
+
 	_, err := t.admin.CreateStation(ctx, &admin.CreateStationRequest{
 		StationId:          stationID,
 		SecurityProfile:    profile,
-		AuthorizationKey:   station.BasicAuthPassword,
+		AuthorizationKey:   key,
 		CertificateSubject: subject,
+		BasicAuthPassword:  password,
 	})
 	if status.Code(err) != codes.AlreadyExists {
 		return administrationError("create station", err)
@@ -36,8 +40,9 @@ func (t *Target) RegisterStation(
 	if station.BasicAuthPassword != nil {
 		_, err = t.admin.SetAuthorizationKey(ctx,
 			&admin.SetAuthorizationKeyRequest{
-				StationId:        stationID,
-				AuthorizationKey: station.BasicAuthPassword,
+				StationId:         stationID,
+				AuthorizationKey:  key,
+				BasicAuthPassword: password,
 			})
 		if err != nil {
 			return administrationError("set password", err)
@@ -60,6 +65,16 @@ func (t *Target) RegisterStation(
 	})
 
 	return administrationError("set security profile", err)
+}
+
+// passwordOf returns the password of the station when it speaks version, and
+// nil otherwise: each version has its own field for it.
+func passwordOf(station control.Station, version string) *string {
+	if station.OCPPVersion != version {
+		return nil
+	}
+
+	return station.BasicAuthPassword
 }
 
 // certificateSubject returns what the certificate of the station must name,

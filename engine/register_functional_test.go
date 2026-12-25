@@ -55,12 +55,22 @@ func newAdministration(errs map[string]error) *administration {
 	}
 }
 
+// textPassword returns the OCPP 2.0.1 password of a request, marked as text.
+func textPassword(req interface{ GetBasicAuthPassword() string }) string {
+	password := req.GetBasicAuthPassword()
+	if password == "" {
+		return ""
+	}
+
+	return "text " + password
+}
+
 func (a *administration) CreateStation(
 	_ context.Context, req *admin.CreateStationRequest, _ ...grpc.CallOption,
 ) (*admin.CreateStationResponse, error) {
-	a.calls = append(a.calls, fmt.Sprintf("%s %s %d %s%s", callCreate,
+	a.calls = append(a.calls, fmt.Sprintf("%s %s %d %s%s%s", callCreate,
 		req.GetStationId(), req.GetSecurityProfile(),
-		req.GetAuthorizationKey(),
+		req.GetAuthorizationKey(), textPassword(req),
 		req.GetCertificateSubject().GetSerialNumber()))
 
 	return new(admin.CreateStationResponse), a.errs[callCreate]
@@ -82,8 +92,8 @@ func (a *administration) SetAuthorizationKey(
 	req *admin.SetAuthorizationKeyRequest,
 	_ ...grpc.CallOption,
 ) (*admin.SetAuthorizationKeyResponse, error) {
-	a.calls = append(a.calls, fmt.Sprintf("%s %s %s", callPassword,
-		req.GetStationId(), req.GetAuthorizationKey()))
+	a.calls = append(a.calls, fmt.Sprintf("%s %s %s%s", callPassword,
+		req.GetStationId(), req.GetAuthorizationKey(), textPassword(req)))
 
 	return new(admin.SetAuthorizationKeyResponse), a.errs[callPassword]
 }
@@ -125,12 +135,14 @@ func registerWith(
 func station(profile int, password string) control.Station {
 	if password == "" {
 		return control.Station{
+			OCPPVersion:     control.Version16,
 			SecurityProfile: profile, BasicAuthPassword: nil,
 			SerialNumber: "", OrganizationName: "",
 		}
 	}
 
 	return control.Station{
+		OCPPVersion:     control.Version16,
 		SecurityProfile: profile, BasicAuthPassword: &password,
 		SerialNumber: "", OrganizationName: "",
 	}
@@ -139,6 +151,7 @@ func station(profile int, password string) control.Station {
 // certified returns the registration of a station with a client certificate.
 func certified() control.Station {
 	return control.Station{
+		OCPPVersion:     control.Version16,
 		SecurityProfile: profileCertificate, BasicAuthPassword: nil,
 		SerialNumber: serialNumber, OrganizationName: organization,
 	}
@@ -187,6 +200,20 @@ func TestRegisterKnownStation(t *testing.T) {
 		"create CP01 2 "+stationPassword,
 		"password CP01 "+stationPassword,
 		"profile CP01 2")
+}
+
+// The password of an OCPP 2.0.1 station is a text.
+func TestRegisterStation201(t *testing.T) {
+	t.Parallel()
+
+	registration := station(profileBasicAuth, stationPassword)
+	registration.OCPPVersion = control.Version201
+
+	checkCalls(t, map[string]error{callCreate: errStationExists},
+		registration,
+		"create CP01 1 text "+stationPassword,
+		"password CP01 text "+stationPassword,
+		"profile CP01 1")
 }
 
 func TestRegisterStationErrors(t *testing.T) {

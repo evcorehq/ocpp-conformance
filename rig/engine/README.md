@@ -3,10 +3,9 @@
 This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, the reference CSMS and PostgreSQL 19.
 
-> **State (M2):** the gateway, the core and the reference CSMS are pinned
-> at merged commits. The control adapter registers
-> stations, provisions id tokens and sends commands; the BootNotification
-> answer still gets `501 not_supported`.
+> **State (M4):** the gateway, the core and the reference CSMS are pinned
+> at merged commits. The control adapter does every operation of the control
+> contract, for OCPP 1.6 and OCPP 2.0.1 stations.
 
 ## Services
 
@@ -16,7 +15,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | `gateway` | [evcorehq/ocpp-gateway](https://github.com/evcorehq/ocpp-gateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
 | `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh) |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
-| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens and commands) listens on port 8081 and its 1.6 Decider (gRPC) on port 8082, inside the rig network. The core's `OCPP_DECIDER_ADDRESS` points at it |
+| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens and commands) listens on port 8081 and its Deciders (gRPC) on port 8082, inside the rig network. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
 
 | Port on the host | What it is |
@@ -35,10 +34,10 @@ operation.
 
 | Operation | API | State |
 | --- | --- | --- |
-| Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status alone. An `expiryDate` or a `parentIdTag` gets `501 not_supported`: the token table stores a status only |
-| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey`, `SetCertificateSubject` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 3 |
-| Set the BootNotification answer | Reference CSMS | `501 not_supported` until the reference CSMS has one |
-| Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the engine's 1.6 Command API | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
+| Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status and a `parentIdTag`. An `expiryDate` gets `501 not_supported`: the token table stores none |
+| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey`, `SetCertificateSubject` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 3. The password is an `authorization_key` in OCPP 1.6 and a `basic_auth_password` in OCPP 2.0.1 |
+| Set the BootNotification answer | Reference CSMS, `PUT /stations/{id}/boot-notification` | Works. An answer without an interval gets 60 seconds |
+| Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the Command API of the version of the station | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
 
 The gateways run with the fixed node ids `rig-gateway-1` and
 `rig-gateway-2` (`OCPP_GATEWAY_ID`), so they keep their ids when their
@@ -103,7 +102,5 @@ make rig-down RIG_TARGET=engine      # stop it and remove its data
 
 [target.env](target.env) sets the defaults of `rig/run.sh` for this
 target: the OCPP-J endpoints `ws://localhost:9000` and
-`wss://localhost:9443`, the control adapter
-`http://localhost:8100`, and `RIG_CONTROL_ALLOW_NOT_SUPPORTED=1`, so the
-smoke check passes while the adapter answers 501 for the BootNotification answer.
+`wss://localhost:9443`, and the control adapter `http://localhost:8100`.
 Every run starts from an empty database: the compose file has no volumes.

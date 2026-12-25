@@ -62,12 +62,12 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-97603ccedd92e4bcc058f060e0a4ee55a04d5937}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-666ce1554e6dbed625fac482b45be35e6512695d}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
       OCPP_API_TOKEN: *api-token
-      # The 1.6 Decider of the reference CSMS (gRPC, no TLS in the rig).
+      # The Deciders of the reference CSMS (gRPC, no TLS in the rig).
       OCPP_DECIDER_ADDRESS: "reference-csms:8082"
       OCPP_LOG_LEVEL: "debug"
     depends_on:
@@ -126,7 +126,7 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-fa9c484fe00d03e3aa509cb3e0a684c12fbc1635}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-825ff3b865eeeb71d161cd18e5e7925c61e4ef20}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"

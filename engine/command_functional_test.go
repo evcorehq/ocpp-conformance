@@ -197,6 +197,11 @@ func TestSendCommandEarlyErrors(t *testing.T) {
 			status: http.StatusNotFound,
 		},
 		{
+			want:   control.ErrUnknownStation,
+			body:   `{"error":"no such station"}`,
+			status: http.StatusNotFound,
+		},
+		{
 			want:   control.ErrCSMSUnavailable,
 			body:   `{"error":"no such route"}`,
 			status: http.StatusNotFound,
