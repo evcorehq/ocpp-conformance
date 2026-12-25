@@ -36,6 +36,12 @@ type Station struct {
 	// authentication (OCPP 1.6 Security Whitepaper, AuthorizationKey).
 	// It is nil when the request did not set it.
 	BasicAuthPassword *string
+	// SerialNumber and OrganizationName are what the client certificate of
+	// the station names, for security profile 3 (OCPP 1.6 Security
+	// Whitepaper, A00.FR.404 and A00.FR.405). They are empty when the
+	// request did not set them.
+	SerialNumber     string
+	OrganizationName string
 }
 
 // BootNotification is how the CSMS answers the BootNotification of one

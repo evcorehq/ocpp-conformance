@@ -24,6 +24,10 @@ const (
 	callCreate   = "create"
 	callPassword = "password"
 	callProfile  = "profile"
+	callSubject  = "subject"
+
+	serialNumber = "SN-0001"
+	organization = "Example CPO"
 
 	createdPlain = "create CP01 0 "
 
@@ -32,6 +36,9 @@ const (
 	profileTLS         = 2
 	profileCertificate = 3
 )
+
+// errStationExists is the answer to CreateStation for a known station.
+var errStationExists = status.Error(codes.AlreadyExists, "exists")
 
 // administration records the calls to the Administration API and answers
 // each method with its error of errs.
@@ -51,9 +58,10 @@ func newAdministration(errs map[string]error) *administration {
 func (a *administration) CreateStation(
 	_ context.Context, req *admin.CreateStationRequest, _ ...grpc.CallOption,
 ) (*admin.CreateStationResponse, error) {
-	a.calls = append(a.calls, fmt.Sprintf("%s %s %d %s", callCreate,
+	a.calls = append(a.calls, fmt.Sprintf("%s %s %d %s%s", callCreate,
 		req.GetStationId(), req.GetSecurityProfile(),
-		req.GetAuthorizationKey()))
+		req.GetAuthorizationKey(),
+		req.GetCertificateSubject().GetSerialNumber()))
 
 	return new(admin.CreateStationResponse), a.errs[callCreate]
 }
@@ -78,6 +86,19 @@ func (a *administration) SetAuthorizationKey(
 		req.GetStationId(), req.GetAuthorizationKey()))
 
 	return new(admin.SetAuthorizationKeyResponse), a.errs[callPassword]
+}
+
+func (a *administration) SetCertificateSubject(
+	_ context.Context,
+	req *admin.SetCertificateSubjectRequest,
+	_ ...grpc.CallOption,
+) (*admin.SetCertificateSubjectResponse, error) {
+	subject := req.GetCertificateSubject()
+	a.calls = append(a.calls, fmt.Sprintf("%s %s %s of %s", callSubject,
+		req.GetStationId(), subject.GetSerialNumber(),
+		subject.GetOrganizationName()))
+
+	return new(admin.SetCertificateSubjectResponse), a.errs[callSubject]
 }
 
 func registerWith(
@@ -105,11 +126,21 @@ func station(profile int, password string) control.Station {
 	if password == "" {
 		return control.Station{
 			SecurityProfile: profile, BasicAuthPassword: nil,
+			SerialNumber: "", OrganizationName: "",
 		}
 	}
 
 	return control.Station{
 		SecurityProfile: profile, BasicAuthPassword: &password,
+		SerialNumber: "", OrganizationName: "",
+	}
+}
+
+// certified returns the registration of a station with a client certificate.
+func certified() control.Station {
+	return control.Station{
+		SecurityProfile: profileCertificate, BasicAuthPassword: nil,
+		SerialNumber: serialNumber, OrganizationName: organization,
 	}
 }
 
@@ -147,7 +178,7 @@ func TestRegisterKnownStation(t *testing.T) {
 	t.Parallel()
 
 	exists := map[string]error{
-		callCreate: status.Error(codes.AlreadyExists, "exists"),
+		callCreate: errStationExists,
 	}
 
 	checkCalls(t, exists, station(profileNone, ""),
@@ -161,7 +192,7 @@ func TestRegisterKnownStation(t *testing.T) {
 func TestRegisterStationErrors(t *testing.T) {
 	t.Parallel()
 
-	exists := status.Error(codes.AlreadyExists, "exists")
+	exists := errStationExists
 	refused := status.Error(codes.InvalidArgument, "refused")
 
 	for name, test := range map[string]struct {
@@ -188,6 +219,10 @@ func TestRegisterStationErrors(t *testing.T) {
 			errs: map[string]error{callCreate: exists, callPassword: refused},
 			want: control.ErrCSMSRefused,
 		},
+		"subject refused": {
+			errs: map[string]error{callCreate: exists, callSubject: refused},
+			want: control.ErrCSMSRefused,
+		},
 		"profile refused": {
 			errs: map[string]error{callCreate: exists, callProfile: refused},
 			want: control.ErrCSMSRefused,
@@ -196,8 +231,12 @@ func TestRegisterStationErrors(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
 
-			err := registerWith(t, newAdministration(test.errs),
-				station(profileBasicAuth, stationPassword))
+			registration := station(profileBasicAuth, stationPassword)
+			registration.SerialNumber = serialNumber
+
+			err := registerWith(
+				t, newAdministration(test.errs), registration,
+			)
 			if !errors.Is(err, test.want) {
 				t.Errorf(errFmt, err, test.want)
 			}
@@ -208,11 +247,15 @@ func TestRegisterStationErrors(t *testing.T) {
 func TestRegisterStationClientCertificate(t *testing.T) {
 	t.Parallel()
 
-	err := registerWith(t, newAdministration(nil),
-		station(profileCertificate, ""))
-	if !errors.Is(err, control.ErrNotSupported) {
-		t.Errorf(errFmt, err, control.ErrNotSupported)
+	exists := map[string]error{
+		callCreate: errStationExists,
 	}
+
+	checkCalls(t, nil, certified(), "create CP01 3 "+serialNumber)
+	checkCalls(t, exists, certified(),
+		"create CP01 3 "+serialNumber,
+		"subject CP01 "+serialNumber+" of "+organization,
+		"profile CP01 3")
 }
 
 func TestNewNeedsTheAdministrationAPI(t *testing.T) {

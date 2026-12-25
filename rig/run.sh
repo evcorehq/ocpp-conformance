@@ -142,7 +142,11 @@ if [[ -n "${RIG_BASIC_AUTH_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-basic-auth-endpoint "${RIG_BASIC_AUTH_ENDPOINT}")
 fi
 if [[ -n "${RIG_TLS_ENDPOINT:-}" ]]; then
-  security_flags+=(--csms-tls-endpoint "${RIG_TLS_ENDPOINT}" --csms-ca-file "${tls_dir}/ca.pem")
+  security_flags+=(--csms-tls-endpoint "${RIG_TLS_ENDPOINT}" --csms-ca-file "${tls_dir}/ca.pem"
+    --station-cert-file "${tls_dir}/station.pem" --station-key-file "${tls_dir}/station.key")
+fi
+if [[ -n "${RIG_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-client-certificate-endpoint "${RIG_CLIENT_CERTIFICATE_ENDPOINT}")
 fi
 # The password of a run is 16 random characters. They are printable, because
 # CitrineOS stores a password as text. Octane takes their hexadecimal form.

@@ -26,7 +26,7 @@
 # Ports on the host:
 #   9000  OCPP-J WebSocket of the gateway (station listener), security
 #         profiles 0 and 1
-#   9443  the same with TLS, security profile 2
+#   9443  the same with TLS, security profiles 2 and 3
 #   8080  the API of the core, on this host only: a test reads the Data API
 #   8100  control adapter (Octane control contract, version 1)
 #
@@ -62,7 +62,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-0cc7b980a675dcd538dff8ab39429533e370be0b}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-a4ca6e1d876104fe27344007ec4466c62e84c5b1}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
@@ -81,7 +81,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-bf2897cdac36c300eeca1742fdf5e069baa3c690}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-b20f22da9817293bcc19eeb39bc21fe644c309b4}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -97,19 +97,21 @@ services:
     ports:
       - "9000:9000"
 
-  # A second gateway node for security profile 2: one gateway serves one
-  # port, plain or TLS. It has an RSA and an ECDSA certificate, because
+  # A second gateway node for security profiles 2 and 3: one gateway serves
+  # one port, plain or TLS. It has an RSA and an ECDSA certificate, because
   # the cipher suites that the Security Whitepaper requires need both
   # (requirement A00.FR.317).
   gateway-tls:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-bf2897cdac36c300eeca1742fdf5e069baa3c690}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-b20f22da9817293bcc19eeb39bc21fe644c309b4}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-2"
       OCPP_STATION_LISTEN_ADDRESS: ":9443"
       OCPP_TLS_CERT_FILE: "/tls/server.pem"
       OCPP_TLS_KEY_FILE: "/tls/server.key"
+      # The CA of the station certificates (security profile 3).
+      OCPP_STATION_CA_FILE: "/tls/ca.pem"
       OCPP_LOG_LEVEL: "debug"
     volumes:
       - "../../.cache/rig/tls:/tls:ro"

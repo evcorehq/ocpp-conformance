@@ -47,6 +47,7 @@ const (
 	fieldConnName  = "ocppConnectionName"
 	fieldCreatedAt = "createdAt"
 	fieldUpdatedAt = "updatedAt"
+	varID          = "id"
 	varObject      = "object"
 )
 
@@ -82,9 +83,6 @@ type Target struct {
 }
 
 var _ control.Target = (*Target)(nil)
-
-// maxSecurityProfile is the highest security profile that the rig sets up.
-const maxSecurityProfile = 2
 
 // New returns a [Target] for cfg.
 func New(cfg Config) (*Target, error) {
@@ -138,22 +136,29 @@ func checkURL(name, raw string) error {
 // sent to the station.
 //
 // CitrineOS keeps no security profile for each station: the port that the
-// station connects to sets it. So the profile needs no request. Profile 3
-// needs a client certificate, which the rig does not have: it gets
-// [control.ErrNotSupported].
+// station connects to sets it. So the profile needs no request. In profile 3
+// it compares the commonName of the client certificate with the
+// chargePointSerialNumber of the station, so RegisterStation stores the
+// serial number. It does not check the organizationName.
 func (t *Target) RegisterStation(
 	ctx context.Context,
 	stationID string,
 	station control.Station,
 ) error {
-	if station.SecurityProfile > maxSecurityProfile {
-		return fmt.Errorf("%w: security profile %d",
-			control.ErrNotSupported, station.SecurityProfile)
+	err := t.ensureStation(ctx, stationID)
+	if err != nil {
+		return err
 	}
 
-	err := t.ensureStation(ctx, stationID)
-	if err != nil || station.BasicAuthPassword == nil {
-		return err
+	if station.SerialNumber != "" {
+		err = t.setSerialNumber(ctx, stationID, station.SerialNumber)
+		if err != nil {
+			return err
+		}
+	}
+
+	if station.BasicAuthPassword == nil {
+		return nil
 	}
 
 	password, err := passwordText(*station.BasicAuthPassword)
@@ -237,7 +242,7 @@ func (t *Target) ProvisionIDToken(
 
 	if rowID != noID {
 		return t.graphQL(ctx, updateAuthorization,
-			map[string]any{"id": rowID, varObject: set}, nil)
+			map[string]any{varID: rowID, varObject: set}, nil)
 	}
 
 	set["idToken"] = idTag.String()
@@ -338,6 +343,26 @@ func (t *Target) ensureStation(ctx context.Context, stationID string) error {
 	}
 
 	return t.graphQL(ctx, insertStation, map[string]any{varObject: object}, nil)
+}
+
+// setSerialNumber stores the serial number of a station that CitrineOS knows.
+func (t *Target) setSerialNumber(
+	ctx context.Context,
+	stationID string,
+	serialNumber string,
+) error {
+	rowID, err := t.stationRowID(ctx, stationID)
+	if err != nil {
+		return err
+	}
+
+	return t.graphQL(ctx, updateStation, map[string]any{
+		varID: rowID,
+		varObject: map[string]any{
+			"chargePointSerialNumber": serialNumber,
+			fieldUpdatedAt:            t.timestamp(),
+		},
+	}, nil)
 }
 
 // setPassword stores the station's basic-auth password in CitrineOS.

@@ -19,6 +19,11 @@ const (
 	insertStation = `mutation ($object: ChargingStations_insert_input!) {
   insert_ChargingStations_one(object: $object) { id }
 }`
+	updateStation = `mutation (
+  $id: Int!, $object: ChargingStations_set_input!
+) {
+  update_ChargingStations_by_pk(pk_columns: {id: $id}, _set: $object) { id }
+}`
 	selectAuthorization = `query ($idToken: citext!, $tenant: Int!) {
   rows: Authorizations(where: {
     idToken: {_eq: $idToken}, tenantId: {_eq: $tenant}
