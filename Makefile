@@ -148,6 +148,7 @@ rig-engine: ## Run the rig stories against the engine (gateway, core, reference 
 	@rig/run.sh engine
 
 rig-up: ## Start the RIG_TARGET target (default citrineos-v2.1.0) and leave it running.
+	@rig/make-certificates.sh .cache/rig/tls
 	@docker compose --file rig/$(RIG_TARGET)/compose.yaml up --detach --wait --build
 
 rig-down: ## Stop the RIG_TARGET target (default citrineos-v2.1.0) and remove its data.

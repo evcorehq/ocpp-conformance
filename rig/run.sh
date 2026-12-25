@@ -5,7 +5,8 @@
 #
 # Steps:
 #   1. Build Octane at the commit in rig/octane.commit.
-#   2. Start the target with its compose file, wait until it is healthy
+#   2. Make the TLS files of the run (rig/make-certificates.sh), start the
+#      target with its compose file, wait until it is healthy
 #      and until its OCPP-J endpoint accepts TCP connections.
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh) and pass it to Octane with
@@ -24,6 +25,15 @@
 #   RIG_STORIES    story files, relative to the Octane checkout
 #                  (default: boot_sequence_accepted and its prerequisite)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
+#   RIG_BASIC_AUTH_ENDPOINT
+#                  OCPP-J endpoint for security profile 1 (default:
+#                  RIG_ENDPOINT)
+#   RIG_TLS_ENDPOINT
+#                  OCPP-J endpoint with TLS, for security profile 2. Without
+#                  it, Octane skips the stories that need it
+#   OCTANE_STATION_PASSWORD
+#                  password of the stations for security profiles 1 and 2,
+#                  in hexadecimal form (default: a new one for each run)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   RIG_CONTROL_ALLOW_NOT_SUPPORTED
@@ -41,7 +51,7 @@ if [[ ! -f "${compose_file}" ]]; then
   exit 2
 fi
 
-for tool in git go docker; do
+for tool in git go docker openssl; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
     echo "rig: ${tool} is required" >&2
     exit 2
@@ -65,6 +75,7 @@ stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scena
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 control="${RIG_CONTROL:-http://localhost:8100}"
 cache="${root}/.cache/rig"
+tls_dir="${cache}/tls"
 octane_dir="${cache}/octane"
 octane_bin="${cache}/bin/octane"
 logs_dir="${cache}/${target}/logs"
@@ -96,6 +107,7 @@ stop_target() {
 }
 
 # 2. Start the target.
+"${root}/rig/make-certificates.sh" "${tls_dir}"
 trap stop_target EXIT
 "${compose[@]}" up --detach --wait --quiet-pull --build
 
@@ -125,6 +137,20 @@ if "${compose[@]}" config --services | grep -qx control-adapter; then
   control_flags=(--control-endpoint "${control}")
 fi
 
+security_flags=()
+if [[ -n "${RIG_BASIC_AUTH_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-basic-auth-endpoint "${RIG_BASIC_AUTH_ENDPOINT}")
+fi
+if [[ -n "${RIG_TLS_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-tls-endpoint "${RIG_TLS_ENDPOINT}" --csms-ca-file "${tls_dir}/ca.pem")
+fi
+# The password of a run is 16 random characters. They are printable, because
+# CitrineOS stores a password as text. Octane takes their hexadecimal form.
+if [[ -z "${OCTANE_STATION_PASSWORD:-}" ]]; then
+  OCTANE_STATION_PASSWORD="$(openssl rand -hex 8 | tr -d '\n' | od -An -v -tx1 | tr -d ' \n')"
+fi
+export OCTANE_STATION_PASSWORD
+
 # 4. Run the stories and store the report.
 mkdir -p "${report_dir}"
 status=0
@@ -134,6 +160,7 @@ status=0
   run "${story_paths[@]}" \
   --csms-endpoint "${endpoint}" \
   "${control_flags[@]}" \
+  "${security_flags[@]}" \
   --report-dir "${report_dir}" || status=$?
 
 # Print the report, so a CI log holds the whole verdict of the run.

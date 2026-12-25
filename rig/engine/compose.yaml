@@ -25,8 +25,12 @@
 #
 # Ports on the host:
 #   9000  OCPP-J WebSocket of the gateway (station listener), security
-#         profile 0
+#         profiles 0 and 1
+#   9443  the same with TLS, security profile 2
 #   8100  control adapter (Octane control contract, version 1)
+#
+# The TLS files come from rig/make-certificates.sh, which writes them to
+# .cache/rig/tls. `make rig-up` and rig/run.sh run it first.
 #
 # Start it with `make rig-up RIG_TARGET=engine`, or through
 # `make rig-engine`.
@@ -54,7 +58,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-160f3771482894e024f49c8d0909517ed3ac162e}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-a4316ee3b4e5f63d8ddd30d3a196f0ea19d1f429}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
@@ -70,7 +74,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-679b125f24f4e30f55aabd5f2638b3c21fb09cd2}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-af472ad712b1d083ac2f003d72ee5ecf0ae6b269}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -86,10 +90,34 @@ services:
     ports:
       - "9000:9000"
 
+  # A second gateway node for security profile 2: one gateway serves one
+  # port, plain or TLS. It has an RSA and an ECDSA certificate, because
+  # the cipher suites that the Security Whitepaper requires need both
+  # (requirement A00.FR.317).
+  gateway-tls:
+    build:
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-af472ad712b1d083ac2f003d72ee5ecf0ae6b269}"
+    environment:
+      OCPP_DATABASE_URL: *database-url
+      OCPP_GATEWAY_ID: "rig-gateway-2"
+      OCPP_STATION_LISTEN_ADDRESS: ":9443"
+      OCPP_TLS_CERT_FILE: "/tls/server.pem"
+      OCPP_TLS_KEY_FILE: "/tls/server.key"
+      OCPP_LOG_LEVEL: "debug"
+    volumes:
+      - "../../.cache/rig/tls:/tls:ro"
+    depends_on:
+      database:
+        condition: service_healthy
+      core:
+        condition: service_healthy
+    ports:
+      - "9443:9443"
+
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-1697d94948f138cb6354e1e0f65cedbc850893a5}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-d62e1af56dc7185e11cb3754330a8a62a5a94813}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
@@ -111,7 +139,11 @@ services:
         ADAPTER: engine-adapter
     environment:
       REFERENCE_CSMS_URL: "http://reference-csms:8081"
+      # The Administration API, which registers the stations.
+      ENGINE_API_ADDRESS: "core:8080"
     depends_on:
+      core:
+        condition: service_healthy
       reference-csms:
         condition: service_started
     ports:
