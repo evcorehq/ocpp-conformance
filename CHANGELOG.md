@@ -18,6 +18,11 @@ with the section names of Conventional Changelog. The project follows
   The control contract has the fields `serialNumber` and `organizationName`,
   and the engine adapter registers them with `SetCertificateSubject`. The
   CitrineOS adapter stores the serial number of the station.
+- TC_087 passes on the engine: 80 of 80 stories (run 18f478b684333c9c).
+  CitrineOS passes 58 (run 18f4789e9f95be02): it accepts the station, but
+  fails TC_087 on two cipher suites (D-005).
+- `discrepancies.md`: D-008, CitrineOS v2.1.0 does not check the
+  organizationName of a client certificate.
 - `results/engine`: run 18f46b007f8bab69, 74 of 74 stories pass on the core
   that the draft PICS names (0ae4f14).
 - The rig sends the API token that the core asks for (engine ADR 0034): the
