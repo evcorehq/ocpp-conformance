@@ -12,6 +12,8 @@ with the section names of Conventional Changelog. The project follows
 
 - `pics-ocpp-1.6.md`: the draft PICS for the OCPP 1.6 Core certificate. It
   claims all 13 optional and conditional cases.
+- `results/engine`: run 18f45b6178235d7d, 74 of 74 stories pass on the core
+  that the draft PICS names (17326be).
 - `TestEngineKeepsSessionState`: a core that starts anew reads the session
   of a station from PostgreSQL, through the Data API.
 - `rig-engine.yml` runs once a week and on pull requests that change the

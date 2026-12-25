@@ -8,7 +8,8 @@ the engine for the OCPP 1.6 Core certificate. It follows Appendix A of
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run, [certification.md](certification.md).
+the evidence is our own run 18f45b6178235d7d,
+[certification.md](certification.md).
 
 ## General information
 
