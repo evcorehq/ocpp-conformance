@@ -1,8 +1,9 @@
 # Octane settings for rig runs. The rig passes the story paths, the CSMS
 # endpoint, the control endpoint and the report directory on the command
-# line. The parameters cover every OCPP 1.6 story of Octane.
-storiesDir: scenarios/v16
-ocppVersion: "1.6"
+# line. An empty ocppVersion runs the stories of every OCPP version. The
+# parameters cover every OCPP 1.6 story of Octane.
+storiesDir: scenarios
+ocppVersion: ""
 maxParallel: 1
 parameters:
   connectorId: "1"

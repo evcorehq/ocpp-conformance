@@ -11,7 +11,7 @@ import (
 	"github.com/evcorehq/ocpp16types"
 )
 
-// maxBodyBytes caps a request body at 1 MiB. Every OCPP 1.6 payload is far
+// maxBodyBytes caps a request body at 1 MiB. Every OCPP payload is far
 // smaller; SendLocalList with a long list is the biggest.
 const maxBodyBytes = 1 << 20
 
@@ -43,9 +43,6 @@ const (
 // errConcurrentTx is the answer to a token status of ConcurrentTx.
 var errConcurrentTx = errors.New(
 	"status: ConcurrentTx is not a stored token status")
-
-// supportedVersion is the only OCPP version of the contract, version 1.
-const supportedVersion = "1.6"
 
 // NewHandler returns a handler that serves the control contract, version
 // 1, with target. When token is not empty, every request must carry the
@@ -125,10 +122,10 @@ func (h *handler) registerStation(
 		return
 	}
 
-	if body.OCPPVersion != supportedVersion {
+	if body.OCPPVersion != Version16 && body.OCPPVersion != Version201 {
 		writeError(writer, http.StatusNotImplemented, codeNotSupported,
-			fmt.Sprintf("ocppVersion %q: this adapter supports only %s",
-				body.OCPPVersion, supportedVersion))
+			fmt.Sprintf("ocppVersion %q: this adapter supports %s and %s",
+				body.OCPPVersion, Version16, Version201))
 
 		return
 	}
@@ -143,6 +140,7 @@ func (h *handler) registerStation(
 	}
 
 	station := Station{
+		OCPPVersion:       body.OCPPVersion,
 		SecurityProfile:   body.SecurityProfile,
 		BasicAuthPassword: body.BasicAuthPassword,
 		SerialNumber:      body.SerialNumber,
@@ -277,10 +275,9 @@ func parseParentIDTag(value *string) (*ocpp16types.IdToken, error) {
 
 func (h *handler) sendCommand(writer http.ResponseWriter, req *http.Request) {
 	action := req.PathValue(paramAction)
-	if !isCentralSystemAction(action) {
+	if !isCSMSAction(action) {
 		writeError(writer, http.StatusBadRequest, codeInvalidRequest,
-			fmt.Sprintf("action %q: not an OCPP 1.6 action that a Central "+
-				"System sends", action))
+			fmt.Sprintf("action %q: a CSMS sends no such action", action))
 
 		return
 	}

@@ -26,6 +26,9 @@ const (
 	// DefaultCommandWait is how long SendCommand waits for an early
 	// answer when [Config] sets none.
 	DefaultCommandWait = 2 * time.Second
+	// DefaultInterval is the interval in seconds of a BootNotification
+	// answer that names none. It is the default of the reference CSMS.
+	DefaultInterval = 60
 	// doneBuffer lets the command request finish after SendCommand
 	// returned.
 	doneBuffer = 1
@@ -96,18 +99,35 @@ func New(cfg Config) (*Target, error) {
 	}, nil
 }
 
-// SetBootNotification returns [control.ErrNotSupported] until the
-// reference CSMS can set the BootNotification answer of a station.
-func (*Target) SetBootNotification(
-	context.Context, string, control.BootNotification,
+// SetBootNotification sets the answer in the reference CSMS:
+// PUT /stations/{id}/boot-notification. That API needs an interval, so an
+// answer without one gets [DefaultInterval].
+func (t *Target) SetBootNotification(
+	ctx context.Context,
+	stationID string,
+	answer control.BootNotification,
 ) error {
-	return fmt.Errorf("%w: set the BootNotification answer: no engine API yet",
-		control.ErrNotSupported)
+	interval := DefaultInterval
+	if answer.Interval != nil {
+		interval = *answer.Interval
+	}
+
+	body, err := json.Marshal(map[string]any{
+		"status": answer.Status.String(), "interval": interval,
+	})
+	if err != nil {
+		return fmt.Errorf("encode BootNotification answer: %w", err)
+	}
+
+	endpoint := t.base + "/stations/" + url.PathEscape(stationID) +
+		"/boot-notification"
+
+	return t.send(ctx, http.MethodPut, endpoint, body, storeError)
 }
 
 // SendCommand asks the reference CSMS to send the action to the station:
 // POST /stations/{id}/commands/{action} with the request payload, which
-// the reference CSMS passes to the engine's 1.6 Command API unchanged.
+// the reference CSMS passes to the Command API of the station's version.
 //
 // The reference CSMS answers only once the station has answered the
 // CALL, but in a story the station answers only after the control call
@@ -156,6 +176,8 @@ func (t *Target) SendCommand(
 const (
 	// csmsNoAction is the 404 for an action the API does not know.
 	csmsNoAction = "no such action"
+	// csmsNoStation is the 404 for a station that the engine does not know.
+	csmsNoStation = "no such station"
 	// csmsEngineFailed is the 502 for an engine error other than the
 	// station's CALLERROR; the CALL may never have been sent.
 	csmsEngineFailed = "engine failed"
@@ -178,6 +200,8 @@ func commandError(status int, answer []byte) error {
 	case status == http.StatusNotFound && reason == csmsNoAction:
 		return fmt.Errorf("%w: the reference CSMS cannot send this action: %s",
 			control.ErrNotSupported, answer)
+	case status == http.StatusNotFound && reason == csmsNoStation:
+		return fmt.Errorf("%w: %s", control.ErrUnknownStation, answer)
 	case status == http.StatusNotFound:
 		return fmt.Errorf("%w: the reference CSMS has no command API here: %s",
 			control.ErrCSMSUnavailable, answer)
@@ -199,8 +223,9 @@ func errorText(answer []byte) string {
 	return body.Error
 }
 
-// tokenError maps an answer of the token API to the control errors.
-func tokenError(status int, answer []byte) error {
+// storeError maps an answer of the token API or of the BootNotification API
+// to the control errors.
+func storeError(status int, answer []byte) error {
 	if status >= http.StatusOK && status < http.StatusMultipleChoices {
 		return nil
 	}
@@ -210,23 +235,25 @@ func tokenError(status int, answer []byte) error {
 }
 
 // ProvisionIDToken stores the id token with its status in the token table
-// of the reference CSMS. The token API keeps a status only: an expiry date
-// or a parent id tag gets [control.ErrNotSupported], never a silent drop.
+// of the reference CSMS, with the parent id tag as its group. The token API
+// keeps no expiry date: that gets [control.ErrNotSupported], never a silent
+// drop.
 func (t *Target) ProvisionIDToken(
 	ctx context.Context,
 	idTag ocpp16types.IdToken,
 	info control.IDToken,
 ) error {
-	if info.ExpiryDate != nil || info.ParentIDTag != nil {
-		return fmt.Errorf(
-			"%w: the token API stores no expiryDate or parentIdTag",
-			control.ErrNotSupported,
-		)
+	if info.ExpiryDate != nil {
+		return fmt.Errorf("%w: the token API stores no expiryDate",
+			control.ErrNotSupported)
 	}
 
-	body, err := json.Marshal(map[string]string{
-		"status": info.Status.String(),
-	})
+	token := map[string]string{"status": info.Status.String()}
+	if info.ParentIDTag != nil {
+		token["groupId"] = info.ParentIDTag.String()
+	}
+
+	body, err := json.Marshal(token)
 	if err != nil {
 		return fmt.Errorf("encode token: %w", err)
 	}
@@ -235,7 +262,7 @@ func (t *Target) ProvisionIDToken(
 	// hold "/", "?" or "#" (OCPP 1.6 section 7.28, CiString20Type).
 	endpoint := t.base + "/tokens/" + url.PathEscape(idTag.String())
 
-	return t.send(ctx, http.MethodPut, endpoint, body, tokenError)
+	return t.send(ctx, http.MethodPut, endpoint, body, storeError)
 }
 
 // send sends one request with a JSON body and maps the answer with

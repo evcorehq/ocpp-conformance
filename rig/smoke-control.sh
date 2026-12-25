@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Checks that a control adapter serves the Octane control contract against
-# a running target: it registers a station, sets its BootNotification
-# answer and provisions an id token. It expects 204 for each.
+# a running target: it registers a station of each OCPP version, sets the
+# BootNotification answer of one and provisions an id token. It expects 204 for each.
 #
 # A target that cannot do every operation yet sets
 # RIG_CONTROL_ALLOW_NOT_SUPPORTED=1 in its target.env. Then 501
@@ -42,4 +42,5 @@ call() {
 
 call PUT "/v1/stations/${station}" '{"ocppVersion":"1.6"}'
 call PUT "/v1/stations/${station}/boot-notification" '{"status":"Accepted","interval":300}'
+call PUT "/v1/stations/${station}201" '{"ocppVersion":"2.0.1"}'
 call PUT "/v1/id-tokens/${token}" '{"status":"Blocked"}'

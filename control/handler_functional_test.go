@@ -176,6 +176,31 @@ func TestRegisterStation(t *testing.T) {
 	}
 }
 
+// The Target learns the version of the station, and may get an action that
+// only OCPP 2.0.1 has.
+func TestOCPP201Station(t *testing.T) {
+	t.Parallel()
+
+	target := newFakeTarget(nil)
+	handler := control.NewHandler(target, "")
+
+	got := serve(t, handler, http.MethodPut, pathStation,
+		`{"ocppVersion":"2.0.1"}`)
+	if got.code != http.StatusNoContent ||
+		target.calls[firstCall].station2.OCPPVersion != control.Version201 {
+		t.Fatalf("status = %d, calls = %+v; want 204 and 2.0.1",
+			got.code, target.calls)
+	}
+
+	got = serve(t, handler, http.MethodPost, pathCommands+"GetBaseReport",
+		`{"requestId":1,"reportBase":"FullInventory"}`)
+	if got.code != http.StatusAccepted ||
+		target.calls[secondCall].action != "GetBaseReport" {
+		t.Errorf("status = %d, calls = %+v; want 202 and GetBaseReport",
+			got.code, target.calls)
+	}
+}
+
 func TestRegisterStationCertificate(t *testing.T) {
 	t.Parallel()
 
@@ -343,7 +368,7 @@ func invalidCases() []invalidCase {
 	cases := []invalidCase{
 		{
 			"version", http.MethodPut, pathStation,
-			`{"ocppVersion":"2.0.1"}`, http.StatusNotImplemented,
+			`{"ocppVersion":"2.1"}`, http.StatusNotImplemented,
 			"not_supported",
 		},
 		{

@@ -23,7 +23,8 @@
 #
 # Settings (environment):
 #   RIG_STORIES    story files, relative to the Octane checkout
-#                  (default: boot_sequence_accepted and its prerequisite)
+#                  (default: the boot story of each OCPP version, with
+#                  its prerequisite)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
 #   RIG_BASIC_AUTH_ENDPOINT
 #                  OCPP-J endpoint for security profile 1 (default:
@@ -71,7 +72,7 @@ fi
 
 octane_repo="${OCTANE_REPO:-https://github.com/evcorehq/octane}"
 octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
-stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story}"
+stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story scenarios/v201/chargingstation_connection_established.story scenarios/v201/chargingstation_boot_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 control="${RIG_CONTROL:-http://localhost:8100}"
 cache="${root}/.cache/rig"

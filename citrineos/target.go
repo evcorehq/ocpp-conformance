@@ -28,9 +28,6 @@ const (
 	// 1.6 has no token type; Central is the default of the CitrineOS
 	// operator UI.
 	idTokenType = "Central"
-	// protocol is the CitrineOS protocol of a station the adapter
-	// registers.
-	protocol = "ocpp1.6"
 	// adminRole is the CitrineOS role of the REST token.
 	adminRole = "admin"
 	// minTenantID is the lowest CitrineOS tenant id.
@@ -47,6 +44,7 @@ const (
 	fieldConnName  = "ocppConnectionName"
 	fieldCreatedAt = "createdAt"
 	fieldUpdatedAt = "updatedAt"
+	fieldProtocol  = "protocol"
 	varID          = "id"
 	varObject      = "object"
 )
@@ -80,6 +78,9 @@ type Target struct {
 
 	mu    sync.Mutex
 	token string
+	// versions holds the OCPP version of each station that speaks another
+	// one than OCPP 1.6.
+	versions map[string]string
 }
 
 var _ control.Target = (*Target)(nil)
@@ -111,11 +112,12 @@ func New(cfg Config) (*Target, error) {
 	}
 
 	return &Target{
-		client: client,
-		now:    now,
-		cfg:    cfg,
-		mu:     sync.Mutex{},
-		token:  "",
+		client:   client,
+		now:      now,
+		cfg:      cfg,
+		mu:       sync.Mutex{},
+		token:    "",
+		versions: map[string]string{},
 	}, nil
 }
 
@@ -129,8 +131,14 @@ func checkURL(name, raw string) error {
 	return nil
 }
 
-// RegisterStation creates the charging station in CitrineOS unless it
-// exists already. When station sets a basic-auth password, it stores the
+// protocol is the CitrineOS protocol of an OCPP version.
+func protocol(version string) string {
+	return "ocpp" + version
+}
+
+// RegisterStation creates the charging station in CitrineOS, or sets the
+// protocol of one that exists when its OCPP version is another one. When
+// station sets a basic-auth password, it stores the
 // password with POST /commands/setStationPassword, with setOnCharger set:
 // the password is stored for the station's authentication and nothing is
 // sent to the station.
@@ -145,10 +153,12 @@ func (t *Target) RegisterStation(
 	stationID string,
 	station control.Station,
 ) error {
-	err := t.ensureStation(ctx, stationID)
+	err := t.ensureStation(ctx, stationID, station.OCPPVersion)
 	if err != nil {
 		return err
 	}
+
+	t.setVersion(stationID, station.OCPPVersion)
 
 	if station.SerialNumber != "" {
 		err = t.setSerialNumber(ctx, stationID, station.SerialNumber)
@@ -161,7 +171,8 @@ func (t *Target) RegisterStation(
 		return nil
 	}
 
-	password, err := passwordText(*station.BasicAuthPassword)
+	password, err := passwordText(
+		station.OCPPVersion, *station.BasicAuthPassword)
 	if err != nil {
 		return err
 	}
@@ -169,12 +180,17 @@ func (t *Target) RegisterStation(
 	return t.setPassword(ctx, stationID, password)
 }
 
-// passwordText returns the password that password holds in hexadecimal
-// form, as AuthorizationKey does (OCPP 1.6 Security Whitepaper section
-// 2.3). CitrineOS stores the password as text and compares it with the
+// passwordText returns the text of a password. In OCPP 2.0.1 that is the
+// password itself. In OCPP 1.6 password holds it in hexadecimal form, as
+// AuthorizationKey does (Security Whitepaper section 2.3). CitrineOS stores
+// the password as text and compares it with the
 // text of the Authorization header, so it cannot hold a password whose
 // bytes are not printable ASCII: that gets [control.ErrNotSupported].
-func passwordText(password string) (string, error) {
+func passwordText(version, password string) (string, error) {
+	if version == control.Version201 {
+		return password, nil
+	}
+
 	decoded, err := hex.DecodeString(password)
 	if err != nil {
 		return "", fmt.Errorf("%w: a password that is not hexadecimal",
@@ -256,19 +272,22 @@ func (t *Target) ProvisionIDToken(
 }
 
 // SendCommand asks CitrineOS to send the action to the station through
-// its OCPP 1.6 REST endpoint.
+// its REST endpoint for the OCPP version that the station was registered
+// with.
 func (t *Target) SendCommand(
 	ctx context.Context,
 	stationID, action string,
 	payload json.RawMessage,
 ) error {
-	module, ok := commandModule(action)
+	version := t.version(stationID)
+
+	module, ok := commandModule(version, action)
 	if !ok {
-		return fmt.Errorf("%w: CitrineOS v2.1.0 has no OCPP 1.6 endpoint "+
-			"for %s", control.ErrNotSupported, action)
+		return fmt.Errorf("%w: CitrineOS v2.1.0 has no OCPP %s endpoint "+
+			"for %s", control.ErrNotSupported, version, action)
 	}
 
-	path := "/ocpp/1.6/" + module + "/" + lowerFirst(action)
+	path := "/ocpp/" + version + "/" + module + "/" + lowerFirst(action)
 	query := url.Values{}
 	query.Set("identifier", stationID)
 	query.Set(fieldTenantID, strconv.Itoa(t.cfg.TenantID))
@@ -284,6 +303,27 @@ func (t *Target) SendCommand(
 	}
 
 	return checkConfirmations(path, answer)
+}
+
+// setVersion remembers the OCPP version of the station.
+func (t *Target) setVersion(stationID, version string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	t.versions[stationID] = version
+}
+
+// version returns the OCPP version that the station was registered with.
+func (t *Target) version(stationID string) string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+
+	version, ok := t.versions[stationID]
+	if !ok {
+		return control.Version16
+	}
+
+	return version
 }
 
 // authorizationColumns returns the columns that provisioning sets on an
@@ -324,18 +364,36 @@ func (t *Target) authorizationColumns(
 	return set, nil
 }
 
-// ensureStation inserts the station unless CitrineOS knows it.
-func (t *Target) ensureStation(ctx context.Context, stationID string) error {
+// ensureStation inserts the station unless CitrineOS knows it. It sets the
+// protocol of a known one when the version is not the one it had.
+func (t *Target) ensureStation(
+	ctx context.Context,
+	stationID, version string,
+) error {
 	rowID, err := t.stationRowID(ctx, stationID)
-	if err != nil || rowID != noID {
+	if err != nil {
 		return err
 	}
 
 	now := t.timestamp()
+
+	if rowID != noID {
+		if version == t.version(stationID) {
+			return nil
+		}
+
+		return t.graphQL(ctx, updateStation, map[string]any{
+			varID: rowID,
+			varObject: map[string]any{
+				fieldProtocol: protocol(version), fieldUpdatedAt: now,
+			},
+		}, nil)
+	}
+
 	object := map[string]any{
 		fieldConnName:              stationID,
 		"isOnline":                 false,
-		"protocol":                 protocol,
+		fieldProtocol:              protocol(version),
 		"use16StatusNotification0": true,
 		fieldTenantID:              t.cfg.TenantID,
 		fieldCreatedAt:             now,

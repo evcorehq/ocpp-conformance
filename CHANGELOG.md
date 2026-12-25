@@ -10,6 +10,12 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- OCPP 2.0.1 stations. The control contract takes `ocppVersion` "2.0.1" and
+  the actions that a CSMS sends in that version, `control.Station` has the new
+  field `OCPPVersion`, and both adapters register such a station, with its
+  password as text. The rig runs the stories of both versions.
+- The engine adapter sets the BootNotification answer of a station, and stores
+  the `parentIdTag` of an id token.
 - The engine passes all 72 cases of `certification.md`: 82 of 82 stories (run
   18f4795d636bb9d2), TC_074 and TC_077 included. CitrineOS passes 58 (run
   18f4793b537596dd).
