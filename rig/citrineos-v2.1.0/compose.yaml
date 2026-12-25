@@ -152,5 +152,29 @@ services:
     ports:
       - "8100:8100"
 
+  # The parties that a CSMS or a station talks to in the stories of OCPP 2.1
+  # (cmd/peers): an OCSP responder for the contract certificates, and a log
+  # server. rig/run.sh gives /values.json to Octane.
+  peers:
+    build:
+      context: ../..
+      args:
+        ADAPTER: peers
+    environment:
+      # The CSMS asks the OCSP responder inside the rig network. The stations
+      # upload their logs from the host.
+      PEERS_RESPONDER_URL: "http://peers:8110/ocsp"
+      PEERS_LOG_HOST: "localhost:8110"
+      PEERS_TLS_LOG_HOST: "localhost:8111"
+      PEERS_V2G_CA_CERT_FILE: "/tls/v2g.pem"
+      PEERS_V2G_CA_KEY_FILE: "/tls/v2g.key"
+      PEERS_TLS_CERT_FILE: "/tls/server.pem"
+      PEERS_TLS_KEY_FILE: "/tls/server.key"
+    volumes:
+      - "../../.cache/rig/tls:/tls:ro"
+    ports:
+      - "127.0.0.1:8110:8110"
+      - "127.0.0.1:8111:8111"
+
 volumes:
   hasura-metadata:

@@ -26,7 +26,9 @@
 // CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow and
 // CancelReservation. [Target.SendCommand] returns
 // [github.com/evcorehq/ocpp-conformance/control.ErrNotSupported] for them,
-// so the control contract answers 501 not_supported. A transport error
+// so the control contract answers 501 not_supported. The same holds for the
+// operations of OCPP 2.1 without an API: limit a transaction, provide charging
+// profiles, pay, scan a QR code, and the account of a driver. A transport error
 // (connection refused, timeout) is
 // [github.com/evcorehq/ocpp-conformance/control.ErrCSMSUnavailable].
 package citrineos

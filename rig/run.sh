@@ -11,6 +11,8 @@
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh) and pass it to Octane with
 #      --control-endpoint, for the operator steps of the stories.
+#      When the target has peers (cmd/peers), fetch the values of the run
+#      from them and pass them to Octane with --values-file.
 #   4. Run the stories in RIG_STORIES against the target, store the
 #      report in results/<target>/<run id>/ and print it.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
@@ -36,6 +38,7 @@
 #                  password of the stations for security profiles 1 and 2,
 #                  in hexadecimal form (default: a new one for each run)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
+#   RIG_PEERS      endpoint of the peers (default: http://localhost:8110)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   RIG_CONTROL_ALLOW_NOT_SUPPORTED
 #                  set to 1 when the control adapter may answer 501
@@ -52,7 +55,7 @@ if [[ ! -f "${compose_file}" ]]; then
   exit 2
 fi
 
-for tool in git go docker openssl; do
+for tool in git go docker openssl curl; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
     echo "rig: ${tool} is required" >&2
     exit 2
@@ -75,6 +78,7 @@ octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
 stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story scenarios/v201/chargingstation_connection_established.story scenarios/v201/chargingstation_boot_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 control="${RIG_CONTROL:-http://localhost:8100}"
+peers="${RIG_PEERS:-http://localhost:8110}"
 cache="${root}/.cache/rig"
 tls_dir="${cache}/tls"
 octane_dir="${cache}/octane"
@@ -138,6 +142,17 @@ if "${compose[@]}" config --services | grep -qx control-adapter; then
   control_flags=(--control-endpoint "${control}")
 fi
 
+# The values that change with each run: contract certificates and the locations
+# of the log server.
+values_flags=()
+if "${compose[@]}" config --services | grep -qx peers; then
+  values_file="${cache}/${target}/values.json"
+  mkdir -p "$(dirname "${values_file}")"
+  curl --silent --show-error --fail --retry 30 --retry-delay 1 \
+    --retry-all-errors --output "${values_file}" "${peers}/values.json"
+  values_flags=(--values-file "${values_file}")
+fi
+
 security_flags=()
 if [[ -n "${RIG_BASIC_AUTH_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-basic-auth-endpoint "${RIG_BASIC_AUTH_ENDPOINT}")
@@ -165,6 +180,7 @@ status=0
   run "${story_paths[@]}" \
   --csms-endpoint "${endpoint}" \
   "${control_flags[@]}" \
+  "${values_flags[@]}" \
   "${security_flags[@]}" \
   --report-dir "${report_dir}" || status=$?
 

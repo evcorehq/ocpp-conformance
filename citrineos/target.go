@@ -337,6 +337,10 @@ func (t *Target) authorizationColumns(
 	ctx context.Context,
 	token control.IDToken,
 ) (map[string]any, error) {
+	if token.Account != nil {
+		return nil, notInCitrineOS("the account of a driver")
+	}
+
 	set := map[string]any{
 		"status":               token.Status,
 		"cacheExpiryDateTime":  nil,

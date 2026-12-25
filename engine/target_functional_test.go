@@ -58,6 +58,7 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 	t.Cleanup(srv.Close)
 
 	target, err := engine.New(engine.Config{
+		WebPaymentSecret: "",
 		Administration:   newAdministration(nil),
 		HTTPClient:       srv.Client(),
 		ReferenceCSMSURL: srv.URL + "/",
@@ -73,7 +74,7 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 
 func statusOnly(status string) control.IDToken {
 	return control.IDToken{
-		Status: status, ExpiryDate: nil, Type: "", GroupID: "",
+		Status: status, ExpiryDate: nil, Type: "", GroupID: "", Account: nil,
 	}
 }
 
@@ -193,8 +194,9 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 
 	target, err := engine.New(
 		engine.Config{
-			Administration: newAdministration(nil),
-			HTTPClient:     nil, CommandDone: nil,
+			WebPaymentSecret: "",
+			Administration:   newAdministration(nil),
+			HTTPClient:       nil, CommandDone: nil,
 			ReferenceCSMSURL: srv.URL, CommandWait: engine.DefaultCommandWait,
 		})
 	if err != nil {
@@ -255,8 +257,9 @@ func TestNewRefusesARelativeURL(t *testing.T) {
 
 	for _, raw := range []string{"", "reference-csms:8081", "/tokens"} {
 		_, err := engine.New(engine.Config{
-			Administration: newAdministration(nil),
-			HTTPClient:     nil, CommandDone: nil,
+			WebPaymentSecret: "",
+			Administration:   newAdministration(nil),
+			HTTPClient:       nil, CommandDone: nil,
 			ReferenceCSMSURL: raw, CommandWait: engine.DefaultCommandWait,
 		})
 		if !errors.Is(err, engine.ErrConfig) {

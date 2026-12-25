@@ -17,6 +17,9 @@
 #   station.pem  the client certificate of the station, for security
 #                profile 3
 #   station.key  its private key
+#   v2g.pem      a V2G root certificate (ISO 15118), for the CSMS and for the
+#                contract certificates that cmd/peers makes
+#   v2g.key      its private key
 #
 # Every run makes new files, valid for a week. They protect nothing: the
 # keys are readable for everybody, because the programs run in containers
@@ -43,6 +46,12 @@ quiet_openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days "${days}" \
   -addext "basicConstraints=critical,CA:TRUE" \
   -addext "keyUsage=critical,keyCertSign,cRLSign" \
   -keyout ca.key -out ca.pem
+
+quiet_openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
+  -sha256 -days "${days}" -subj "/O=${organization}/CN=Rig V2G root" \
+  -addext "basicConstraints=critical,CA:TRUE" \
+  -addext "keyUsage=critical,keyCertSign,cRLSign" \
+  -keyout v2g.key -out v2g.pem
 
 # The commonName is the host name of the CSMS, and organizationName is
 # set (requirements A00.FR.509 and A00.FR.510).

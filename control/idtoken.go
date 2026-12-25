@@ -1,6 +1,7 @@
 package control
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -17,7 +18,8 @@ var (
 		"status: ConcurrentTx is not a stored token status")
 	// errOtherVersion is the answer to a token with fields of both versions.
 	errOtherVersion = errors.New(
-		"parentIdTag is a field of OCPP 1.6; type and groupId of OCPP 2.x")
+		"parentIdTag is a field of OCPP 1.6; type, groupId and account " +
+			"of OCPP 2.x")
 )
 
 type idTokenBody struct {
@@ -26,6 +28,8 @@ type idTokenBody struct {
 	ParentIDTag *string `json:"parentIdTag"`
 	Type        *string `json:"type"`
 	GroupID     *string `json:"groupId"`
+	// Account is a JSON object of OCPP 2.1.
+	Account map[string]json.RawMessage `json:"account"`
 }
 
 func (h *handler) provisionIDToken(
@@ -61,13 +65,14 @@ func parseIDTokenBody(idToken string, body idTokenBody) (IDToken, error) {
 
 	token := IDToken{
 		Status: body.Status, ExpiryDate: expiry, Type: "", GroupID: "",
+		Account: nil,
 	}
 
 	if body.Type != nil {
 		return typedIDToken(idToken, *body.Type, body, token)
 	}
 
-	if body.GroupID != nil {
+	if body.GroupID != nil || body.Account != nil {
 		return IDToken{}, errOtherVersion
 	}
 
@@ -135,6 +140,11 @@ func typedIDToken(
 	}
 
 	token.Type = kind
+
+	if body.Account != nil {
+		//nolint:errchkjson // it was JSON a moment ago
+		token.Account, _ = json.Marshal(body.Account)
+	}
 
 	if body.GroupID == nil {
 		return token, nil

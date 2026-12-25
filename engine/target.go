@@ -50,6 +50,10 @@ type Config struct {
 	// CSMS (token API and operator commands), for example
 	// http://reference-csms:8081.
 	ReferenceCSMSURL string
+	// WebPaymentSecret is the shared secret of the QR codes: the
+	// OCPP_WEB_PAYMENT_SECRET of the reference CSMS. When it is empty,
+	// ScanQRCode returns [control.ErrNotSupported].
+	WebPaymentSecret string
 	// CommandWait is how long SendCommand waits for an early answer. 0
 	// means [DefaultCommandWait].
 	CommandWait time.Duration
@@ -61,6 +65,7 @@ type Target struct {
 	admin       admin.AdministrationServiceClient
 	commandDone func(stationID, action string, err error)
 	base        string
+	secret      string
 	commandWait time.Duration
 }
 
@@ -94,6 +99,7 @@ func New(cfg Config) (*Target, error) {
 		admin:       cfg.Administration,
 		commandDone: cfg.CommandDone,
 		base:        strings.TrimSuffix(base.String(), "/"),
+		secret:      cfg.WebPaymentSecret,
 		commandWait: wait,
 	}, nil
 }
@@ -142,32 +148,15 @@ func (t *Target) SendCommand(
 ) error {
 	endpoint := t.base + "/stations/" + url.PathEscape(stationID) +
 		"/commands/" + url.PathEscape(action)
-	done := make(chan error, doneBuffer)
 
-	// The request must outlive the control call that started it.
-	go func() {
-		done <- t.send(context.WithoutCancel(ctx), http.MethodPost,
-			endpoint, payload, commandError)
-	}()
-
-	timer := time.NewTimer(t.commandWait)
-	defer timer.Stop()
-
-	select {
-	case err := <-done:
-		return err
-	case <-timer.C:
-	case <-ctx.Done():
-	}
-
-	go func() {
-		err := <-done
-		if t.commandDone != nil {
-			t.commandDone(stationID, action, err)
-		}
-	}()
-
-	return nil
+	return t.inBackground(
+		ctx,
+		stationID,
+		action,
+		func(ctx context.Context) error {
+			return t.send(ctx, http.MethodPost, endpoint, payload, commandError)
+		},
+	)
 }
 
 // The error texts of the reference CSMS command API that SendCommand
@@ -234,7 +223,7 @@ func storeError(status int, answer []byte) error {
 }
 
 // ProvisionIDToken stores the id token with its status in the token table
-// of the reference CSMS, with its group. The token API
+// of the reference CSMS, with its group and its account. The token API
 // keeps no expiry date: that gets [control.ErrNotSupported], never a silent
 // drop.
 func (t *Target) ProvisionIDToken(
@@ -247,7 +236,17 @@ func (t *Target) ProvisionIDToken(
 			control.ErrNotSupported)
 	}
 
-	entry := map[string]string{"status": token.Status}
+	entry := map[string]any{}
+
+	// The members of the account have the names of the token API.
+	if token.Account != nil {
+		err := json.Unmarshal(token.Account, &entry)
+		if err != nil {
+			return fmt.Errorf("decode account: %w", err)
+		}
+	}
+
+	entry["status"] = token.Status
 	if token.GroupID != "" {
 		entry["groupId"] = token.GroupID
 	}
@@ -294,6 +293,39 @@ func (t *Target) send(
 	if err != nil {
 		return fmt.Errorf("%s %s: %w", method, endpoint, err)
 	}
+
+	return nil
+}
+
+// inBackground calls request, which makes the CSMS send action to the station.
+// It returns the error of request when that comes within CommandWait. Otherwise
+// it returns nil, and CommandDone gets the outcome.
+func (t *Target) inBackground(
+	ctx context.Context,
+	stationID, action string,
+	request func(ctx context.Context) error,
+) error {
+	done := make(chan error, doneBuffer)
+
+	// The request must outlive the control call that started it.
+	go func() { done <- request(context.WithoutCancel(ctx)) }()
+
+	timer := time.NewTimer(t.commandWait)
+	defer timer.Stop()
+
+	select {
+	case err := <-done:
+		return err
+	case <-timer.C:
+	case <-ctx.Done():
+	}
+
+	go func() {
+		err := <-done
+		if t.commandDone != nil {
+			t.commandDone(stationID, action, err)
+		}
+	}()
 
 	return nil
 }

@@ -65,6 +65,22 @@ func NewHandler(target Target, token string) http.Handler {
 		"POST /v1/stations/{stationId}/commands/{action}",
 		contract.sendCommand,
 	)
+	mux.HandleFunc(
+		"PUT /v1/stations/{stationId}/transaction-limit",
+		contract.limitTransaction,
+	)
+	mux.HandleFunc(
+		"PUT /v1/stations/{stationId}/charging-profiles",
+		contract.provideChargingProfiles,
+	)
+	mux.HandleFunc(
+		"POST /v1/stations/{stationId}/payments",
+		contract.pay,
+	)
+	mux.HandleFunc(
+		"POST /v1/stations/{stationId}/qr-code-scans",
+		contract.scanQRCode,
+	)
 
 	if token == "" {
 		return mux

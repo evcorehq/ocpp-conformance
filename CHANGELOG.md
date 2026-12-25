@@ -21,6 +21,16 @@ with the section names of Conventional Changelog. The project follows
   178 of the 194 cases.
 - `discrepancies.md`: D-013, where CitrineOS v2.1.0 does not follow OCPP 2.1.
   It is simple.
+- The operator steps of OCPP 2.1 (Octane ADR 0031): the control contract
+  limits a transaction, provides charging profiles, pays at a terminal, scans a
+  QR code, and provisions the account of a driver. `control.Target` has the new
+  methods `LimitTransaction`, `ProvideChargingProfiles`, `Pay` and `ScanQRCode`,
+  `control.IDToken` the field `Account`, and `engine.Config` the field
+  `WebPaymentSecret`. The CitrineOS target answers them with
+  `control.ErrNotSupported`.
+- Package `peers` and the program `cmd/peers`: the OCSP responder of contract
+  certificates and the log server that stories of OCPP 2.1 need. The rig runs
+  it next to each target, and gives its values to Octane.
 - An id token with a type follows the rules of OCPP 2.1, which are wider than
   the ones of OCPP 2.0.1: an identifier has up to 255 characters, and a type is
   any text of up to 20. `github.com/evcorehq/ocpp21types` replaces
