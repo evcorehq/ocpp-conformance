@@ -61,8 +61,8 @@ transaction ids and intervals). Where CitrineOS has no passing record, the
 story, written from the spec, decides alone.
 
 The engine results come from run
-[18f478b684333c9c](results/engine/README.md), compared with
-`octane compare` against the CitrineOS run 18f4789e9f95be02.
+[18f4795d636bb9d2](results/engine/README.md), compared with
+`octane compare` against the CitrineOS run 18f4793b537596dd.
 
 ## Core
 
@@ -147,8 +147,8 @@ The engine results come from run
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_074 | Advanced Security | M | - | not started | not started |
-| TC_077 | Advanced Security | M | - | not started | not started |
+| TC_074 | Advanced Security | M | `certificate_renew_accepted` | no endpoint | passes |
+| TC_077 | Advanced Security | M | `certificate_renew_rejected` | no endpoint | passes |
 | TC_087 | Advanced Security | M | `station_clientcertificate_accepted` | discrepancy | passes |
 
 ## Notes on single cases
@@ -165,6 +165,8 @@ The engine results come from run
 - TC_075_1, TC_075_2, TC_076, TC_078 and TC_079: CitrineOS v2.1.0 has no
   OCPP 1.6 endpoint for InstallCertificate, DeleteCertificate and GetLog,
   so Octane skips the stories.
+- TC_074 and TC_077: CitrineOS v2.1.0 has no OCPP 1.6 endpoint for
+  ExtendedTriggerMessage, so Octane skips the stories.
 - TC_073 ([D-006](discrepancies.md)), TC_080 and TC_081
   ([D-004](discrepancies.md)), TC_083 ([D-007](discrepancies.md)), and
   TC_086 and TC_087 ([D-005](discrepancies.md)): CitrineOS v2.1.0 breaks a
@@ -213,6 +215,11 @@ The engine results come from run
   ran the same 79 stories and `station_clientcertificate_accepted` at Octane
   commit 0e36ef0: the new story fails (D-005), and the other 79 have the
   same status as in run `18f4776554cd8280`.
+- Run `18f4793b537596dd`
+  ([results/citrineos-v2.1.0/18f4793b537596dd/](results/citrineos-v2.1.0/18f4793b537596dd/))
+  ran all 82 stories at Octane commit aea864d: the two renewal stories are
+  skipped (no endpoint), and the other 80 have the same status as in run
+  `18f4789e9f95be02`.
 - TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
   with no `key`. Both ask for every key: section 5.8 says that when the
   list is empty or missing, the Charge Point SHALL return a list of all

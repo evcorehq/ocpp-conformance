@@ -1,14 +1,15 @@
-# Draft PICS: OCPP 1.6, Core certificate
+# Draft PICS: OCPP 1.6, full certificate
 
 This is the draft Protocol Implementation Conformance Statement (PICS) of
-the engine for the OCPP 1.6 Core certificate. It follows Appendix A of
+the engine for the full OCPP 1.6 certificate: Core, Smart Charging and
+Advanced Security. It follows Appendix A of
 [OCPP 1.6 Test Procedure & Test Plans](https://github.com/aasanchez/ocpp.md/blob/main/certification/test-plans-ocpp-16.md#appendix-a-protocol-implementation-conformance-statement)
 (v2.4.1).
 
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run 18f46b007f8bab69,
+the evidence is our own run 18f4795d636bb9d2,
 [certification.md](certification.md).
 
 ## General information
@@ -18,7 +19,7 @@ the evidence is our own run 18f46b007f8bab69,
 | Vendor name | To be decided |
 | DUT | CSMS |
 | Product subtype | N.A. |
-| OCPP Software version | Core 0ae4f14, gateway bf2897c, reference CSMS d71f844. No release yet |
+| OCPP Software version | Core 97603cc, gateway b20f22d, reference CSMS fa9c484. No release yet |
 | Support for milliseconds in OCPP messages | Yes |
 | Communication technology | Ethernet |
 
@@ -30,8 +31,8 @@ not apply.
 | Profile | Claimed | Why |
 | --- | --- | --- |
 | Core | Yes | All 51 mandatory cases pass |
-| Smart Charging | No | Milestone M3 |
-| Advanced Security | No | Milestone M3: security profile 3 and the certificates of the stations |
+| Smart Charging | Yes | All 5 mandatory cases pass |
+| Advanced Security | Yes | All 3 mandatory cases pass |
 
 ## Optional features
 
@@ -46,7 +47,7 @@ or answers the messages of the feature.
 | R-1 | Reservations of the entire Charging Station | Yes | TC_049 |
 | LA-0 | Local Authorization List Management | Yes | TC_042_2, TC_043_3 to TC_043_5 |
 | RT-0 | Remote Trigger | Yes | TC_054, TC_055 |
-| SC-1 | Charging rate units | No | Smart Charging is not claimed |
+| SC-1 | Charging rate units | Both (A and W) | The engine sends the unit that its CSMS gives. TC_056, TC_057, TC_059, TC_066 and TC_067 ran with A; no story uses W |
 
 C-02, C-03, C-05, C-06, C-07, C-08 and C-10 are the configuration of a
 Charging Station. A CSMS sets their keys with ChangeConfiguration.req.
@@ -73,8 +74,9 @@ The engine claims all 13, because each one passes.
 
 ## Cipher suites
 
-A CSMS must support four cipher suites (Security Whitepaper, A00.FR.317).
-TC_086 checks each one.
+A CSMS must support four cipher suites (Security Whitepaper, A00.FR.317 and
+A00.FR.421). TC_086 checks each one with security profile 2, and TC_087 with
+security profile 3.
 
 | Cipher suite | Supported |
 | --- | --- |
@@ -111,3 +113,5 @@ The other limits of the source belong to a Charging Station.
 - A release of each program, and the vendor name.
 - The performance values.
 - A certificate for the gateway that the test laboratory trusts.
+- A Certificate Authority for the certificates of the stations. The one of
+  the reference CSMS is for tests only.

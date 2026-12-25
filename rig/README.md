@@ -105,9 +105,10 @@ uses only CitrineOS's public APIs: the REST API and the GraphQL API. The
 behind each contract operation.
 
 CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow,
-CancelReservation, InstallCertificate, DeleteCertificate and GetLog. For
-these commands the adapter answers `501 not_supported`, so a story that
-needs them cannot pass against this target.
+CancelReservation, InstallCertificate, DeleteCertificate, GetLog,
+ExtendedTriggerMessage and CertificateSigned. For these commands the adapter
+answers `501 not_supported`, so a story that needs them cannot pass against
+this target.
 
 The TLS files in the CitrineOS image are for another host name and have
 expired, so the rig mounts its own over them. CitrineOS takes one
