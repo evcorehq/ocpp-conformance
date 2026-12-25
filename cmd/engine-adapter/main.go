@@ -12,6 +12,7 @@
 //     and operator commands). Default "http://reference-csms:8081".
 //   - ENGINE_API_ADDRESS: the API of the engine's core (gRPC, no TLS), for
 //     the Administration API. Default "core:8080".
+//   - ENGINE_API_TOKEN: the token of that API, the core's OCPP_API_TOKEN.
 //
 // It logs one line per request with log/slog, and stops on SIGINT or
 // SIGTERM.
@@ -75,12 +76,9 @@ func run(
 	logger *slog.Logger,
 	ready chan<- string,
 ) error {
-	conn, err := grpc.NewClient(
-		setting(getenv, "ENGINE_API_ADDRESS", defaultEngineAPI),
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	conn, err := dialEngine(getenv)
 	if err != nil {
-		return fmt.Errorf("configure the engine API: %w", err)
+		return err
 	}
 	defer conn.Close() //nolint:errcheck // the program ends here
 
@@ -120,6 +118,35 @@ func run(
 
 	return shutdown(ctx, server, served)
 }
+
+// dialEngine returns the connection to the engine's core. Each call on it
+// carries the API token.
+func dialEngine(getenv func(string) string) (*grpc.ClientConn, error) {
+	conn, err := grpc.NewClient(
+		setting(getenv, "ENGINE_API_ADDRESS", defaultEngineAPI),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithPerRPCCredentials(apiToken(getenv("ENGINE_API_TOKEN"))),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("configure the engine API: %w", err)
+	}
+
+	return conn, nil
+}
+
+// apiToken sends itself with each call to the engine's core.
+type apiToken string
+
+// GetRequestMetadata implements credentials.PerRPCCredentials.
+func (t apiToken) GetRequestMetadata(
+	context.Context, ...string,
+) (map[string]string, error) {
+	return map[string]string{"authorization": "Bearer " + string(t)}, nil
+}
+
+// RequireTransportSecurity implements credentials.PerRPCCredentials. The
+// rig has its own network, without TLS.
+func (apiToken) RequireTransportSecurity() bool { return false }
 
 // shutdown stops the server and waits for Serve to return.
 func shutdown(

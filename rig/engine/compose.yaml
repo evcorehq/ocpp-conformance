@@ -20,7 +20,7 @@
 #   RIG_OCPP_GATEWAY_REF    evcorehq/ocpp-gateway    (the gateway)
 #   RIG_REFERENCE_CSMS_REF  evcorehq/reference-csms  (the reference CSMS)
 #
-# Test credentials only (ocpp/ocpp). Never put real credentials in this
+# Test credentials only (ocpp/ocpp and the API token). Never put real credentials in this
 # file.
 #
 # Ports on the host:
@@ -39,6 +39,9 @@
 name: rig-engine
 
 x-database-url: &database-url "postgres://ocpp:ocpp@database:5432/ocpp?sslmode=disable"
+# The token of the core's API (engine ADR 0034). The rig has no TLS there:
+# the port is on this host only.
+x-api-token: &api-token "rig-api-token-for-tests-only-0001"
 
 services:
   database:
@@ -59,10 +62,11 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-17326be5d5b971c975d4d913c18bb7dae4f581d7}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-0ae4f1443f20bf222de3598127862839dc43a073}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
+      OCPP_API_TOKEN: *api-token
       # The 1.6 Decider of the reference CSMS (gRPC, no TLS in the rig).
       OCPP_DECIDER_ADDRESS: "reference-csms:8082"
       OCPP_LOG_LEVEL: "debug"
@@ -77,7 +81,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-af472ad712b1d083ac2f003d72ee5ecf0ae6b269}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-bf2897cdac36c300eeca1742fdf5e069baa3c690}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -99,7 +103,7 @@ services:
   # (requirement A00.FR.317).
   gateway-tls:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-af472ad712b1d083ac2f003d72ee5ecf0ae6b269}"
+      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-bf2897cdac36c300eeca1742fdf5e069baa3c690}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-2"
@@ -120,13 +124,14 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-d62e1af56dc7185e11cb3754330a8a62a5a94813}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-d71f844e371a9f1d4a0ba41bb91c506ac1d1e479}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
       OCPP_DECIDER_LISTEN_ADDRESS: ":8082"
       # The engine's Command API, where the operator commands go.
       OCPP_ENGINE_API_ADDRESS: "core:8080"
+      OCPP_ENGINE_API_TOKEN: *api-token
       OCPP_LOG_LEVEL: "debug"
     depends_on:
       database:
@@ -144,6 +149,7 @@ services:
       REFERENCE_CSMS_URL: "http://reference-csms:8081"
       # The Administration API, which registers the stations.
       ENGINE_API_ADDRESS: "core:8080"
+      ENGINE_API_TOKEN: *api-token
     depends_on:
       core:
         condition: service_healthy

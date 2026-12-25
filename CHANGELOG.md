@@ -10,6 +10,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The rig sends the API token that the core asks for (engine ADR 0034): the
+  core, the reference CSMS and the control adapter share a test token.
 - `pics-ocpp-1.6.md`: the draft PICS for the OCPP 1.6 Core certificate. It
   claims all 13 optional and conditional cases.
 - `results/engine`: run 18f45b6178235d7d, 74 of 74 stories pass on the core
