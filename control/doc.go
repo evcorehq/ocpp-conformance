@@ -3,7 +3,8 @@
 // The control contract lets a test tool ask a Central System (CSMS) to do
 // what an operator does: register a station, set the BootNotification
 // answer, provision an id token, and send a command to a station. Octane
-// defines the contract in its ADR 0021. The verdict of a test never comes
+// defines the contract in its ADR 0021, and
+// the operations of OCPP 2.1 in its ADR 0031. The verdict of a test never comes
 // from this contract; it comes from the OCPP-J wire.
 //
 // A control adapter is a program that serves the contract for one CSMS.
@@ -18,6 +19,14 @@
 //     PUT /v1/id-tokens/{idTag}, answer 204.
 //   - Ask the CSMS to send a command:
 //     POST /v1/stations/{stationId}/commands/{action}, answer 202.
+//   - Limit the transaction of a station (OCPP 2.1):
+//     PUT /v1/stations/{stationId}/transaction-limit, answer 204.
+//   - Provide charging profiles, or not (OCPP 2.1):
+//     PUT /v1/stations/{stationId}/charging-profiles, answer 204.
+//   - Pay at a stand-alone terminal (OCPP 2.1):
+//     POST /v1/stations/{stationId}/payments, answer 202.
+//   - Scan the QR code of a station (OCPP 2.1):
+//     POST /v1/stations/{stationId}/qr-code-scans, answer 202.
 //
 // A station speaks OCPP 1.6, OCPP 2.0.1 or OCPP 2.1: ocppVersion in the
 // request that registers it says which. The handler checks every request

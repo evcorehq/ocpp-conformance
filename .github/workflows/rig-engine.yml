@@ -37,6 +37,7 @@ on:
       - "cmd/**"
       - "engine/**"
       - "control/**"
+      - "peers/**"
       - "go.mod"
       - "go.sum"
       - "Dockerfile"

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -374,10 +375,11 @@ func TestProvisionTypedIDToken(t *testing.T) {
 
 	want := control.IDToken{
 		Status: "NoCredit", ExpiryDate: nil, Type: "ISO14443", GroupID: uuid,
+		Account: nil,
 	}
 
 	sent := target.calls[firstCall]
-	if sent.idTag != uuid || *sent.token != want {
+	if sent.idTag != uuid || !reflect.DeepEqual(*sent.token, want) {
 		t.Fatalf("call = %s %+v, want %s %+v",
 			sent.idTag, *sent.token, uuid, want)
 	}
@@ -394,6 +396,8 @@ func TestProvisionTypedIDTokenInvalid(t *testing.T) {
 		`{"status":"Accepted","type":"Central","parentIdTag":"P"}`,
 		`{"status":"Accepted","groupId":"G"}`,
 		`{"status":"NoCredit"}`,
+		`{"status":"Accepted","account":{"currency":"EUR"}}`,
+		`{"status":"Accepted","type":"Central","account":"EUR"}`,
 	} {
 		target := newFakeTarget(nil)
 

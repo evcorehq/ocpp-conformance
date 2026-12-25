@@ -13,6 +13,9 @@
 //   - ENGINE_API_ADDRESS: the API of the engine's core (gRPC, no TLS), for
 //     the Administration API. Default "core:8080".
 //   - ENGINE_API_TOKEN: the token of that API, the core's OCPP_API_TOKEN.
+//   - WEB_PAYMENT_SECRET: the shared secret of the QR codes of OCPP 2.1,
+//     the reference CSMS's OCPP_WEB_PAYMENT_SECRET. Default empty: the
+//     adapter scans no QR code.
 //
 // It logs one line per request with log/slog, and stops on SIGINT or
 // SIGTERM.
@@ -189,7 +192,8 @@ func newTarget(
 			logger.Info("command finished", "station", stationID,
 				"action", action, "error", err)
 		},
-		CommandWait: engine.DefaultCommandWait,
+		WebPaymentSecret: getenv("WEB_PAYMENT_SECRET"),
+		CommandWait:      engine.DefaultCommandWait,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("configure the engine target: %w", err)

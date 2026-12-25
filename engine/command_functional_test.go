@@ -75,8 +75,9 @@ func newCommandTarget(
 	t.Cleanup(srv.Close)
 
 	target, err := engine.New(engine.Config{
-		Administration: newAdministration(nil),
-		HTTPClient:     srv.Client(),
+		WebPaymentSecret: "",
+		Administration:   newAdministration(nil),
+		HTTPClient:       srv.Client(),
 		CommandDone: func(station, action string, err error) {
 			done <- outcome{station: station, action: action, err: err}
 		},

@@ -3,9 +3,9 @@
 This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, the reference CSMS and PostgreSQL 19.
 
-> **State (M4):** the gateway, the core and the reference CSMS are pinned
+> **State (M5):** the gateway, the core and the reference CSMS are pinned
 > at merged commits. The control adapter does every operation of the control
-> contract, for OCPP 1.6 and OCPP 2.0.1 stations.
+> contract, for stations of OCPP 1.6, 2.0.1 and 2.1.
 
 ## Services
 
@@ -15,15 +15,18 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | `gateway` | [evcorehq/ocpp-gateway](https://github.com/evcorehq/ocpp-gateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
 | `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh) |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
-| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens and commands) listens on port 8081 and its Deciders (gRPC) on port 8082, inside the rig network. The core's `OCPP_DECIDER_ADDRESS` points at it |
+| `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens, commands and payments) listens on port 8081 and its Deciders (gRPC) on port 8082. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
+| `peers` | This repository, `cmd/peers` | [The peers](../README.md#the-peers): an OCSP responder and a log server |
 
 | Port on the host | What it is |
 | --- | --- |
 | 9000 | OCPP-J WebSocket of the gateway, security profiles 0 and 1 |
 | 9443 | OCPP-J WebSocket with TLS, security profiles 2 and 3 |
 | 8080 | The API of the core, on this host only: gRPC, REST and MCP. Each request needs the test token of [compose.yaml](compose.yaml) (engine ADR 0034) |
+| 8081 | The reference CSMS, on this host only: a station in a story reads the receipt of a payment there |
 | 8100 | The control adapter |
+| 8110, 8111 | The peers |
 
 ## The control adapter
 
@@ -34,10 +37,12 @@ operation.
 
 | Operation | API | State |
 | --- | --- | --- |
-| Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status and a `parentIdTag`. An `expiryDate` gets `501 not_supported`: the token table stores none |
-| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey`, `SetCertificateSubject` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 3. The password is an `authorization_key` in OCPP 1.6 and a `basic_auth_password` in OCPP 2.0.1 |
+| Provision an id token | Reference CSMS token API, `PUT /tokens/{id}` | Works for a status and a `parentIdTag`. An `expiryDate` gets `501 not_supported`: the token table stores none. The account of a driver (OCPP 2.1) goes along |
+| Register a station | Engine Administration API: `CreateStation`, or `SetAuthorizationKey`, `SetCertificateSubject` and `SetSecurityProfile` for a station that exists | Works for security profiles 0 to 3. The password is an `authorization_key` in OCPP 1.6 and a `basic_auth_password` in OCPP 2.x |
 | Set the BootNotification answer | Reference CSMS, `PUT /stations/{id}/boot-notification` | Works. An answer without an interval gets 60 seconds |
 | Send a command | Reference CSMS operator commands, `POST /stations/{id}/commands/{action}`, which call the Command API of the version of the station | Works. The adapter answers `202` once no early refusal came within 2 seconds, and the request finishes in the background: the station answers the CALL only after the control call returns. An unknown action gets `501 not_supported`; an unknown route gets `503 csms_unavailable`, so a wrong pin fails instead of skipping stories |
+| Limit a transaction, provide charging profiles, pay | Reference CSMS, `PUT /stations/{id}/transaction-limit`, `PUT /stations/{id}/charging-profiles` and `POST /stations/{id}/payments` | Works for OCPP 2.1 |
+| Scan a QR code | The payment page of the reference CSMS, `/pay/{station}/{evse}/{password}/{version}` | Works for OCPP 2.1. The adapter opens the page and pushes its button, as the phone of a driver does. It makes the one-time password with `WEB_PAYMENT_SECRET` |
 
 The gateways run with the fixed node ids `rig-gateway-1` and
 `rig-gateway-2` (`OCPP_GATEWAY_ID`), so they keep their ids when their

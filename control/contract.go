@@ -81,12 +81,40 @@ type IDToken struct {
 	// GroupID is the group of the token: parentIdTag in OCPP 1.6, the id of
 	// groupIdToken in OCPP 2.x. It is empty when not set.
 	GroupID string
+	// Account is what the CSMS keeps about the driver of the token in OCPP
+	// 2.1, a JSON object as Octane ADR 0031 describes it: the balance of a
+	// prepaid card, the tariff and the allowed energy transfer modes. It is
+	// nil when not set.
+	Account json.RawMessage
 }
+
+// QRCode is the scan of the QR code of an EVSE by a driver (OCPP 2.1 use case
+// C25).
+type QRCode struct {
+	// Fault is what is wrong with the code: one of the QRCodeFault constants,
+	// or empty for a valid code.
+	Fault string `json:"fault"`
+	// MaxEnergy, MaxCost and MaxTime are the limits in the code: in Wh, in
+	// the currency, and in seconds. They are empty or 0 when the code has no
+	// such limit.
+	MaxEnergy json.Number `json:"maxEnergy"`
+	MaxCost   json.Number `json:"maxCost"`
+	MaxTime   int         `json:"maxTime"`
+	EVSEID    int         `json:"evseId"`
+}
+
+// The faults of a [QRCode].
+const (
+	// QRCodeFaultWrongTOTP is a wrong one-time password.
+	QRCodeFaultWrongTOTP = "wrong-totp"
+	// QRCodeFaultNoStation is a code without the id of the station.
+	QRCodeFaultNoStation = "no-station"
+)
 
 // Target is the CSMS-specific part of a control adapter. Every method
 // gets values that the handler has already checked against the OCPP rules.
-// Every method must be idempotent: two calls with the same values
-// leave the same state.
+// Every method that does not say otherwise must be idempotent: two calls with
+// the same values leave the same state.
 type Target interface {
 	// RegisterStation makes the station known to the CSMS. A Target that
 	// cannot set a field of station returns [ErrNotSupported]; it never
@@ -118,6 +146,33 @@ type Target interface {
 		stationID, action string,
 		payload json.RawMessage,
 	) error
+	// LimitTransaction sets a limit of the CSMS for the transaction of the
+	// station. limit is a TransactionLimitType (OCPP 2.1 use case E16).
+	LimitTransaction(
+		ctx context.Context,
+		stationID string,
+		limit json.RawMessage,
+	) error
+	// ProvideChargingProfiles sets whether the CSMS answers the needs of an
+	// EV with a charging profile (OCPP 2.1 use cases K15 and K18).
+	ProvideChargingProfiles(
+		ctx context.Context,
+		stationID string,
+		provide bool,
+	) error
+	// Pay pays at a stand-alone payment terminal for the station (OCPP 2.1
+	// use case C24). payment is a JSON object, as Octane ADR 0031 describes
+	// it. It is not idempotent: each call is a payment.
+	Pay(
+		ctx context.Context,
+		stationID string,
+		payment json.RawMessage,
+	) error
+	// ScanQRCode scans the QR code of the station and pays on the web page
+	// behind it (OCPP 2.1 use case C25). It returns nil when the CSMS refuses
+	// the code: the messages to the station give the verdict. It is not
+	// idempotent: each call is a payment.
+	ScanQRCode(ctx context.Context, stationID string, code QRCode) error
 }
 
 // isCSMSAction reports whether a CSMS sends action in one of the versions of

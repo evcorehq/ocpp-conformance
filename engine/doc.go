@@ -6,10 +6,11 @@
 // goes through a public API:
 //
 //   - Provision an id token: the token API of the reference CSMS,
-//     PUT /tokens/{id} with the authorization status and the group, which
-//     is the parentIdTag. The reference CSMS answers the engine's Decider
-//     calls from that table. The token API stores no expiry date, so a
-//     request that sets expiryDate gets [control.ErrNotSupported].
+//     PUT /tokens/{id} with the authorization status, the group, which is
+//     the parentIdTag, and the account of the driver (OCPP 2.1). The
+//     reference CSMS answers the engine's Decider calls from that table. The
+//     token API stores no expiry date, so a request that sets expiryDate
+//     gets [control.ErrNotSupported].
 //   - Send a command: the operator commands of the reference CSMS,
 //     POST /stations/{id}/commands/{action} with the request payload,
 //     which it passes to the Command API of the station's version. It
@@ -26,4 +27,13 @@
 //   - Set the BootNotification answer: the reference CSMS,
 //     PUT /stations/{id}/boot-notification with the status and the
 //     interval.
+//   - Limit a transaction and provide charging profiles (OCPP 2.1): the
+//     reference CSMS, PUT /stations/{id}/transaction-limit and
+//     PUT /stations/{id}/charging-profiles.
+//   - Pay at a terminal (OCPP 2.1): the reference CSMS,
+//     POST /stations/{id}/payments, which answers after the station as a
+//     command does.
+//   - Scan a QR code (OCPP 2.1): the payment page of the reference CSMS. The
+//     Target makes the address as a station does, with the one-time password
+//     of [Config].WebPaymentSecret, and pushes the button of the page.
 package engine

@@ -41,7 +41,8 @@ Every command runs [run.sh](run.sh) for one target, which:
    service is healthy and until the target's OCPP-J endpoint accepts
    connections;
 3. checks that the control adapter answers the control contract
-   ([smoke-control.sh](smoke-control.sh));
+   ([smoke-control.sh](smoke-control.sh)), and gets the values of the run
+   from the peers;
 4. runs the stories against the target's OCPP-J endpoint, with the
    control adapter as Octane's `--control-endpoint` when the target has
    one, so the stories' operator steps reach the CSMS;
@@ -61,6 +62,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_CLIENT_CERTIFICATE_ENDPOINT` | `RIG_TLS_ENDPOINT` | OCPP-J endpoint with TLS, for security profile 3 |
 | `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
+| `RIG_PEERS` | `http://localhost:8110` | Endpoint of the peers |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `RIG_CONTROL_ALLOW_NOT_SUPPORTED` | `0` | `1` lets the smoke check pass a `501 not_supported` answer of the control adapter |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
@@ -79,6 +81,19 @@ make rig-down                   # stop it and remove its data
 make rig-up RIG_TARGET=engine   # the same for the engine
 ```
 
+## The peers
+
+Some stories of OCPP 2.1 need more than a station and a CSMS. Each target
+runs `cmd/peers` next to it, which plays the other parties:
+
+| Port | What it is |
+| --- | --- |
+| 8110 | `/ocsp`: the OCSP responder of two contract certificates, one valid and one revoked. `/logs/`: a log server with a user and a password. `/values.json`: the certificates and the locations of this run |
+| 8111 | The log server with TLS |
+
+`run.sh` gives `/values.json` to Octane with `--values-file`. The certificates
+stand below the V2G root of [make-certificates.sh](make-certificates.sh).
+
 ## The CitrineOS v2.1.0 target
 
 | Port | What it is |
@@ -89,6 +104,7 @@ make rig-up RIG_TARGET=engine   # the same for the engine
 | 8443 | OCPP-J WebSocket with TLS, security profile 2 |
 | 8090 | CitrineOS GraphQL API (the Hasura engine that ships with CitrineOS) |
 | 8100 | The control adapter: Octane's control contract, version 1 |
+| 8110, 8111 | [The peers](#the-peers) |
 
 CitrineOS v2.1.0 accepts unknown stations on port 8081 and answers their
 BootNotification with `Accepted` (its defaults: `allowUnknownChargingStations`

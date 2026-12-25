@@ -49,14 +49,15 @@ own adapter here, so no CSMS carries test-only code.
 | [cmd/citrineos-adapter/](cmd/citrineos-adapter/main.go) | The control adapter program for CitrineOS; the rig runs it next to CitrineOS |
 | [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of the reference CSMS |
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
+| [peers/](peers/doc.go) | The parties that a CSMS or a station talks to in the stories of OCPP 2.1: an OCSP responder for contract certificates, and a log server |
+| [cmd/peers/](cmd/peers/main.go) | The program that serves them; the rig runs it next to each target |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System
 ([certification.md](certification.md)), and every case of OCPP 2.0.1 Core and
 Advanced Security
 ([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)). Still to come:
-Smart Charging and ISO 15118 of OCPP 2.0.1, and most of what is new in OCPP
-2.1 ([certification-ocpp-2.1.md](certification-ocpp-2.1.md)).
+Smart Charging and ISO 15118 of OCPP 2.0.1.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
@@ -98,6 +99,7 @@ modules:
 | [github.com/evcorehq/ocpp21types](https://pkg.go.dev/github.com/evcorehq/ocpp21types) | The OCPP 2.1 types: the same check for an id token of OCPP 2.x |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
+| [golang.org/x/crypto/ocsp](https://pkg.go.dev/golang.org/x/crypto/ocsp) | The OCSP responder of `cmd/peers`: the standard library has no OCSP |
 
 ## Documentation
 

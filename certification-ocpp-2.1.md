@@ -76,8 +76,8 @@ higher one. This is no discrepancy.
 | TC_B_44 | M | `networkprofile_set_failed@2.1` | passes | passes |
 | TC_B_58 | M | `chargingstation_subprotocol_negotiated_ocpp21` | passes | passes |
 | TC_B_100 | M | `networkprofile_set_credentials` | discrepancy | passes |
-| TC_B_103 | M | - | not started | not started |
-| TC_B_104 | M | - | not started | not started |
+| TC_B_103 | M | `chargingstation_reset_resume_transaction` | story written | story written |
+| TC_B_104 | M | `chargingstation_reset_resume_idle` | story written | story written |
 | TC_B_105 | M | `networkconfiguration_set_accepted` | passes | passes |
 | TC_C_02 | M | `idtoken_unknown_refused@2.1` | passes | passes |
 | TC_C_06 | M | `idtoken_blocked_refused@2.1` | passes | passes |
@@ -92,23 +92,23 @@ higher one. This is no discrepancy.
 | TC_C_47 | M | `masterpass_stop_all_accepted@2.1` | passes | passes |
 | TC_C_48 | M | `masterpass_stop_one_accepted@2.1` | passes | passes |
 | TC_C_49 | M | `masterpass_stop_all_accepted@2.1` | passes | passes |
-| TC_C_103 | C | - | not started | not started |
-| TC_C_104 | C | - | not started | not started |
-| TC_C_108 | C | - | not started | not started |
-| TC_C_113 | C | - | not started | not started |
-| TC_C_117 | C | - | not started | not started |
-| TC_C_118 | C | - | not started | not started |
-| TC_C_119 | C | - | not started | not started |
-| TC_C_120 | C | - | not started | not started |
-| TC_C_125 | C | - | not started | not started |
-| TC_C_126 | C | - | not started | not started |
-| TC_C_131 | C | - | not started | not started |
-| TC_C_132 | C | - | not started | not started |
-| TC_C_133 | C | - | not started | not started |
-| TC_D_01 | C | `localauthlist_full_accepted@2.1` | fails | passes |
-| TC_D_02 | C | `localauthlist_differential_accepted@2.1` | fails | passes |
-| TC_D_03 | C | `localauthlist_differential_removed@2.1` | fails | passes |
-| TC_D_04 | C | `localauthlist_full_empty@2.1` | fails | passes |
+| TC_C_103 | C | `prepaid_balance_accepted` | story written | story written |
+| TC_C_104 | C | `prepaid_nocredit_refused` | story written | story written |
+| TC_C_108 | C | `payment_vatnumber_validated` | story written | story written |
+| TC_C_113 | C | `payment_terminal_canceled` | story written | story written |
+| TC_C_117 | C | `payment_settled_bycsms` | story written | story written |
+| TC_C_118 | C | `payment_receipt_bycsms` | story written | story written |
+| TC_C_119 | C | `payment_settlement_failed` | story written | story written |
+| TC_C_120 | C | `payment_settlement_rejected` | story written | story written |
+| TC_C_125 | C | `payment_kiosk_centralcost` | story written | story written |
+| TC_C_126 | C | `payment_kiosk_localcost` | story written | story written |
+| TC_C_131 | C | `payment_qrcode_accepted` | story written | story written |
+| TC_C_132 | C | `payment_qrcode_incomplete` | story written | story written |
+| TC_C_133 | C | `payment_qrcode_expired` | story written | story written |
+| TC_D_01 | C | `localauthlist_full_accepted_ocpp21` | story written | story written |
+| TC_D_02 | C | `localauthlist_differential_accepted_ocpp21` | story written | story written |
+| TC_D_03 | C | `localauthlist_differential_removed_ocpp21` | story written | story written |
+| TC_D_04 | C | `localauthlist_full_empty_ocpp21` | story written | story written |
 | TC_D_08 | C | `localauthlist_version_accepted@2.1` | passes | passes |
 | TC_D_09 | C | `localauthlist_version_none@2.1` | passes | passes |
 | TC_E_01 | M | `transaction_start_powerpathclosed@2.1` | passes | passes |
@@ -138,14 +138,14 @@ higher one. This is no discrepancy.
 | TC_E_38 | M | `transaction_ev_notready@2.1` | passes | passes |
 | TC_E_39 | M | `transaction_deauthorized_timeout@2.1` | passes | passes |
 | TC_E_53 | M | `transaction_sequence_restarted@2.1` | passes | passes |
-| TC_E_102 | C | - | not started | not started |
-| TC_E_106 | M | - | not started | not started |
-| TC_E_107 | M | - | not started | not started |
-| TC_E_108 | M | - | not started | not started |
-| TC_E_109 | C | - | not started | not started |
-| TC_E_110 | C | - | not started | not started |
-| TC_E_111 | C | - | not started | not started |
-| TC_E_113 | M | - | not started | not started |
+| TC_E_102 | C | `transactionlimit_energy_both` | story written | story written |
+| TC_E_106 | M | `transactionlimit_energy_station` | story written | story written |
+| TC_E_107 | M | `transactionlimit_time_station` | story written | story written |
+| TC_E_108 | M | `transactionlimit_cost_station` | story written | story written |
+| TC_E_109 | C | `transactionlimit_cost_csms` | story written | story written |
+| TC_E_110 | C | `transactionlimit_energy_csms` | story written | story written |
+| TC_E_111 | C | `transactionlimit_time_csms` | story written | story written |
+| TC_E_113 | M | `transaction_resume_powerfailure` | story written | story written |
 | TC_F_01 | M | `remotestart_cablefirst_accepted@2.1` | passes | passes |
 | TC_F_02 | M | `remotestart_authorize_accepted@2.1` | passes | passes |
 | TC_F_03 | M | `remotestart_remotefirst_accepted@2.1` | passes | passes |
@@ -161,7 +161,7 @@ higher one. This is no discrepancy.
 | TC_F_23 | C | `triggermessage_statusnotification_available@2.1` | passes | passes |
 | TC_F_24 | C | `triggermessage_statusnotification_occupied@2.1` | passes | passes |
 | TC_F_27 | M | `triggermessage_unsupported_notimplemented@2.1` | passes | passes |
-| TC_F_100 | C | - | not started | not started |
+| TC_F_100 | C | `triggermessage_customtrigger_accepted` | story written | story written |
 | TC_G_03 | M | `evse_changeavailability_inoperative@2.1` | passes | passes |
 | TC_G_04 | M | `evse_changeavailability_operative@2.1` | passes | passes |
 | TC_G_05 | M | `chargingstation_changeavailability_inoperative@2.1` | passes | passes |
@@ -183,16 +183,16 @@ higher one. This is no discrepancy.
 | TC_H_22 | C | `reservation_evse_rejected@2.1` | passes | passes |
 | TC_I_01 | C | `cost_running_updated@2.1` | passes | passes |
 | TC_I_02 | C | `cost_total_accepted@2.1` | passes | passes |
-| TC_I_101 | C | - | not started | not started |
-| TC_I_102 | C | - | not started | not started |
-| TC_I_105 | C | - | not started | not started |
-| TC_I_106 | C | - | not started | not started |
-| TC_I_109 | C | - | not started | not started |
-| TC_I_110 | C | - | not started | not started |
-| TC_I_113 | C | - | not started | not started |
-| TC_I_114 | C | - | not started | not started |
-| TC_I_115 | C | - | not started | not started |
-| TC_I_122 | C | - | not started | not started |
+| TC_I_101 | C | `tariff_default_conditions` | story written | story written |
+| TC_I_102 | C | `tariff_default_toomanyelements` | story written | story written |
+| TC_I_105 | C | `tariff_default_conditionnotsupported` | story written | story written |
+| TC_I_106 | C | `tariff_default_evses` | story written | story written |
+| TC_I_109 | C | `tariff_driver_received` | story written | story written |
+| TC_I_110 | C | `tariff_default_cleared` | story written | story written |
+| TC_I_113 | C | `tariff_transaction_toomanyelements` | story written | story written |
+| TC_I_114 | C | `tariff_transaction_conditionnotsupported` | story written | story written |
+| TC_I_115 | C | `tariff_transaction_changed` | story written | story written |
+| TC_I_122 | C | `cost_details_reported` | story written | story written |
 | TC_J_01 | M | `metervalues_clock_idle@2.1` | passes | passes |
 | TC_J_02 | M | `metervalues_clock_transaction@2.1` | passes | passes |
 | TC_J_03 | M | `metervalues_clock_ended@2.1` | passes | passes |
@@ -243,18 +243,18 @@ higher one. This is no discrepancy.
 | TC_N_35 | M | `log_security_uploaded@2.1` | passes | passes |
 | TC_N_36 | M | `log_diagnostics_replaced@2.1` | passes | passes |
 | TC_N_44 | C | `variablemonitor_clear_rejected@2.1` | passes | passes |
-| TC_N_46 | C | `customerinformation_clear_localauthlist@2.1` | fails | passes |
+| TC_N_46 | C | `customerinformation_clear_localauthlist_ocpp21` | story written | story written |
 | TC_N_47 | C | `monitoringreport_all_accepted_ocpp21` | passes | passes |
 | TC_N_49 | C | `monitoringevent_threshold_cleared@2.1` | passes | passes |
 | TC_N_50 | C | `monitoringevent_periodic_accepted@2.1` | passes | passes |
 | TC_N_60 | C | `monitoringreport_criterialist_accepted_ocpp21` | passes | passes |
 | TC_N_62 | C | `customerinformation_identifier_accepted@2.1` | passes | passes |
-| TC_N_100 | C | - | not started | not started |
-| TC_N_102 | M | - | not started | not started |
-| TC_N_103 | M | - | not started | not started |
-| TC_N_104 | C | - | not started | not started |
-| TC_N_105 | C | - | not started | not started |
-| TC_N_107 | C | - | not started | not started |
+| TC_N_100 | C | `log_datacollector_uploaded` | story written | story written |
+| TC_N_102 | M | `log_http_authenticated` | story written | story written |
+| TC_N_103 | M | `log_https_authenticated` | story written | story written |
+| TC_N_104 | C | `monitoringreport_targetdelta_accepted` | story written | story written |
+| TC_N_105 | C | `eventstream_periodic_accepted` | story written | story written |
+| TC_N_107 | C | `eventstream_list_accepted` | story written | story written |
 | TC_O_01 | C | `displaymessage_set_accepted@2.1` | discrepancy | passes |
 | TC_O_02 | C | `displaymessage_get_all@2.1` | discrepancy | passes |
 | TC_O_03 | C | `displaymessage_get_none@2.1` | passes | passes |
@@ -274,12 +274,12 @@ higher one. This is no discrepancy.
 | TC_O_26 | C | `displaymessage_set_rejected@2.1` | passes | passes |
 | TC_O_27 | C | `displaymessage_transaction_starttime@2.1` | passes | passes |
 | TC_O_28 | C | `displaymessage_transaction_endtime@2.1` | passes | passes |
-| TC_O_100 | C | - | not started | not started |
-| TC_O_101 | C | - | not started | not started |
+| TC_O_100 | C | `displaymessage_language_notsupported` | story written | story written |
+| TC_O_101 | C | `displaymessage_languages_accepted` | story written | story written |
 | TC_P_02 | M | `datatransfer_vendor_refused@2.1` | passes | passes |
 | TC_P_03 | M | `customdata_received_accepted@2.1` | passes | passes |
-| TC_S_102 | C | - | not started | not started |
-| TC_S_103 | C | - | not started | not started |
+| TC_S_102 | C | `batteryswap_remote_rejected` | story written | story written |
+| TC_S_103 | C | `batteryswap_remote_accepted` | story written | story written |
 
 ## Advanced Security
 
@@ -295,94 +295,94 @@ higher one. This is no discrepancy.
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_E_117 | M | - | not started | not started |
-| TC_K_01 | M | - | not started | not started |
-| TC_K_03 | M | - | not started | not started |
-| TC_K_04 | M | - | not started | not started |
-| TC_K_05 | M | - | not started | not started |
-| TC_K_06 | M | - | not started | not started |
-| TC_K_08 | M | - | not started | not started |
-| TC_K_10 | C | - | not started | not started |
-| TC_K_15 | M | - | not started | not started |
-| TC_K_19 | M | - | not started | not started |
-| TC_K_29 | M | - | not started | not started |
-| TC_K_30 | M | - | not started | not started |
-| TC_K_31 | M | - | not started | not started |
-| TC_K_32 | M | - | not started | not started |
-| TC_K_33 | M | - | not started | not started |
-| TC_K_34 | M | - | not started | not started |
-| TC_K_35 | M | - | not started | not started |
-| TC_K_36 | M | - | not started | not started |
-| TC_K_37 | M | - | not started | not started |
-| TC_K_43 | M | - | not started | not started |
-| TC_K_44 | M | - | not started | not started |
-| TC_K_48 | C | - | not started | not started |
-| TC_K_50 | C | - | not started | not started |
-| TC_K_51 | C | - | not started | not started |
-| TC_K_52 | C | - | not started | not started |
-| TC_K_60 | M | - | not started | not started |
-| TC_K_70 | M | - | not started | not started |
-| TC_K_100 | M | - | not started | not started |
-| TC_K_102 | C | - | not started | not started |
-| TC_K_104 | C | - | not started | not started |
-| TC_K_106 | C | - | not started | not started |
-| TC_K_109 | C | - | not started | not started |
-| TC_K_118 | C | - | not started | not started |
-| TC_K_121 | M | - | not started | not started |
-| TC_Q_111 | M | - | not started | not started |
-| TC_Q_112 | M | - | not started | not started |
-| TC_Q_125 | M | - | not started | not started |
+| TC_E_117 | M | `chargingprofile_resume_powerfailure` | story written | story written |
+| TC_K_01 | M | `chargingprofile_txdefault_evse` | story written | story written |
+| TC_K_03 | M | `chargingprofile_stationmax_accepted` | story written | story written |
+| TC_K_04 | M | `chargingprofile_replace_accepted` | story written | story written |
+| TC_K_05 | M | `chargingprofile_clear_id` | story written | story written |
+| TC_K_06 | M | `chargingprofile_clear_criteria` | story written | story written |
+| TC_K_08 | M | `chargingprofile_clear_unknown` | story written | story written |
+| TC_K_10 | C | `chargingprofile_txdefault_station` | story written | story written |
+| TC_K_15 | M | `chargingprofile_set_notsupported` | story written | story written |
+| TC_K_19 | M | `chargingprofile_recurring_accepted` | story written | story written |
+| TC_K_29 | M | `chargingprofiles_get_station` | story written | story written |
+| TC_K_30 | M | `chargingprofiles_get_evse` | story written | story written |
+| TC_K_31 | M | `chargingprofiles_get_all` | story written | story written |
+| TC_K_32 | M | `chargingprofiles_get_id` | story written | story written |
+| TC_K_33 | M | `chargingprofiles_get_stacklevel` | story written | story written |
+| TC_K_34 | M | `chargingprofiles_get_limitsource` | story written | story written |
+| TC_K_35 | M | `chargingprofiles_get_evse` | story written | story written |
+| TC_K_36 | M | `chargingprofiles_get_purposelevel` | story written | story written |
+| TC_K_37 | M | `remotestart_chargingprofile_accepted` | story written | story written |
+| TC_K_43 | M | `compositeschedule_evse_accepted` | story written | story written |
+| TC_K_44 | M | `compositeschedule_station_accepted` | story written | story written |
+| TC_K_48 | C | `externallimit_set_notified` | story written | story written |
+| TC_K_50 | C | `externallimit_cleared_idle` | story written | story written |
+| TC_K_51 | C | `externallimit_cleared_transaction` | story written | story written |
+| TC_K_52 | C | `externallimit_profile_reported` | story written | story written |
+| TC_K_60 | M | `chargingprofile_tx_accepted` | story written | story written |
+| TC_K_70 | M | `chargingprofile_multiple_accepted` | story written | story written |
+| TC_K_100 | M | `chargingprofile_offline_invalid` | story written | story written |
+| TC_K_102 | C | `chargingprofile_limitatsoc_accepted` | story written | story written |
+| TC_K_104 | C | `chargingprofile_priority_accepted` | story written | story written |
+| TC_K_106 | C | `chargingprofile_localtime_delayed` | story written | story written |
+| TC_K_109 | C | `chargingprofile_externalconstraints_id` | story written | story written |
+| TC_K_118 | C | `prioritycharging_remote_activated` | story written | story written |
+| TC_K_121 | M | `chargingprofile_dynamic_pulled` | story written | story written |
+| TC_Q_111 | M | `v2x_externalsetpoint_accepted` | story written | story written |
+| TC_Q_112 | M | `v2x_externallimits_accepted` | story written | story written |
+| TC_Q_125 | M | `v2x_idle_evsesleep` | story written | story written |
 
 ## ISO 15118 Support
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_A_12 | M | - | not started | not started |
-| TC_A_112 | M | - | not started | not started |
-| TC_C_50 | M | - | not started | not started |
-| TC_C_51 | M | - | not started | not started |
-| TC_C_52 | M | - | not started | not started |
-| TC_K_53 | M | - | not started | not started |
-| TC_K_55 | M | - | not started | not started |
-| TC_K_57 | M | - | not started | not started |
-| TC_K_58 | M | - | not started | not started |
-| TC_K_59 | M | - | not started | not started |
-| TC_K_113 | M | - | not started | not started |
-| TC_K_114 | M | - | not started | not started |
-| TC_K_115 | M | - | not started | not started |
-| TC_K_117 | M | - | not started | not started |
-| TC_K_126 | M | - | not started | not started |
-| TC_M_03 | M | - | not started | not started |
-| TC_M_04 | M | - | not started | not started |
-| TC_M_14 | M | - | not started | not started |
-| TC_M_15 | M | - | not started | not started |
-| TC_M_16 | M | - | not started | not started |
-| TC_M_24 | M | - | not started | not started |
-| TC_M_26 | M | - | not started | not started |
-| TC_M_28 | M | - | not started | not started |
-| TC_M_100 | M | - | not started | not started |
-| TC_M_101 | M | - | not started | not started |
-| TC_N_63 | C | - | not started | not started |
+| TC_A_12 | M | `v2gcertificate_renew_accepted` | story written | story written |
+| TC_A_112 | M | `v2g20certificate_renew_accepted` | story written | story written |
+| TC_C_50 | M | `contract_hashdata_accepted` | story written | story written |
+| TC_C_51 | M | `contract_revoked_refused` | story written | story written |
+| TC_C_52 | M | `contract_certificate_accepted` | story written | story written |
+| TC_K_53 | M | `evneeds_schedule_accepted` | story written | story written |
+| TC_K_55 | M | `evschedule_exceeding_renegotiated` | story written | story written |
+| TC_K_57 | M | `evneeds_renegotiated_ev` | story written | story written |
+| TC_K_58 | M | `evschedule_renegotiated_csms` | story written | story written |
+| TC_K_59 | M | `evneeds_renegotiated_again` | story written | story written |
+| TC_K_113 | M | `evschedule_renegotiated_csms_iso20` | story written | story written |
+| TC_K_114 | M | `evneeds_scheduledcontrol_renegotiated` | story written | story written |
+| TC_K_115 | M | `evneeds_dynamiccontrol_accepted` | story written | story written |
+| TC_K_117 | M | `evneeds_dynamiccontrol_adjusted` | story written | story written |
+| TC_K_126 | M | `evneeds_dynamiccontrol_noprofile` | story written | story written |
+| TC_M_03 | M | `cacertificate_install_v2groot` | story written | story written |
+| TC_M_04 | M | `cacertificate_install_moroot` | story written | story written |
+| TC_M_14 | M | `cacertificate_list_v2groot` | story written | story written |
+| TC_M_15 | M | `cacertificate_list_v2gchain` | story written | story written |
+| TC_M_16 | M | `cacertificate_list_moroot` | story written | story written |
+| TC_M_24 | M | `certificatestatus_subca_accepted` | story written | story written |
+| TC_M_26 | M | `evcertificate_install_accepted` | story written | story written |
+| TC_M_28 | M | `evcertificate_update_accepted` | story written | story written |
+| TC_M_100 | M | `evcertificate_install_multiple` | story written | story written |
+| TC_M_101 | M | `cacertificate_install_oemroot` | story written | story written |
+| TC_N_63 | C | `customerinformation_certificate_cleared` | story written | story written |
 
 ## Bidirectional Power Transfer
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_B_116 | M | - | not started | not started |
-| TC_K_101 | M | - | not started | not started |
-| TC_Q_103 | C | - | not started | not started |
-| TC_Q_107 | C | - | not started | not started |
-| TC_Q_108 | C | - | not started | not started |
-| TC_Q_109 | M | - | not started | not started |
-| TC_Q_110 | M | - | not started | not started |
-| TC_Q_117 | C | - | not started | not started |
-| TC_Q_120 | C | - | not started | not started |
-| TC_Q_121 | C | - | not started | not started |
-| TC_Q_124 | M | - | not started | not started |
+| TC_B_116 | M | `chargingstation_reset_resume_profile` | story written | story written |
+| TC_K_101 | M | `v2x_operationmode_idle` | story written | story written |
+| TC_Q_103 | C | `v2x_needs_notallowed` | story written | story written |
+| TC_Q_107 | C | `v2x_chargingonly_upgraded` | story written | story written |
+| TC_Q_108 | C | `v2x_centralsetpoint_accepted` | story written | story written |
+| TC_Q_109 | M | `v2x_dynamicprofile_pushed` | story written | story written |
+| TC_Q_110 | M | `v2x_dynamicprofile_pulled` | story written | story written |
+| TC_Q_117 | C | `v2x_centralfrequency_pushed` | story written | story written |
+| TC_Q_120 | C | `v2x_localfrequency_afrr` | story written | story written |
+| TC_Q_121 | C | `v2x_localfrequency_transaction` | story written | story written |
+| TC_Q_124 | M | `v2x_localloadbalancing_accepted` | story written | story written |
 
 ## DER Control
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_R_107 | M | - | not started | not started |
-| TC_R_108 | M | - | not started | not started |
+| TC_R_107 | M | `dercontrol_set_reported` | story written | story written |
+| TC_R_108 | M | `deralarm_undervoltage_reported` | story written | story written |

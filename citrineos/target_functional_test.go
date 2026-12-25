@@ -122,7 +122,7 @@ func accepted() control.BootNotification {
 
 func tokenInfo(status, group string) control.IDToken {
 	return control.IDToken{
-		Status: status, ExpiryDate: nil, Type: "", GroupID: group,
+		Status: status, ExpiryDate: nil, Type: "", GroupID: group, Account: nil,
 	}
 }
 

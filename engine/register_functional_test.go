@@ -117,7 +117,8 @@ func registerWith(
 	t.Helper()
 
 	target, err := engine.New(engine.Config{
-		HTTPClient: http.DefaultClient, CommandDone: nil,
+		WebPaymentSecret: "",
+		HTTPClient:       http.DefaultClient, CommandDone: nil,
 		Administration:   api,
 		ReferenceCSMSURL: "http://reference-csms:8081",
 		CommandWait:      engine.DefaultCommandWait,
@@ -291,7 +292,8 @@ func TestNewNeedsTheAdministrationAPI(t *testing.T) {
 	t.Parallel()
 
 	_, err := engine.New(engine.Config{
-		HTTPClient: nil, CommandDone: nil, Administration: nil,
+		WebPaymentSecret: "",
+		HTTPClient:       nil, CommandDone: nil, Administration: nil,
 		ReferenceCSMSURL: "http://reference-csms:8081",
 		CommandWait:      engine.DefaultCommandWait,
 	})

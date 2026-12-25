@@ -91,6 +91,8 @@ linters:
             - github.com/evcorehq/ocppapi
             # The client of that API.
             - google.golang.org/grpc
+            # The OCSP responder of the peers.
+            - golang.org/x/crypto/ocsp
             # The rig runs Octane and CitrineOS as programs and imports no
             # Go package from them. Add an entry, with its reason, in the
             # commit that first imports it.
