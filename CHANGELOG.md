@@ -10,6 +10,12 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `pics-ocpp-1.6.md`: the draft PICS for the OCPP 1.6 Core certificate. It
+  claims all 13 optional and conditional cases.
+- `TestEngineKeepsSessionState`: a core that starts anew reads the session
+  of a station from PostgreSQL, through the Data API.
+- `rig-engine.yml` runs once a week and on pull requests that change the
+  rig, as `rig-citrineos.yml` does.
 - The engine passes all 74 stories (run 18f45a78d54cb295), and with them every
   Core case of `certification.md`, the 51 mandatory ones and the 13 others.
   CitrineOS run 18f45a6f991901e6 of the same stories: 53 pass.

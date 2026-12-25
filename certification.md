@@ -52,7 +52,7 @@ and remote trigger.
 | fails | The story fails against this target |
 | discrepancy | The target breaks the spec; the entry in [discrepancies.md](discrepancies.md) says how |
 | no endpoint | CitrineOS v2.1.0 has no OCPP 1.6 endpoint for the command, so the story is skipped and there is no baseline. The spec alone decides |
-| not claimed | An optional or conditional case that the engine does not claim in its PICS |
+| not claimed | An optional or conditional case that the engine does not claim in its [PICS](pics-ocpp-1.6.md) |
 
 For the engine, "passes" also means the result is equivalent to the
 CitrineOS record: the same story result, the same message sequence, and
