@@ -38,6 +38,7 @@ own adapter here, so no CSMS carries test-only code.
 | Path | What it holds |
 | --- | --- |
 | [certification.md](certification.md) | The certification map: each OCPP 1.6 certification test case id for a Central System, its profile, the Octane story that covers it, and its result against CitrineOS and against the engine |
+| [certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md) | The certification map of OCPP 2.0.1: Core and Advanced Security |
 | [pics-ocpp-1.6.md](pics-ocpp-1.6.md) | The draft PICS for the full OCPP 1.6 certificate: what the engine claims, with its evidence |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
@@ -49,7 +50,9 @@ own adapter here, so no CSMS carries test-only code.
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System
-([certification.md](certification.md)). Still to come: OCPP 2.0.1 and 2.1.
+([certification.md](certification.md)). OCPP 2.0.1 is in
+progress ([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)). Still
+to come: OCPP 2.1.
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.
