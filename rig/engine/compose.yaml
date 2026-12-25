@@ -27,6 +27,7 @@
 #   9000  OCPP-J WebSocket of the gateway (station listener), security
 #         profiles 0 and 1
 #   9443  the same with TLS, security profile 2
+#   8080  the API of the core, on this host only: a test reads the Data API
 #   8100  control adapter (Octane control contract, version 1)
 #
 # The TLS files come from rig/make-certificates.sh, which writes them to
@@ -58,7 +59,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-a4316ee3b4e5f63d8ddd30d3a196f0ea19d1f429}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-17326be5d5b971c975d4d913c18bb7dae4f581d7}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
@@ -68,6 +69,8 @@ services:
     depends_on:
       database:
         condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
 
   # The gateway: holds the station sockets and moves their text frames to
   # the core, unread. A fixed node id keeps the id across a restart of the
