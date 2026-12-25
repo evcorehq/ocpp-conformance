@@ -10,6 +10,16 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- OCPP 2.1 stations. The control contract takes `ocppVersion` "2.1"
+  (`control.Version21`) and the actions that a CSMS sends in that version. Both
+  adapters register such a station, with its password as text. The rig runs the
+  stories of all three versions.
+- `certification-ocpp-2.1.md`: the certification map of OCPP 2.1, with the 314
+  cases of all six profiles.
+- An id token with a type follows the rules of OCPP 2.1, which are wider than
+  the ones of OCPP 2.0.1: an identifier has up to 255 characters, and a type is
+  any text of up to 20. `github.com/evcorehq/ocpp21types` replaces
+  `github.com/evcorehq/ocpp201types`.
 - The engine passes all 191 cases of `certification-ocpp-2.0.1.md`: 264 of
   264 stories of both versions (run 18f499ba59eb966b). CitrineOS passes 230
   stories (run 18f49295510c2500), and 180 of the 191 cases.

@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/evcorehq/ocpp16types"
-	"github.com/evcorehq/ocpp201types"
+	"github.com/evcorehq/ocpp21types"
 )
 
 var (
@@ -17,7 +17,7 @@ var (
 		"status: ConcurrentTx is not a stored token status")
 	// errOtherVersion is the answer to a token with fields of both versions.
 	errOtherVersion = errors.New(
-		"parentIdTag is a field of OCPP 1.6; type and groupId of OCPP 2.0.1")
+		"parentIdTag is a field of OCPP 1.6; type and groupId of OCPP 2.x")
 )
 
 type idTokenBody struct {
@@ -52,7 +52,7 @@ func (h *handler) provisionIDToken(
 }
 
 // parseIDTokenBody checks the request "provision an id token". The type says
-// that the rules are the ones of OCPP 2.0.1.
+// that the rules are the ones of OCPP 2.x.
 func parseIDTokenBody(idToken string, body idTokenBody) (IDToken, error) {
 	expiry, err := parseExpiryDate(body.ExpiryDate)
 	if err != nil {
@@ -108,7 +108,9 @@ func plainIDToken(
 	return token, nil
 }
 
-// typedIDToken checks an id token against the rules of OCPP 2.0.1.
+// typedIDToken checks an id token against the rules of OCPP 2.1. The contract
+// does not name the version of a token, and OCPP 2.1 allows all that OCPP 2.0.1
+// does: it has longer identifiers, and a type is any text.
 func typedIDToken(
 	idToken, kind string,
 	body idTokenBody,
@@ -123,12 +125,12 @@ func typedIDToken(
 		return IDToken{}, err
 	}
 
-	status, err := ocpp201types.ParseAuthorizationStatusEnumType(token.Status)
+	status, err := ocpp21types.ParseAuthorizationStatusEnumType(token.Status)
 	if err != nil {
 		return IDToken{}, fmt.Errorf("status: %w", err)
 	}
 
-	if status == ocpp201types.AuthorizationStatusEnumTypeConcurrentTx {
+	if status == ocpp21types.AuthorizationStatusEnumTypeConcurrentTx {
 		return IDToken{}, errConcurrentTx
 	}
 
@@ -138,7 +140,7 @@ func typedIDToken(
 		return token, nil
 	}
 
-	_, err = ocpp201types.NewIdentifierString36(*body.GroupID)
+	_, err = ocpp21types.NewIdentifierString255(*body.GroupID)
 	if err != nil {
 		return IDToken{}, fmt.Errorf("groupId: %w", err)
 	}
@@ -148,15 +150,14 @@ func typedIDToken(
 	return token, nil
 }
 
-// checkIdentifier checks the identifier of an OCPP 2.0.1 id token and its
-// type.
+// checkIdentifier checks the identifier of an OCPP 2.x id token and its type.
 func checkIdentifier(idToken, kind string) error {
-	_, err := ocpp201types.NewIdentifierString36(idToken)
+	_, err := ocpp21types.NewIdentifierString255(idToken)
 	if err != nil {
 		return fmt.Errorf("idTag: %w", err)
 	}
 
-	_, err = ocpp201types.ParseIdTokenEnumType(kind)
+	_, err = ocpp21types.NewString20(kind)
 	if err != nil {
 		return fmt.Errorf("type: %w", err)
 	}

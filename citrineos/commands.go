@@ -17,11 +17,14 @@ const (
 // sends action in an OCPP version, /ocpp/<version>/<module>/<action>. ok is
 // false when CitrineOS v2.1.0 has no endpoint for action.
 func commandModule(version, action string) (string, bool) {
-	if version == control.Version201 {
+	switch version {
+	case control.Version201:
 		return commandModule201(action)
+	case control.Version21:
+		return commandModule21(action)
+	default:
+		return commandModule16(action)
 	}
-
-	return commandModule16(action)
 }
 
 // commandModule16 is commandModule for OCPP 1.6. It covers every OCPP 1.6
@@ -43,6 +46,19 @@ func commandModule16(action string) (string, bool) {
 		return moduleSmartCharging, true
 	default:
 		return "", false
+	}
+}
+
+// commandModule21 is commandModule for OCPP 2.1: the endpoints of OCPP 2.0.1,
+// and two more.
+func commandModule21(action string) (string, bool) {
+	switch action {
+	case "NotifyWebPaymentStarted":
+		return moduleEVDriver, true
+	case "SetDefaultTariff":
+		return moduleTransactions, true
+	default:
+		return commandModule201(action)
 	}
 }
 

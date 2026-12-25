@@ -180,14 +180,14 @@ func (t *Target) RegisterStation(
 	return t.setPassword(ctx, stationID, password)
 }
 
-// passwordText returns the text of a password. In OCPP 2.0.1 that is the
+// passwordText returns the text of a password. In OCPP 2.x that is the
 // password itself. In OCPP 1.6 password holds it in hexadecimal form, as
 // AuthorizationKey does (Security Whitepaper section 2.3). CitrineOS stores
 // the password as text and compares it with the
 // text of the Authorization header, so it cannot hold a password whose
 // bytes are not printable ASCII: that gets [control.ErrNotSupported].
 func passwordText(version, password string) (string, error) {
-	if version == control.Version201 {
+	if version != control.Version16 {
 		return password, nil
 	}
 

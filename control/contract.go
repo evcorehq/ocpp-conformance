@@ -29,13 +29,14 @@ var (
 const (
 	Version16  = "1.6"
 	Version201 = "2.0.1"
+	Version21  = "2.1"
 )
 
 // Station is what the CSMS learns about a station when the station is
 // registered.
 type Station struct {
-	// OCPPVersion is the version that the station speaks: [Version16] or
-	// [Version201].
+	// OCPPVersion is the version that the station speaks: [Version16],
+	// [Version201] or [Version21].
 	OCPPVersion string
 	// SecurityProfile is the security profile that the station must use
 	// (OCPP 1.6 Security Whitepaper section 2.1): 1, 2 or 3, or 0 for
@@ -44,7 +45,7 @@ type Station struct {
 	// BasicAuthPassword is the station's password for HTTP Basic
 	// authentication. It is nil when the request did not set it. In OCPP
 	// 1.6 it holds the bytes of the password in hexadecimal digits
-	// (Security Whitepaper, AuthorizationKey). In OCPP 2.0.1 it is the text
+	// (Security Whitepaper, AuthorizationKey). In OCPP 2.x it is the text
 	// that the station sends (Part 2, BasicAuthPassword).
 	BasicAuthPassword *string
 	// SerialNumber and OrganizationName are what the client certificate of
@@ -56,8 +57,8 @@ type Station struct {
 }
 
 // BootNotification is how the CSMS answers the BootNotification of one
-// station (OCPP 1.6 section 6.4, BootNotification.conf; OCPP 2.0.1 Part 2,
-// BootNotificationResponse). Both versions have the same statuses.
+// station (OCPP 1.6 section 6.4, BootNotification.conf; OCPP 2.x Part 2,
+// BootNotificationResponse). All versions have the same statuses.
 type BootNotification struct {
 	// Status is the registration status the CSMS sends.
 	Status ocpp16types.RegistrationStatus
@@ -67,19 +68,18 @@ type BootNotification struct {
 }
 
 // IDToken is how the CSMS answers an Authorize for one id token
-// (OCPP 1.6 section 7.27, IdTagInfo; OCPP 2.0.1 Part 2, section 2.29,
-// IdTokenInfoType).
+// (OCPP 1.6 section 7.27, IdTagInfo; OCPP 2.x Part 2, IdTokenInfoType).
 type IDToken struct {
 	// Status is the authorization status the CSMS sends: one of the version
 	// of the token.
 	Status string
 	// ExpiryDate is when the token expires. It is nil when not set.
 	ExpiryDate *ocpp16types.DateTime
-	// Type is the type of an OCPP 2.0.1 id token (IdTokenEnumType). It is
+	// Type is the type of an OCPP 2.x id token (IdTokenType). It is
 	// empty for an OCPP 1.6 one, which has no type.
 	Type string
 	// GroupID is the group of the token: parentIdTag in OCPP 1.6, the id of
-	// groupIdToken in OCPP 2.0.1. It is empty when not set.
+	// groupIdToken in OCPP 2.x. It is empty when not set.
 	GroupID string
 }
 
@@ -110,8 +110,9 @@ type Target interface {
 		token IDToken,
 	) error
 	// SendCommand asks the CSMS to send the action to the station with
-	// the request payload. action is one that a CSMS sends in OCPP 1.6 or
-	// OCPP 2.0.1. The version of the station tells which payload it is.
+	// the request payload. action is one that a CSMS sends in OCPP 1.6,
+	// OCPP 2.0.1 or OCPP 2.1. The version of the station tells which payload
+	// it is.
 	SendCommand(
 		ctx context.Context,
 		stationID, action string,
@@ -122,7 +123,8 @@ type Target interface {
 // isCSMSAction reports whether a CSMS sends action in one of the versions of
 // the contract.
 func isCSMSAction(action string) bool {
-	return isCentralSystemAction(action) || isCSMSAction201(action)
+	return isCentralSystemAction(action) || isCSMSAction201(action) ||
+		isCSMSAction21(action)
 }
 
 // isCSMSAction201 reports whether action is an OCPP 2.0.1 action that the
@@ -144,6 +146,23 @@ func isCSMSAction201(action string) bool {
 		"SetNetworkProfile", "SetVariableMonitoring", "SetVariables",
 		"TriggerMessage", "UnlockConnector", "UnpublishFirmware",
 		"UpdateFirmware":
+		return true
+	default:
+		return false
+	}
+}
+
+// isCSMSAction21 reports whether action is one that the CSMS sends to a
+// Charging Station in OCPP 2.1 (Part 2, section 1), and not in OCPP 2.0.1.
+func isCSMSAction21(action string) bool {
+	switch action {
+	case "AFRRSignal", "AdjustPeriodicEventStream",
+		"ChangeTransactionTariff", "ClearDERControl", "ClearTariffs",
+		"GetCertificateChainStatus", "GetDERControl",
+		"GetPeriodicEventStream", "GetTariffs",
+		"NotifyAllowedEnergyTransfer", "NotifyWebPaymentStarted",
+		"RequestBatterySwap", "SetDERControl", "SetDefaultTariff",
+		"UpdateDynamicSchedule", "UsePriorityCharging":
 		return true
 	default:
 		return false

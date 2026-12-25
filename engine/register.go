@@ -3,6 +3,7 @@ package engine
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocppapi/admin"
@@ -24,7 +25,7 @@ func (t *Target) RegisterStation(
 	subject := certificateSubject(station)
 
 	key := passwordOf(station, control.Version16)
-	password := passwordOf(station, control.Version201)
+	password := passwordOf(station, control.Version201, control.Version21)
 
 	_, err := t.admin.CreateStation(ctx, &admin.CreateStationRequest{
 		StationId:          stationID,
@@ -67,10 +68,11 @@ func (t *Target) RegisterStation(
 	return administrationError("set security profile", err)
 }
 
-// passwordOf returns the password of the station when it speaks version, and
-// nil otherwise: each version has its own field for it.
-func passwordOf(station control.Station, version string) *string {
-	if station.OCPPVersion != version {
+// passwordOf returns the password of the station when it speaks one of
+// versions, and nil otherwise: OCPP 1.6 and OCPP 2.x have different fields for
+// it.
+func passwordOf(station control.Station, versions ...string) *string {
+	if !slices.Contains(versions, station.OCPPVersion) {
 		return nil
 	}
 
