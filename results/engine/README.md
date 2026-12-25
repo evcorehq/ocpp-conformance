@@ -18,6 +18,18 @@ pull request with `git add -f`.
 | [18f45b6178235d7d](18f45b6178235d7d/) | gateway af472ad (two nodes, one with TLS), core 17326be, reference CSMS d62e1af | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51702419426](https://github.com/evcorehq/ocpp-conformance/actions/runs/51702419426) |
 | [18f46b007f8bab69](18f46b007f8bab69/) | gateway bf2897c (two nodes, one with TLS), core 0ae4f14, reference CSMS d71f844 | f92edfd (`rig/octane.commit`) | the same 74 stories | 74 passed | [CI run 51738505239](https://github.com/evcorehq/ocpp-conformance/actions/runs/51738505239) |
 | [18f477816bcf2617](18f477816bcf2617/) | gateway bf2897c (two nodes, one with TLS), core 0cc7b98, reference CSMS a0e3bd0 | 21b2004 (`rig/octane.commit`) | the same 74 stories and the 5 of Smart Charging | 79 passed | [CI run 51768063364](https://github.com/evcorehq/ocpp-conformance/actions/runs/51768063364) |
+| [18f478b684333c9c](18f478b684333c9c/) | gateway b20f22d (two nodes, one with TLS), core a4ca6e1, reference CSMS a0e3bd0 | 0e36ef0 (`rig/octane.commit`) | the same 79 stories and `station_clientcertificate_accepted` | 80 passed | [CI run 51770827070](https://github.com/evcorehq/ocpp-conformance/actions/runs/51770827070) |
+
+## Run 18f478b684333c9c
+
+The `Rig engine` workflow ran it by hand, with the `stories` input set to
+all 80 story paths. The new one connects with security profile 3. The same
+CI run passed `TestEngineKeepsSocketWhileCoreRestarts` and
+`TestEngineKeepsSessionState`.
+
+In the CitrineOS run 18f4789e9f95be02 the station connects with security
+profile 3 too, but that story fails there: the two ECDSA cipher suites are
+missing (D-005).
 
 ## Run 18f477816bcf2617
 
