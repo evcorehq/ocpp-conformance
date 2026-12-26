@@ -283,3 +283,6 @@ with the section names of Conventional Changelog. The project follows
   AGENTS.md and the license files.
 - Restore the Dependency Review workflow: it checks the dependencies a pull
   request adds or changes, now that the dependency graph is on.
+- `scripts/annotate-go-diagnostics.sh` also works with bash 3.2, the version of
+  macOS. Its tests failed there, so `scripts/release.sh` stopped before the tag.
+  ([#44](https://github.com/evcorehq/ocpp-conformance/pull/44))
