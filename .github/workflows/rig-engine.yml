@@ -49,7 +49,9 @@ permissions:
 
 # Two runs by hand with other stories can run next to each other.
 concurrency:
-  group: rig-engine-${{ github.ref }}-${{ inputs.stories }}
+  # A run by hand has its own group: a list of story paths can be longer than
+  # the 400 characters of a group name.
+  group: rig-engine-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
   cancel-in-progress: true
 
 jobs:
