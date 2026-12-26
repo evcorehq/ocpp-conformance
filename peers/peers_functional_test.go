@@ -206,6 +206,30 @@ func askStatus(
 	return answer
 }
 
+// Only the valid contract has a serial number whose first bit is set. DER puts
+// a zero byte before it, and OCPP leaves that out.
+func TestSerialNumbers(t *testing.T) {
+	t.Parallel()
+
+	made := newIssued(t)
+	valid := hashData(t, made.values["contract-hash-data"])
+	revoked := hashData(t, made.values["revoked-contract-hash-data"])
+
+	for name, test := range map[string]struct {
+		data peers.HashData
+		want string
+	}{
+		"valid":   {valid[first], "89abcdef"},
+		"sub CA":  {valid[second], "1234567"},
+		"revoked": {revoked[first], "1234567"},
+	} {
+		if !strings.Contains(test.want, test.data.SerialNumber[:second]) {
+			t.Errorf("%s: serial number = %s, want one of %s first",
+				name, test.data.SerialNumber, test.want)
+		}
+	}
+}
+
 // The responder knows the state of each certificate (use cases C07 and M06).
 func TestResponder(t *testing.T) {
 	t.Parallel()
