@@ -133,7 +133,7 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-60ff3b3a5d17baaae1b5b6434fa8228fdb2a48ea}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-235098f4a5677b80d9879491cf1153d72969dec5}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
