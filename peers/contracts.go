@@ -22,9 +22,9 @@ import (
 // The eMAIDs of the contract certificates: their commonName.
 const (
 	// ValidEMAID is the one of the contract that is valid.
-	ValidEMAID = "DEEVCC000000018"
+	ValidEMAID = "DEEVCC00000001C"
 	// RevokedEMAID is the one of the contract that is revoked.
-	RevokedEMAID = "DEEVCC000000026"
+	RevokedEMAID = "DEEVCC000000029"
 )
 
 const (
