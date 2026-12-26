@@ -389,3 +389,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | --- | --- | --- | --- | --- |
 | TC_R_107 | M | `dercontrol_set_reported` | no endpoint | passes |
 | TC_R_108 | M | `deralarm_undervoltage_reported` | discrepancy | passes |
+
+`dercontrol_set_reported` differs from step 9 of TC_R_107 in one value: it sends
+`EnterService` as a default control, because R04.FR.14 allows nothing else
+(D-023 in [discrepancies.md](discrepancies.md)).
