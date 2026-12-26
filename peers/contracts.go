@@ -32,8 +32,13 @@ const (
 	certificateLifetime = 7 * 24 * time.Hour
 	// clockSkew is how long before now the certificates are valid already.
 	clockSkew = time.Hour
-	// serialBits is the length of a serial number.
-	serialBits = 120
+	// serialBits is the length of the random part of a serial number.
+	serialBits = 112
+	// lowSerial and highSerial are the first byte of a serial number. DER puts
+	// a zero byte before a number whose first bit is set, and OCPP leaves it
+	// out. So a CSMS that asks an OCSP responder must add it again.
+	lowSerial  = 0x40
+	highSerial = 0xC0
 	hexBase    = 16
 	first      = 0
 	one        = 1
@@ -62,7 +67,8 @@ type Contracts struct {
 
 // NewContracts makes a sub CA below the V2G root in the two PEM files, and the
 // contract certificates below that sub CA. Each certificate names responderURL
-// as its OCSP responder.
+// as its OCSP responder. The valid contract has a serial number whose first bit
+// is set, the other two do not, so that each run asks the same of a CSMS.
 func NewContracts(
 	rootCertPEM, rootKeyPEM []byte,
 	responderURL string,
@@ -86,17 +92,19 @@ func NewContracts(
 		root: root, rootSigner: signer, responderURL: responderURL,
 	}
 
-	contracts.subCA, err = contracts.issue("Rig MO sub CA", nil)
+	contracts.subCA, err = contracts.issue("Rig MO sub CA", lowSerial, nil)
 	if err != nil {
 		return nil, err
 	}
 
-	contracts.valid, err = contracts.issue(ValidEMAID, &contracts.subCA)
+	contracts.valid, err = contracts.issue(
+		ValidEMAID, highSerial, &contracts.subCA)
 	if err != nil {
 		return nil, err
 	}
 
-	contracts.revoked, err = contracts.issue(RevokedEMAID, &contracts.subCA)
+	contracts.revoked, err = contracts.issue(
+		RevokedEMAID, lowSerial, &contracts.subCA)
 	if err != nil {
 		return nil, err
 	}
@@ -193,9 +201,11 @@ func chainPEM(certificates ...*x509.Certificate) string {
 }
 
 // issue makes a certificate: a contract certificate that issuer signs, or, with
-// a nil issuer, a sub CA that the root signs.
+// a nil issuer, a sub CA that the root signs. Its serial number starts with the
+// byte lead.
 func (c *Contracts) issue(
 	name string,
+	lead int64,
 	issuer *certificate,
 ) (certificate, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
@@ -208,6 +218,8 @@ func (c *Contracts) issue(
 	if err != nil {
 		return certificate{}, fmt.Errorf("peers: make a serial number: %w", err)
 	}
+
+	serial.Or(serial, new(big.Int).Lsh(big.NewInt(lead), serialBits))
 
 	template := &x509.Certificate{ //nolint:exhaustruct_v5 // defaults
 		SerialNumber: serial,
