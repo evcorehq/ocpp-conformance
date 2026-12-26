@@ -169,7 +169,7 @@ The engine results come from run
   ExtendedTriggerMessage, so Octane skips the stories.
 - TC_073 ([D-006](discrepancies.md)), TC_080 and TC_081
   ([D-004](discrepancies.md)), TC_083 ([D-007](discrepancies.md)), and
-  TC_086 and TC_087 ([D-005](discrepancies.md)): CitrineOS v2.1.0 breaks a
+  TC_086 and TC_087 ([D-025](discrepancies.md)): CitrineOS v2.1.0 breaks a
   requirement of the Security Whitepaper that the story checks.
 - TC_083 is conditional: it applies to a Central System that supports more
   than one security profile. The engine does, so the case applies.

@@ -23,7 +23,6 @@ on:
     paths:
       - "rig/**"
       - "cmd/**"
-      - "peers/**"
       - "go.mod"
       - "go.sum"
       - "Dockerfile"

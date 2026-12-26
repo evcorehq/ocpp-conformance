@@ -8,12 +8,22 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### BREAKING CHANGES
+
+- The package `peers` and the program `cmd/peers` moved to
+  [octane-adapters](https://github.com/evcorehq/octane-adapters) as `lab` and
+  `cmd/lab`.
+
 ### Features
 
 - Both CitrineOS targets of the rig have two more ports, 8445 and 8446, with an
   ECDSA certificate for security profiles 2 and 3. `rig/run.sh` gives them to
   Octane with `RIG_TLS_ECDSA_ENDPOINT` and
-  `RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT` (Octane ADR 0037).
+  `RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT` (Octane ADR 0037). CitrineOS supports
+  the four required cipher suites this way, so D-005 is closed.
+- The rig runs the program `lab` of octane-adapters next to each target. It is a
+  contract certificate provider too, and CitrineOS v2.1.0 uses it. The setting
+  `RIG_PEERS` is now `RIG_LAB`.
 - `certificates.json`: the test cases of each certificate and the stories that
   prove them, for `octane score --certificates`. `scripts/certificates.sh`
   makes it from the certification maps.
@@ -86,9 +96,6 @@ with the section names of Conventional Changelog. The project follows
   `control.IDToken` the field `Account`, and `engine.Config` the field
   `WebPaymentSecret`. The CitrineOS target answers them with
   `control.ErrNotSupported`.
-- Package `peers` and the program `cmd/peers`: the OCSP responder of contract
-  certificates and the log server that stories of OCPP 2.1 need. The rig runs
-  it next to each target, and gives its values to Octane.
 - An id token with a type follows the rules of OCPP 2.1, which are wider than
   the ones of OCPP 2.0.1: an identifier has up to 255 characters, and a type is
   any text of up to 20. `github.com/evcorehq/ocpp21types` replaces

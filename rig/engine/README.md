@@ -17,7 +17,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
 | `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens, commands and payments) listens on port 8081 and its Deciders (gRPC) on port 8082. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
-| `peers` | This repository, `cmd/peers` | [The peers](../README.md#the-peers): an OCSP responder and a log server |
+| `lab` | [evcorehq/octane-adapters](https://github.com/evcorehq/octane-adapters), `cmd/lab` | [The lab](../README.md#the-lab): a contract certificate provider, its OCSP responder, and a log server |
 
 | Port on the host | What it is |
 | --- | --- |
@@ -26,7 +26,7 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | 8080 | The API of the core, on this host only: gRPC, REST and MCP. Each request needs the test token of [compose.yaml](compose.yaml) (engine ADR 0034) |
 | 8081 | The reference CSMS, on this host only: a station in a story reads the receipt of a payment there |
 | 8100 | The control adapter |
-| 8110, 8111 | The peers |
+| 8110, 8111 | The lab |
 
 ## The control adapter
 

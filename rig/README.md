@@ -42,7 +42,7 @@ Every command runs [run.sh](run.sh) for one target, which:
    connections;
 3. checks that the control adapter answers the control contract
    ([smoke-control.sh](smoke-control.sh)), and gets the values of the run
-   from the peers;
+   from the lab;
 4. runs the stories against the target's OCPP-J endpoint, with the
    control adapter as Octane's `--control-endpoint` when the target has
    one, so the stories' operator steps reach the CSMS;
@@ -64,7 +64,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT` | `RIG_CLIENT_CERTIFICATE_ENDPOINT`, or `RIG_TLS_ECDSA_ENDPOINT` without it | The same for security profile 3 |
 | `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
-| `RIG_PEERS` | `http://localhost:8110` | Endpoint of the peers |
+| `RIG_LAB` | `http://localhost:8110` | Endpoint of the lab |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `RIG_CONTROL_ALLOW_NOT_SUPPORTED` | `0` | `1` lets the smoke check pass a `501 not_supported` answer of the control adapter |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
@@ -83,14 +83,16 @@ make rig-down                   # stop it and remove its data
 make rig-up RIG_TARGET=engine   # the same for the engine
 ```
 
-## The peers
+## The lab
 
 Some stories of OCPP 2.1 need more than a station and a CSMS. Each target
-runs `cmd/peers` next to it, which plays the other parties:
+runs the program `lab` of
+[octane-adapters](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md)
+next to it, at the version in `go.mod`. It plays the other parties:
 
 | Port | What it is |
 | --- | --- |
-| 8110 | `/ocsp`: the OCSP responder of two contract certificates, one valid and one revoked. `/logs/`: a log server with a user and a password. `/values.json`: the certificates and the locations of this run |
+| 8110 | The contract certificate provider, with the API of the Hubject Plug&Charge ecosystem. `/ocsp`: the OCSP responder of two contract certificates, one valid and one revoked. `/logs/`: a log server with a user and a password. `/values.json`: the certificates and the locations of this run |
 | 8111 | The log server with TLS |
 
 `run.sh` gives `/values.json` to Octane with `--values-file`. The certificates
@@ -108,7 +110,7 @@ stand below the V2G root of [make-certificates.sh](make-certificates.sh).
 | 8445, 8446 | The same as 8443 and 8444, with an ECDSA certificate |
 | 8090 | CitrineOS GraphQL API (the Hasura engine that ships with CitrineOS) |
 | 8100 | The control adapter: Octane's control contract, version 1 |
-| 8110, 8111 | [The peers](#the-peers) |
+| 8110, 8111 | [The lab](#the-lab) |
 
 CitrineOS v2.1.0 accepts unknown stations on port 8081 and answers their
 BootNotification with `Accepted` (its defaults: `allowUnknownChargingStations`
@@ -138,9 +140,9 @@ certificate for a port, and the four required cipher suites need an RSA and an
 ECDSA certificate. So the rig gives it two ports for each security profile with
 TLS. [websocket-servers.json](citrineos-v2.1.0/websocket-servers.json) is the
 file of the image with these two ports added. An intermediate CA of the
-rig signed the certificates, and CitrineOS signs the certificates of the stations with the key
-of that CA. The rig has no V2G CA, so CitrineOS gets no certificate for ISO
-15118.
+rig signed the certificates, and CitrineOS signs the certificates of the stations
+with the key of that CA. The lab signs the V2G certificates of the stations, and
+gives CitrineOS the contract certificates for an EV.
 
 Every run starts from an empty database: the compose file has no volumes.
 
@@ -157,7 +159,7 @@ rig/run.sh citrineos-v1.5.1
 It has the ports of the v2.1.0 target and speaks OCPP 2.0.1 only. Its REST API
 cannot create a station, so the control adapter adds the station to the database
 through a Hasura engine of the rig. Stories of other OCPP versions, and those that
-need the peers, are skipped.
+need the lab, are skipped.
 
 This version refuses an `eventId` that a station has used before, also after the
 station started again. The control adapter therefore removes the old events of a
@@ -169,11 +171,10 @@ hits the first BootNotification of many stories. The stations therefore reach
 CitrineOS through a proxy (`cmd/latency`) that delays what they send by 100 ms,
 as a mobile network does.
 
-On 26 December 2026 Octane proved 103 of the 104 mandatory Core cases and 3 of
-the 4 mandatory Advanced Security cases. The two missing cases are TC_A_04 and
-TC_A_07. They need four cipher suites, and CitrineOS offers one certificate for
-each port (D-005 in [discrepancies.md](../discrepancies.md)). Apart from these
-two, `octane score` agrees with the certificate.
+On 26 December 2026 Octane proved each mandatory case of both certificates, so
+`octane score` agrees with the official certificate. TC_A_04 and TC_A_07 need a
+second port, because CitrineOS takes one certificate for each port (D-005 in
+[discrepancies.md](../discrepancies.md)).
 
 ## In CI
 

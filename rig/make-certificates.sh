@@ -24,7 +24,7 @@
 #                profile 3
 #   station.key  its private key
 #   v2g.pem      a V2G root certificate (ISO 15118), for the CSMS and for the
-#                contract certificates that cmd/peers makes
+#                contract certificates that the lab makes
 #   v2g.key      its private key
 #
 # Every run makes new files, valid for a week. They protect nothing: the

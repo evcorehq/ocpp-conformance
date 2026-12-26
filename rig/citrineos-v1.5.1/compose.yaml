@@ -31,7 +31,8 @@ services:
       # By default CitrineOS accepts a pending station when it has nothing to ask
       # it. Here only the operator accepts it.
       CITRINEOS_MODULES_CONFIGURATION_AUTOACCEPT: "false"
-      # The rig has no V2G CA, so this one has an address that does not exist.
+      # CitrineOS signs no station certificate without a V2G CA. Its stories need
+      # none, so this one has an address that does not exist.
       CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_BASEURL: "http://v2g-ca.invalid"
       CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_TOKENURL: "http://v2g-ca.invalid"
       # CitrineOS takes one certificate for a port. Its settings have four
