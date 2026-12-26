@@ -28,6 +28,9 @@ with the section names of Conventional Changelog. The project follows
   gives Octane a real VAT number (`RIG_VAT_NUMBER`), and connects the reference
   CSMS to the contract certificate provider. The stories that need them ask for
   more proof (Octane ADR 0040 and ADR 0041).
+- New results of 26 December 2026, three runs each. The engine passes every story,
+  also with the stricter checks. CitrineOS v2.1.0 now proves every mandatory case
+  of OCPP 2.0.1 Core and Advanced Security, and 13 of 25 of ISO 15118 in OCPP 2.1.
 - `certificates.json`: the test cases of each certificate and the stories that
   prove them, for `octane score --certificates`. `scripts/certificates.sh`
   makes it from the certification maps.

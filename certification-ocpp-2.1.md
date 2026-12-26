@@ -31,20 +31,13 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 | DER Control | 2 | 0 | 2 |
 | All | 178 | 136 | 314 |
 
-The engine results come from runs `18f4b5d87f189bfc`,
-`18f4b5e19472a7f8`, `18f4b5e107bf429a`, `18f4b5dc4b9e7435`,
-`18f4b5e1d724e7bf` and `18f4b5e72a48f21e`.
-The CitrineOS results come from runs `18f4b5b18a2d3663`,
-`18f4b5b090fce77c`, `18f4b5b47f32e5e5`, `18f4b5b1cfaf6a2d`,
-`18f4b5b6de78ffcb` and `18f4b5bb1e4f7aac`.
+The engine results come from runs `18f4df955892acdf`,
+`18f4df9d2b43d489`, `18f4df96d3abfade`, `18f4df9538f766d0`,
+`18f4e0364128ebd0` and `18f4df9706e5c1af`.
+The CitrineOS results come from runs `18f4df70e07a075f`,
+`18f4df782bd5eda8`, `18f4df75f21c4d74`, `18f4df729328ab6f`,
+`18f4df7926202482` and `18f4df83154ec94d`.
 A case passes when all its stories pass in all these runs.
-
-In the cases that fail, CitrineOS does not break the spec:
-
-- TC_C_52, TC_M_26, TC_M_28, TC_M_100 and TC_A_12: the rig gives it no
-  certificate provider for ISO 15118.
-- TC_C_108: it asks the public VAT service of the European Union, and the
-  number of the story is not a real one.
 
 ## Core
 
@@ -53,7 +46,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | TC_A_01 | M | `chargingstation_basicauth_accepted@2.1` | passes | passes |
 | TC_A_02 | M | `chargingstation_basicauth_accepted@2.1` | passes | passes |
 | TC_A_03 | M | `chargingstation_basicauth_accepted@2.1` | passes | passes |
-| TC_A_04 | M | `chargingstation_tls_accepted@2.1` | discrepancy | passes |
+| TC_A_04 | M | `chargingstation_tls_accepted@2.1` | passes | passes |
 | TC_A_06 | M | `chargingstation_tls_version_refused@2.1` | passes | passes |
 | TC_A_09 | M | `basicauthpassword_update_accepted@2.1` | passes | passes |
 | TC_A_10 | M | `basicauthpassword_update_rejected@2.1` | passes | passes |
@@ -97,7 +90,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | TC_C_49 | M | `masterpass_stop_all_accepted@2.1` | passes | passes |
 | TC_C_103 | C | `prepaid_balance_accepted` | no endpoint | passes |
 | TC_C_104 | C | `prepaid_nocredit_refused` | no endpoint | passes |
-| TC_C_108 | C | `payment_vatnumber_validated` | fails | passes |
+| TC_C_108 | C | `payment_vatnumber_validated` | passes | passes |
 | TC_C_113 | C | `payment_terminal_canceled` | discrepancy | passes |
 | TC_C_117 | C | `payment_settled_bycsms` | discrepancy | passes |
 | TC_C_118 | C | `payment_receipt_bycsms` | discrepancy | passes |
@@ -246,7 +239,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | TC_N_35 | M | `log_security_uploaded@2.1` | passes | passes |
 | TC_N_36 | M | `log_diagnostics_replaced@2.1` | passes | passes |
 | TC_N_44 | C | `variablemonitor_clear_rejected@2.1` | passes | passes |
-| TC_N_46 | C | `customerinformation_clear_localauthlist_ocpp21` | discrepancy | passes |
+| TC_N_46 | C | `customerinformation_clear_localauthlist_ocpp21` | passes | passes |
 | TC_N_47 | C | `monitoringreport_all_accepted_ocpp21` | passes | passes |
 | TC_N_49 | C | `monitoringevent_threshold_cleared@2.1` | passes | passes |
 | TC_N_50 | C | `monitoringevent_periodic_accepted@2.1` | passes | passes |
@@ -259,7 +252,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | TC_N_105 | C | `eventstream_periodic_accepted` | discrepancy | passes |
 | TC_N_107 | C | `eventstream_list_accepted` | no endpoint | passes |
 | TC_O_01 | C | `displaymessage_set_accepted@2.1` | passes | passes |
-| TC_O_02 | C | `displaymessage_get_all@2.1` | discrepancy | passes |
+| TC_O_02 | C | `displaymessage_get_all@2.1` | passes | passes |
 | TC_O_03 | C | `displaymessage_get_none@2.1` | passes | passes |
 | TC_O_04 | C | `displaymessage_clear_accepted@2.1` | passes | passes |
 | TC_O_05 | C | `displaymessage_clear_unknown@2.1` | passes | passes |
@@ -288,7 +281,7 @@ In the cases that fail, CitrineOS does not break the spec:
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_A_07 | M | `chargingstation_clientcertificate_accepted@2.1` | discrepancy | passes |
+| TC_A_07 | M | `chargingstation_clientcertificate_accepted@2.1` | passes | passes |
 | TC_A_08 | M | `chargingstation_clientcertificate_refused@2.1`, `chargingstation_clientcertificate_invalid@2.1` | passes | passes |
 | TC_A_11 | M | `stationcertificate_renew_accepted@2.1` | passes | passes |
 | TC_A_14 | M | `stationcertificate_renew_rejected@2.1` | passes | passes |
@@ -340,11 +333,11 @@ In the cases that fail, CitrineOS does not break the spec:
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_A_12 | M | `v2gcertificate_renew_accepted` | fails | passes |
+| TC_A_12 | M | `v2gcertificate_renew_accepted` | passes | passes |
 | TC_A_112 | M | `v2g20certificate_renew_accepted` | discrepancy | passes |
 | TC_C_50 | M | `contract_hashdata_accepted` | discrepancy | passes |
 | TC_C_51 | M | `contract_revoked_refused` | passes | passes |
-| TC_C_52 | M | `contract_certificate_accepted` | fails | passes |
+| TC_C_52 | M | `contract_certificate_accepted` | passes | passes |
 | TC_K_53 | M | `evneeds_schedule_accepted` | passes | passes |
 | TC_K_55 | M | `evschedule_exceeding_renegotiated` | discrepancy | passes |
 | TC_K_57 | M | `evneeds_renegotiated_ev` | passes | passes |
@@ -361,9 +354,9 @@ In the cases that fail, CitrineOS does not break the spec:
 | TC_M_15 | M | `cacertificate_list_v2gchain` | passes | passes |
 | TC_M_16 | M | `cacertificate_list_moroot` | passes | passes |
 | TC_M_24 | M | `certificatestatus_subca_accepted` | passes | passes |
-| TC_M_26 | M | `evcertificate_install_accepted` | fails | passes |
-| TC_M_28 | M | `evcertificate_update_accepted` | fails | passes |
-| TC_M_100 | M | `evcertificate_install_multiple` | fails | passes |
+| TC_M_26 | M | `evcertificate_install_accepted` | passes | passes |
+| TC_M_28 | M | `evcertificate_update_accepted` | passes | passes |
+| TC_M_100 | M | `evcertificate_install_multiple` | discrepancy | passes |
 | TC_M_101 | M | `cacertificate_install_oemroot` | discrepancy | passes |
 | TC_N_63 | C | `customerinformation_certificate_cleared` | passes | passes |
 

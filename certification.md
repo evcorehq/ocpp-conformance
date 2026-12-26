@@ -116,7 +116,7 @@ The engine results come from run
 | TC_081 | Core | M | `firmware_signed_update_signature_invalid` | discrepancy | passes |
 | TC_083 | Core | C | `station_securityprofile_upgrade_accepted` | discrepancy | passes |
 | TC_085 | Core | M | `station_basicauth_accepted` | passes | passes |
-| TC_086 | Core | M | `station_tls_accepted` | discrepancy | passes |
+| TC_086 | Core | M | `station_tls_accepted` | passes | passes |
 | TC_088 | Core | M | `station_subprotocol_negotiated` | passes | passes |
 | TC_064 | Core | M | `datatransfer_vendor_unknown` | discrepancy | passes |
 | TC_042_2 | Core | M | `locallist_version_empty` | passes | passes |
@@ -149,7 +149,7 @@ The engine results come from run
 | --- | --- | --- | --- | --- | --- |
 | TC_074 | Advanced Security | M | `certificate_renew_accepted` | no endpoint | passes |
 | TC_077 | Advanced Security | M | `certificate_renew_rejected` | no endpoint | passes |
-| TC_087 | Advanced Security | M | `station_clientcertificate_accepted` | discrepancy | passes |
+| TC_087 | Advanced Security | M | `station_clientcertificate_accepted` | passes | passes |
 
 ## Notes on single cases
 
@@ -168,9 +168,12 @@ The engine results come from run
 - TC_074 and TC_077: CitrineOS v2.1.0 has no OCPP 1.6 endpoint for
   ExtendedTriggerMessage, so Octane skips the stories.
 - TC_073 ([D-006](discrepancies.md)), TC_080 and TC_081
-  ([D-004](discrepancies.md)), TC_083 ([D-007](discrepancies.md)), and
-  TC_086 and TC_087 ([D-025](discrepancies.md)): CitrineOS v2.1.0 breaks a
-  requirement of the Security Whitepaper that the story checks.
+  ([D-004](discrepancies.md)) and TC_083 ([D-007](discrepancies.md)):
+  CitrineOS v2.1.0 breaks a requirement of the Security Whitepaper that the
+  story checks.
+- TC_086 and TC_087: CitrineOS v2.1.0 passes them in a full run. They fail when
+  no earlier story reported the connector of the station
+  ([D-025](discrepancies.md)).
 - TC_083 is conditional: it applies to a Central System that supports more
   than one security profile. The engine does, so the case applies.
 - TC_053: the story does not check the `parentIdTag` of Authorize.conf. The
