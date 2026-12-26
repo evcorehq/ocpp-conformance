@@ -24,6 +24,10 @@ with the section names of Conventional Changelog. The project follows
 - The rig runs the program `lab` of octane-adapters next to each target. It is a
   contract certificate provider too, and CitrineOS v2.1.0 uses it. The setting
   `RIG_PEERS` is now `RIG_LAB`.
+- The rig makes an expired certificate of the station and one of another station,
+  gives Octane a real VAT number (`RIG_VAT_NUMBER`), and connects the reference
+  CSMS to the contract certificate provider. The stories that need them ask for
+  more proof (Octane ADR 0040 and ADR 0041).
 - `certificates.json`: the test cases of each certificate and the stories that
   prove them, for `octane score --certificates`. `scripts/certificates.sh`
   makes it from the certification maps.

@@ -289,7 +289,7 @@ In the cases that fail, CitrineOS does not break the spec:
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
 | TC_A_07 | M | `chargingstation_clientcertificate_accepted@2.1` | discrepancy | passes |
-| TC_A_08 | M | `chargingstation_clientcertificate_refused@2.1` | passes | passes |
+| TC_A_08 | M | `chargingstation_clientcertificate_refused@2.1`, `chargingstation_clientcertificate_invalid@2.1` | passes | passes |
 | TC_A_11 | M | `stationcertificate_renew_accepted@2.1` | passes | passes |
 | TC_A_14 | M | `stationcertificate_renew_rejected@2.1` | passes | passes |
 | TC_A_111 | M | `stationcertificate_renew_requestid` | passes | passes |

@@ -231,7 +231,7 @@ A case passes when all its stories pass in all these runs.
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
 | TC_A_07 | Advanced Security | M | `chargingstation_clientcertificate_accepted` | discrepancy | passes |
-| TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused` | passes | passes |
+| TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused`, `chargingstation_clientcertificate_invalid` | passes | passes |
 | TC_A_11 | Advanced Security | M | `stationcertificate_renew_accepted` | passes | passes |
 | TC_A_14 | Advanced Security | M | `stationcertificate_renew_rejected` | passes | passes |
 

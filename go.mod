@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/evcorehq/ocpp16types v1.2.0
 	github.com/evcorehq/ocppapi v0.0.0-20261226011518-ac9e8e896440
-	github.com/evcorehq/octane-adapters v0.2.1-0.20261226173115-7aaa5ebd242f
+	github.com/evcorehq/octane-adapters v0.2.1-0.20261226173503-b80826dc065b
 	google.golang.org/grpc v1.86.0
 )
 

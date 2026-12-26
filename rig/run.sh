@@ -47,6 +47,9 @@
 #                  in hexadecimal form (default: a new one for each run)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
 #   RIG_LAB        endpoint of the lab (default: http://localhost:8110)
+#   RIG_VAT_NUMBER the VAT number that the CSMS must accept (default: the public
+#                  number of a large company, because CitrineOS asks the VAT
+#                  service of the European Union)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   RIG_CONTROL_ALLOW_NOT_SUPPORTED
 #                  set to 1 when the control adapter may answer 501
@@ -63,7 +66,7 @@ if [[ ! -f "${compose_file}" ]]; then
   exit 2
 fi
 
-for tool in git go docker openssl curl; do
+for tool in git go docker openssl curl jq; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
     echo "rig: ${tool} is required" >&2
     exit 2
@@ -157,7 +160,9 @@ if "${compose[@]}" config --services | grep -qx lab; then
   values_file="${cache}/${target}/values.json"
   mkdir -p "$(dirname "${values_file}")"
   curl --silent --show-error --fail --retry 30 --retry-delay 1 \
-    --retry-all-errors --output "${values_file}" "${lab}/values.json"
+    --retry-all-errors --output "${values_file}.lab" "${lab}/values.json"
+  jq --arg vat "${RIG_VAT_NUMBER:-IE6388047V}" '. + {"vat-number": $vat}' \
+    "${values_file}.lab" >"${values_file}"
   values_flags=(--values-file "${values_file}")
 fi
 
@@ -167,7 +172,9 @@ if [[ -n "${RIG_BASIC_AUTH_ENDPOINT:-}" ]]; then
 fi
 if [[ -n "${RIG_TLS_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-tls-endpoint "${RIG_TLS_ENDPOINT}" --csms-ca-file "${tls_dir}/ca.pem"
-    --station-cert-file "${tls_dir}/station.pem" --station-key-file "${tls_dir}/station.key")
+    --station-cert-file "${tls_dir}/station.pem" --station-key-file "${tls_dir}/station.key"
+    --station-expired-cert-file "${tls_dir}/station-expired.pem"
+    --station-other-cert-file "${tls_dir}/station-other.pem")
 fi
 if [[ -n "${RIG_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-client-certificate-endpoint "${RIG_CLIENT_CERTIFICATE_ENDPOINT}")

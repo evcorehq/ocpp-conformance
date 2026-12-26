@@ -65,6 +65,7 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_LAB` | `http://localhost:8110` | Endpoint of the lab |
+| `RIG_VAT_NUMBER` | `IE6388047V` | The VAT number that the CSMS must accept. CitrineOS asks the VAT service of the European Union, so it is the public number of a real company |
 | `RIG_KEEP_UP` | `0` | `1` leaves the target running after the run |
 | `RIG_CONTROL_ALLOW_NOT_SUPPORTED` | `0` | `1` lets the smoke check pass a `501 not_supported` answer of the control adapter |
 | `OCTANE_REPO` | `https://github.com/evcorehq/octane` | Where Octane is cloned from |
