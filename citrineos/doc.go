@@ -8,7 +8,8 @@
 //     ocppConnectionName, insert when absent, with the protocol of its
 //     OCPP version. A basicAuthPassword goes
 //     to REST POST /commands/setStationPassword with setOnCharger true,
-//     and a serialNumber to chargePointSerialNumber.
+//     and a serialNumber to chargePointSerialNumber. The organizationName of
+//     an OCPP 2.x station goes to REST PUT /commands/provisionStationVariables.
 //   - Set the BootNotification answer: REST
 //     PUT /commands/bootConfig?tenantId=&ocppConnectionName=.
 //   - Provision an id token: GraphQL Authorizations, read by idToken,

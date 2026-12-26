@@ -785,6 +785,42 @@ func TestRegisterStationClientCertificate(t *testing.T) {
 	}
 }
 
+// CitrineOS compares the organizationName of a certificate request with the
+// variable OrganizationName of the station.
+func TestRegisterStationOrganization(t *testing.T) {
+	t.Parallel()
+
+	station := control.Station{
+		OCPPVersion:     control.Version21,
+		SecurityProfile: profileCertificate, BasicAuthPassword: nil,
+		SerialNumber: "", OrganizationName: "Example CPO",
+	}
+
+	fake := newFake()
+	fake.restBody = `{"success":true}`
+
+	err := newTarget(t, fake).RegisterStation(t.Context(), stationID, station)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got := fake.last()
+	want := "PUT /commands/provisionStationVariables?ocppConnectionName=" +
+		stationID + "&setOnCharger=true&tenantId=1"
+
+	if got.line != want ||
+		!strings.Contains(string(got.raw), `[{"value":"Example CPO"}]`) {
+		t.Errorf("last request = %s %s, want %s", got.line, got.raw, want)
+	}
+
+	fake.restBody = `{"success":false}`
+
+	err = newTarget(t, fake).RegisterStation(t.Context(), stationID, station)
+	if !errors.Is(err, control.ErrCSMSRefused) {
+		t.Errorf("error = %v, want %v", err, control.ErrCSMSRefused)
+	}
+}
+
 // CitrineOS keeps the password as text, so a password whose bytes are no
 // printable ASCII cannot be set.
 func TestRegisterStationBinaryPassword(t *testing.T) {

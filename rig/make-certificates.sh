@@ -12,8 +12,11 @@
 #                certificate when a station renews its certificate
 #   server.pem   both server certificates, for the CSMS
 #   server.key   the private keys of both, for the CSMS
-#   rsa.pem      the RSA server certificate alone
-#   rsa.key      its private key
+#   chain.pem    an RSA server certificate, and the intermediate CA that signed
+#                it, for a CSMS that takes one certificate
+#   chain.key    the private key of the server certificate
+#   subca.key    the ECDSA key of the intermediate CA, for a CSMS that signs
+#                the certificates of the stations with it
 #   station.pem  the client certificate of the station, for security
 #                profile 3
 #   station.key  its private key
@@ -70,6 +73,15 @@ keyUsage=critical,digitalSignature
 extendedKeyUsage=clientAuth
 EXTENSIONS
 
+cat >subca.ext <<'EXTENSIONS'
+basicConstraints=critical,CA:TRUE,pathlen:0
+keyUsage=critical,keyCertSign,cRLSign
+subjectKeyIdentifier=hash
+EXTENSIONS
+
+# The CA that signs the next certificates.
+issuer=ca
+
 # sign <name> <extensions> <commonName> <key options...>
 sign() {
   local name="$1" extensions="$2" common_name="$3"
@@ -78,7 +90,7 @@ sign() {
     -subj "/O=${organization}/CN=${common_name}" \
     -keyout "${name}.key" -out "${name}.csr"
   quiet_openssl x509 -req -sha256 -days "${days}" -in "${name}.csr" \
-    -CA ca.pem -CAkey ca.key -set_serial "0x$(openssl rand -hex 16)" \
+    -CA "${issuer}.pem" -CAkey "${issuer}.key" -set_serial "0x$(openssl rand -hex 16)" \
     -extfile "${extensions}" -out "${name}.pem"
 }
 
@@ -89,5 +101,14 @@ sign station station.ext RIG-SN-0001 -newkey ec \
 
 cat rsa.pem ecdsa.pem >server.pem
 cat rsa.key ecdsa.key >server.key
-rm -f ./*.csr ./*.ext ecdsa.pem ecdsa.key
+
+# Stations send a request with an ECDSA key, and CitrineOS signs it with the
+# algorithm of the request. So the intermediate CA has an ECDSA key.
+sign subca subca.ext "Rig intermediate" -newkey ec \
+  -pkeyopt ec_paramgen_curve:P-256
+issuer=subca
+sign chain server.ext localhost -newkey rsa:2048
+cat subca.pem >>chain.pem
+
+rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem
 chmod 644 ./*.pem ./*.key

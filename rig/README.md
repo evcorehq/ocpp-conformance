@@ -128,7 +128,10 @@ this target.
 
 The TLS files in the CitrineOS image are for another host name and have
 expired, so the rig mounts its own over them. CitrineOS takes one
-certificate for a port; the rig gives it the RSA one.
+certificate for a port; the rig gives it an RSA one. An intermediate CA of the
+rig signed it, and CitrineOS signs the certificates of the stations with the key
+of that CA. The rig has no V2G CA, so CitrineOS gets no certificate for ISO
+15118.
 
 Every run starts from an empty database: the compose file has no volumes.
 
