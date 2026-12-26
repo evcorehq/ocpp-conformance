@@ -3,7 +3,7 @@
 This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, the reference CSMS and PostgreSQL 19.
 
-> **State (M5):** the gateway, the core and the reference CSMS are pinned
+> **State (M6):** the gateway, the core and the reference CSMS are pinned
 > at merged commits. The control adapter does every operation of the control
 > contract, for stations of OCPP 1.6, 2.0.1 and 2.1.
 
