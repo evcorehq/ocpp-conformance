@@ -21,7 +21,8 @@ with the section names of Conventional Changelog. The project follows
   18f4a34fb60a7383 and 18f4a5525977fe29).
 - `pics-ocpp-2.1.md`: the draft PICS of OCPP 2.1. It claims all six profiles.
 - `discrepancies.md`: D-013 to D-021, where CitrineOS v2.1.0 does not follow
-  OCPP 2.1. All but D-017 are simple.
+  OCPP 2.1. All but D-017 are simple. For D-017, the engine keeps Rejected, as
+  K15.FR.12 and TC_K_55 say.
 - **Breaking:** the operator steps of OCPP 2.1 (Octane ADR 0031). The contract
   limits a transaction, provides charging profiles, pays at a terminal, scans a
   QR code, and provisions the account of a driver. `control.Target` has the new
