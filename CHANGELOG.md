@@ -25,6 +25,13 @@ with the section names of Conventional Changelog. The project follows
   CitrineOS adapter from there, at the version in `go.mod`.
 - **Breaking:** the build argument of the `Dockerfile` is `PROGRAM`, with the
   package of the program, in place of `ADAPTER`.
+- `rig/citrineos-v1.5.1`: a rig target for the CitrineOS that has an official
+  OCPP 2.0.1 certificate, to check what `octane score` says about certificates.
+  The package `citrineosv1` and `cmd/citrineos-v1-adapter` are its control
+  adapter. The workflow of the rig has the input `target`.
+- `cmd/latency` gives the stations of that target the latency of a mobile
+  network.
+- `rig/run.sh` prints the progress of the stories, and takes `RIG_OCPP_VERSION`.
 - Smart Charging of OCPP 2.0.1: `certification-ocpp-2.0.1.md` has its 22 cases
   now, 213 in all, and four cases of external charging limits that do not count
   for the certificate. The engine passes all of them. All 593 stories of the

@@ -27,6 +27,8 @@
 #   RIG_STORIES    story files, relative to the Octane checkout
 #                  (default: the boot story of each OCPP version, with
 #                  its prerequisite)
+#   RIG_OCPP_VERSION
+#                  run the stories of this OCPP version only (default: all)
 #   RIG_ENDPOINT   OCPP-J endpoint of the target (default: ws://localhost:8081)
 #   RIG_BASIC_AUTH_ENDPOINT
 #                  OCPP-J endpoint for security profile 1 (default:
@@ -171,7 +173,13 @@ if [[ -z "${OCTANE_STATION_PASSWORD:-}" ]]; then
 fi
 export OCTANE_STATION_PASSWORD
 
-# 4. Run the stories and store the report.
+version_flags=()
+if [[ -n "${RIG_OCPP_VERSION:-}" ]]; then
+  version_flags=(--ocpp-version "${RIG_OCPP_VERSION}")
+fi
+
+# 4. Run the stories and store the report. The progress shows in the CI log how
+# far a run came when it does not end in time.
 mkdir -p "${report_dir}"
 status=0
 "${octane_bin}" \
@@ -182,6 +190,8 @@ status=0
   "${control_flags[@]}" \
   "${values_flags[@]}" \
   "${security_flags[@]}" \
+  "${version_flags[@]}" \
+  --progress text \
   --report-dir "${report_dir}" || status=$?
 
 # Print the report, so a CI log holds the whole verdict of the run.

@@ -1,0 +1,140 @@
+# The CitrineOS v1.5.1 target of the conformance rig.
+#
+# This version has an official certificate for OCPP 2.0.1 Core and Advanced
+# Security (OCA.0201.0053.CSMS, 12 December 2024). The rig runs it to check
+# what `octane score` says about certificates: both must agree.
+#
+# The services and settings follow Server/docker-compose.yml of
+# citrineos-core v1.5.1, without Directus (the operator UI) and the data
+# volumes: every run starts from an empty database. Hasura is not part of that
+# version. The control adapter uses it to create stations in the database.
+#
+# Test credentials only (guest/guest, citrine/citrine). Never put real
+# credentials in this file.
+#
+# The ports are those of rig/citrineos-v2.1.0. So are the TLS files
+# (rig/make-certificates.sh).
+#
+# Start it with `make rig-up RIG_TARGET=citrineos-v1.5.1`.
+
+name: rig-citrineos-v1-5-1
+
+services:
+  citrine:
+    image: ghcr.io/citrineos/citrineos-server:1.5.1
+    pull_policy: missing
+    environment:
+      # One process runs the router, every module and the APIs.
+      APP_NAME: "all"
+      # The settings of Server/src/config/envs/docker.ts.
+      APP_ENV: "docker"
+      # By default CitrineOS accepts a pending station when it has nothing to ask
+      # it. Here only the operator accepts it.
+      CITRINEOS_MODULES_CONFIGURATION_AUTOACCEPT: "false"
+      # The rig has no V2G CA, so this one has an address that does not exist.
+      CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_BASEURL: "http://v2g-ca.invalid"
+      CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_TOKENURL: "http://v2g-ca.invalid"
+    depends_on:
+      ocpp-db:
+        condition: service_healthy
+      amqp-broker:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    volumes:
+      - "../../.cache/rig/tls/chain.key:/usr/local/apps/citrineos/Server/dist/assets/certificates/leafKey.pem:ro"
+      - "../../.cache/rig/tls/chain.pem:/usr/local/apps/citrineos/Server/dist/assets/certificates/certChain.pem:ro"
+      - "../../.cache/rig/tls/subca.key:/usr/local/apps/citrineos/Server/dist/assets/certificates/subCAKey.pem:ro"
+      - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/Server/dist/assets/certificates/rootCertificate.pem:ro"
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - >-
+          node -e "const n = require('net');
+          const c = n.createConnection(8080, '127.0.0.1', () => { c.end(); process.exit(0); });
+          c.on('error', () => process.exit(1));
+          c.setTimeout(5000, () => { c.destroy(); process.exit(1); });"
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+
+  amqp-broker:
+    image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: "guest"
+      RABBITMQ_DEFAULT_PASS: "guest"
+    healthcheck:
+      test: rabbitmq-diagnostics -q check_port_connectivity
+      interval: 10s
+      timeout: 10s
+      retries: 6
+      start_period: 15s
+
+  ocpp-db:
+    image: postgis/postgis:16-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_DB: citrine
+      POSTGRES_USER: citrine
+      POSTGRES_PASSWORD: "citrine"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U citrine -d citrine"]
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  graphql-engine:
+    image: hasura/graphql-engine:v2.40.3
+    depends_on:
+      citrine:
+        condition: service_healthy
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://citrine:citrine@ocpp-db:5432/citrine
+      HASURA_GRAPHQL_ENABLE_CONSOLE: "false"
+      HASURA_GRAPHQL_ENABLE_TELEMETRY: "false"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/healthz"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 15s
+
+  # The stations reach CitrineOS through this proxy. CitrineOS v1.5.1 loses the
+  # answer to a message that arrives before it has subscribed to its message
+  # broker, some milliseconds after the handshake.
+  latency:
+    build:
+      context: ../..
+      args:
+        PROGRAM: ./cmd/latency
+    environment:
+      LATENCY_DELAY: "100ms"
+      LATENCY_ROUTES: >-
+        :8081=citrine:8081 :8082=citrine:8082
+        :8443=citrine:8443 :8444=citrine:8444
+    depends_on:
+      citrine:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+      - "8082:8082"
+      - "8443:8443"
+      - "8444:8444"
+
+  control-adapter:
+    build:
+      context: ../..
+      args:
+        PROGRAM: ./cmd/citrineos-v1-adapter
+    environment:
+      CITRINEOS_API_URL: "http://citrine:8080"
+      HASURA_SCHEMA_URL: "http://graphql-engine:8080/v2/query"
+    depends_on:
+      citrine:
+        condition: service_healthy
+      graphql-engine:
+        condition: service_healthy
+    ports:
+      - "8100:8100"
