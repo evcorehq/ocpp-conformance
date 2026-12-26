@@ -263,6 +263,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Bug Fixes
 
+- `rig/run.sh` finds the control adapter and the lab in every run. Before, it
+  now and then ran the stories without them, and most stories were skipped.
 - The rig gives CitrineOS a certificate authority, so it can sign the
   certificate that a station asks for. `rig/make-certificates.sh` makes an
   intermediate CA (`chain.pem`, `chain.key` and `subca.key` replace `rsa.pem`
