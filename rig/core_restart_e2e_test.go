@@ -37,8 +37,9 @@ const (
 	// seconds after which the gateway closes the socket (engine ADR 0030).
 	maxDownFor = 27 * time.Second
 	// stationKey is the queue key of the story's station CP01: its
-	// identity in lower case (engine ADR 0027).
-	stationKey = "cp01"
+	// operator, a slash and its identity in lower case (engine ADR 0027
+	// and ADR 0040).
+	stationKey = "default/cp01"
 	// databaseService is the compose service of PostgreSQL.
 	databaseService = "database"
 	// pollEvery is how often the test checks the gateway listener.
