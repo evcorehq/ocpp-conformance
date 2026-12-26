@@ -101,8 +101,9 @@ certificate, run `octane score` (Octane ADR 0034) with
 octane score results/citrineos-v2.1.0/<run id> --certificates certificates.json
 ```
 
-"Ready" means that every mandatory case of the certificate passed. It is no
-certificate: only the Open Charge Alliance gives one.
+[results/README.md](results/README.md) has the scores of the engine and of
+CitrineOS v2.1.0. "Ready" means that every mandatory case of the certificate
+passed. It is no certificate: only the Open Charge Alliance gives one.
 
 ## Dependencies
 

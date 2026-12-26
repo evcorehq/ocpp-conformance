@@ -26,11 +26,13 @@ CSMS" of OCPP 2.0.1 Part 5, section 4, in
 The engine covers every conditional case. Two groups are not in this map yet:
 ISO 15118, and the cases that only a CSMS with ISO 15118 certificates has.
 
-The engine results come from runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
-`18f4ab58fdddde72` and `18f4ab4c2d6df062`.
-The CitrineOS results come from runs `18f4a972b0c572c1`, `18f4a97a4e27a124`,
-`18f4ab42fc8f8966` and `18f4ab4325d0f5c6`.
-A case passes when all its stories pass.
+The engine results come from runs `18f4b5d87f189bfc`,
+`18f4b5e19472a7f8`, `18f4b5e107bf429a`, `18f4b5dc4b9e7435`,
+`18f4b5e1d724e7bf` and `18f4b5e72a48f21e`.
+The CitrineOS results come from runs `18f4b5b18a2d3663`,
+`18f4b5b090fce77c`, `18f4b5b47f32e5e5`, `18f4b5b1cfaf6a2d`,
+`18f4b5b6de78ffcb` and `18f4b5bb1e4f7aac`.
+A case passes when all its stories pass in all these runs.
 
 ## Core
 
@@ -60,7 +62,7 @@ A case passes when all its stories pass.
 | TC_B_26 | Core | C | `evse_reset_onidle_scheduled` | passes | passes |
 | TC_B_27 | Core | C | `evse_reset_immediate_accepted` | passes | passes |
 | TC_B_30 | Core | C | `chargingstation_boot_messages_refused` | passes | passes |
-| TC_B_31 | Core | C | `chargingstation_boot_triggered` | discrepancy | passes |
+| TC_B_31 | Core | C | `chargingstation_boot_triggered` | passes | passes |
 | TC_B_42 | Core | M | `networkprofile_set_accepted` | passes | passes |
 | TC_B_44 | Core | M | `networkprofile_set_failed` | passes | passes |
 | TC_B_58 | Core | M | `chargingstation_subprotocol_negotiated` | passes | passes |
@@ -208,13 +210,13 @@ A case passes when all its stories pass.
 | TC_O_04 | Core | C | `displaymessage_clear_accepted` | passes | passes |
 | TC_O_05 | Core | C | `displaymessage_clear_unknown` | passes | passes |
 | TC_O_06 | Core | C | `displaymessage_transaction_accepted` | passes | passes |
-| TC_O_07 | Core | C | `displaymessage_get_id` | discrepancy | passes |
+| TC_O_07 | Core | C | `displaymessage_get_id` | passes | passes |
 | TC_O_08 | Core | C | `displaymessage_get_priority` | passes | passes |
 | TC_O_09 | Core | C | `displaymessage_get_state` | passes | passes |
 | TC_O_10 | Core | C | `displaymessage_transaction_unknown` | passes | passes |
 | TC_O_12 | Core | C | `displaymessage_replace_accepted` | passes | passes |
-| TC_O_13 | Core | C | `displaymessage_starttime_accepted` | discrepancy | passes |
-| TC_O_14 | Core | C | `displaymessage_endtime_accepted` | discrepancy | passes |
+| TC_O_13 | Core | C | `displaymessage_starttime_accepted` | passes | passes |
+| TC_O_14 | Core | C | `displaymessage_endtime_accepted` | passes | passes |
 | TC_O_17 | Core | C | `displaymessage_priority_notsupported` | passes | passes |
 | TC_O_18 | Core | C | `displaymessage_state_notsupported` | passes | passes |
 | TC_O_19 | Core | C | `displaymessage_format_notsupported` | passes | passes |
@@ -230,8 +232,8 @@ A case passes when all its stories pass.
 | --- | --- | --- | --- | --- | --- |
 | TC_A_07 | Advanced Security | M | `chargingstation_clientcertificate_accepted` | discrepancy | passes |
 | TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused` | passes | passes |
-| TC_A_11 | Advanced Security | M | `stationcertificate_renew_accepted` | fails | passes |
-| TC_A_14 | Advanced Security | M | `stationcertificate_renew_rejected` | fails | passes |
+| TC_A_11 | Advanced Security | M | `stationcertificate_renew_accepted` | passes | passes |
+| TC_A_14 | Advanced Security | M | `stationcertificate_renew_rejected` | passes | passes |
 
 In TC_A_11 and TC_A_14, CitrineOS accepts the SignCertificateRequest, but
 sends no CertificateSignedRequest within 60 seconds. The rig gives CitrineOS no
@@ -277,4 +279,4 @@ block K, and the engine supports them.
 | TC_K_48 | `externallimit_set_notified` | passes | passes |
 | TC_K_50 | `externallimit_cleared_idle` | passes | passes |
 | TC_K_51 | `externallimit_cleared_transaction` | passes | passes |
-| TC_K_52 | `externallimit_profile_reported` | passes | passes |
+| TC_K_52 | `externallimit_profile_reported` | discrepancy | passes |
