@@ -7,12 +7,15 @@ lists the tools you need, the commands to run and the rules of the project.
 ## What this repository is
 
 `ocpp-conformance` holds the conformance kit of the evcore OCPP engine: the
-test rig, the control adapters, the certification map and the discrepancy
-log. It holds nothing else:
+test rig, the control adapter of the engine, the certification map and the
+discrepancy log. It holds nothing else:
 
 - Stories belong to [Octane](https://github.com/evcorehq/octane). A story
   derives from the spec and never names a test case id (Octane ADR 0014).
   Do not write a story here.
+- The adapters of other CSMSs, and the package `control` that serves the control
+  contract, belong to
+  [octane-adapters](https://github.com/evcorehq/octane-adapters).
 - OCPP logic belongs to the engine pieces, such as
   [ocpp16](https://github.com/evcorehq/ocpp16). Do not implement a spec
   rule here.

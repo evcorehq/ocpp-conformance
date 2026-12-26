@@ -16,9 +16,6 @@ on:
     paths:
       - "rig/**"
       - "cmd/**"
-      - "citrineos/**"
-      - "engine/**"
-      - "control/**"
       - "peers/**"
       - "go.mod"
       - "go.sum"

@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocppapi/admin"
+	"github.com/evcorehq/octane-adapters/control"
 )
 
 // ErrConfig means a [Config] field is missing or wrong.

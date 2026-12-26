@@ -38,7 +38,10 @@ func TestRunServesAndStops(t *testing.T) {
 		"CONTROL_TOKEN":          "secret",
 	})
 
-	go func() { done <- run(ctx, settings, logger, ready) }()
+	go func() {
+		done <- run(ctx, settings, logger,
+			func(address string) { ready <- address })
+	}()
 
 	var addr string
 

@@ -18,6 +18,13 @@ with the section names of Conventional Changelog. The project follows
   without the four cipher suites failed both cases.
   CitrineOS v2.1.0 passes it.
 - The rig pins the Octane commit with `octane score` and that story.
+- **Breaking:** the packages `control` and `citrineos` and the program
+  `cmd/citrineos-adapter` are in
+  [octane-adapters](https://github.com/evcorehq/octane-adapters) now. Change the
+  import path to `github.com/evcorehq/octane-adapters`. The rig builds the
+  CitrineOS adapter from there, at the version in `go.mod`.
+- **Breaking:** the build argument of the `Dockerfile` is `PROGRAM`, with the
+  package of the program, in place of `ADAPTER`.
 - Smart Charging of OCPP 2.0.1: `certification-ocpp-2.0.1.md` has its 22 cases
   now, 213 in all, and four cases of external charging limits that do not count
   for the certificate. The engine passes all of them. All 593 stories of the

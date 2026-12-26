@@ -4,6 +4,8 @@ github.com/evcorehq/ocpp21types v1.1.0 h1:65X3fvgXSLsN9g2t6cgYwSJoukyTxDTpqkSwPT
 github.com/evcorehq/ocpp21types v1.1.0/go.mod h1:SKZA+Wh6Tg1ELixu9jKhFDfxkK0hBjoh+jJw0v4qFV8=
 github.com/evcorehq/ocppapi v0.0.0-20261226011518-ac9e8e896440 h1:HCRu0GtVoEGhthsC7nmIaLrBlLqd3zOYj10A2/5up3o=
 github.com/evcorehq/ocppapi v0.0.0-20261226011518-ac9e8e896440/go.mod h1:1chYwCc2Oi8VC7BRUBVit8Ic9rXG/20mwqNSIqnuav0=
+github.com/evcorehq/octane-adapters v0.0.0-20261226031636-52adbb6b5e70 h1:6y/K4WKrOXIgTX9MaikIXAfO9DwJh5Xfm//npdVHujw=
+github.com/evcorehq/octane-adapters v0.0.0-20261226031636-52adbb6b5e70/go.mod h1:mAttEkgdXLHebvk8LuTc9gENhfp/OgEFyTvlLL2Va8A=
 github.com/golang/protobuf v1.5.4 h1:i7eJL8qZTpSEXOPTxNKhASYpMn+8e5Q6AdndVa1dWek=
 github.com/golang/protobuf v1.5.4/go.mod h1:lnTiLA8Wa4RWRcIUkrtSVa5nRhsEGBg48fD6rSs7xps=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=

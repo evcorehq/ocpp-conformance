@@ -36,7 +36,6 @@ on:
       - "rig/**"
       - "cmd/**"
       - "engine/**"
-      - "control/**"
       - "peers/**"
       - "go.mod"
       - "go.sum"

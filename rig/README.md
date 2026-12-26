@@ -114,11 +114,13 @@ default stories need no control adapter and no seed data.
 [octane.yml](octane.yml) sets every parameter that Octane's OCPP 1.6
 stories declare, so any of them can run through the rig.
 
-The control adapter (`cmd/citrineos-adapter`) serves Octane's control
-contract (Octane ADR 0021) for the stories that need an operator step. It
-uses only CitrineOS's public APIs: the REST API and the GraphQL API. The
-[package documentation](../citrineos/doc.go) lists the CitrineOS call
-behind each contract operation.
+The control adapter comes from
+[octane-adapters](https://github.com/evcorehq/octane-adapters), at the version
+in `go.mod`. It serves Octane's control contract (Octane ADR 0021) for the
+stories that need an operator step. It uses only CitrineOS's public APIs: the
+REST API and the GraphQL API. The
+[package documentation](https://github.com/evcorehq/octane-adapters/blob/main/citrineos/doc.go)
+lists the CitrineOS call behind each contract operation.
 
 CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow,
 CancelReservation, InstallCertificate, DeleteCertificate, GetLog,

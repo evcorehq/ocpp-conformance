@@ -10,9 +10,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp-conformance/engine"
 	"github.com/evcorehq/ocpp16types"
+	"github.com/evcorehq/octane-adapters/control"
 )
 
 const (
