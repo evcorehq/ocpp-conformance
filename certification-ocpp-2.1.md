@@ -31,24 +31,20 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 | DER Control | 2 | 0 | 2 |
 | All | 178 | 136 | 314 |
 
-The engine results come from runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
-`18f4ab58fdddde72` and `18f4ab4c2d6df062`.
-The CitrineOS results come from runs `18f4a972b0c572c1`, `18f4a97a4e27a124`,
-`18f4ab42fc8f8966` and `18f4ab4325d0f5c6`.
-A case passes when all its stories pass.
+The engine results come from runs `18f4b5d87f189bfc`,
+`18f4b5e19472a7f8`, `18f4b5e107bf429a`, `18f4b5dc4b9e7435`,
+`18f4b5e1d724e7bf` and `18f4b5e72a48f21e`.
+The CitrineOS results come from runs `18f4b5b18a2d3663`,
+`18f4b5b090fce77c`, `18f4b5b47f32e5e5`, `18f4b5b1cfaf6a2d`,
+`18f4b5b6de78ffcb` and `18f4b5bb1e4f7aac`.
+A case passes when all its stories pass in all these runs.
 
-In TC_A_11, TC_A_14 and TC_A_111, CitrineOS accepts the
-SignCertificateRequest, but sends no certificate: the rig gives it no
-certificate authority.
+In the cases that fail, CitrineOS does not break the spec:
 
-In the other cases that fail, CitrineOS does not break the spec:
-
-- TC_C_50, TC_C_52, TC_M_26, TC_M_28, TC_M_100 and TC_A_12: the rig gives it
-  no certificate provider for ISO 15118.
+- TC_C_52, TC_M_26, TC_M_28, TC_M_100 and TC_A_12: the rig gives it no
+  certificate provider for ISO 15118.
 - TC_C_108: it asks the public VAT service of the European Union, and the
   number of the story is not a real one.
-- TC_D_02: a transaction of an earlier story was still open, so its
-  CostUpdatedRequest came first.
 
 ## Core
 
@@ -78,7 +74,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_B_26 | C | `evse_reset_onidle_scheduled@2.1` | passes | passes |
 | TC_B_27 | C | `evse_reset_immediate_accepted@2.1` | passes | passes |
 | TC_B_30 | C | `chargingstation_boot_messages_refused@2.1` | passes | passes |
-| TC_B_31 | C | `chargingstation_boot_triggered@2.1` | discrepancy | passes |
+| TC_B_31 | C | `chargingstation_boot_triggered@2.1` | passes | passes |
 | TC_B_42 | M | `networkprofile_set_accepted@2.1` | passes | passes |
 | TC_B_44 | M | `networkprofile_set_failed@2.1` | passes | passes |
 | TC_B_58 | M | `chargingstation_subprotocol_negotiated_ocpp21` | passes | passes |
@@ -113,7 +109,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_C_132 | C | `payment_qrcode_incomplete` | no endpoint | passes |
 | TC_C_133 | C | `payment_qrcode_expired` | no endpoint | passes |
 | TC_D_01 | C | `localauthlist_full_accepted_ocpp21` | passes | passes |
-| TC_D_02 | C | `localauthlist_differential_accepted_ocpp21` | fails | passes |
+| TC_D_02 | C | `localauthlist_differential_accepted_ocpp21` | passes | passes |
 | TC_D_03 | C | `localauthlist_differential_removed_ocpp21` | passes | passes |
 | TC_D_04 | C | `localauthlist_full_empty_ocpp21` | passes | passes |
 | TC_D_08 | C | `localauthlist_version_accepted@2.1` | passes | passes |
@@ -263,7 +259,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_N_105 | C | `eventstream_periodic_accepted` | discrepancy | passes |
 | TC_N_107 | C | `eventstream_list_accepted` | no endpoint | passes |
 | TC_O_01 | C | `displaymessage_set_accepted@2.1` | passes | passes |
-| TC_O_02 | C | `displaymessage_get_all@2.1` | passes | passes |
+| TC_O_02 | C | `displaymessage_get_all@2.1` | discrepancy | passes |
 | TC_O_03 | C | `displaymessage_get_none@2.1` | passes | passes |
 | TC_O_04 | C | `displaymessage_clear_accepted@2.1` | passes | passes |
 | TC_O_05 | C | `displaymessage_clear_unknown@2.1` | passes | passes |
@@ -294,9 +290,9 @@ In the other cases that fail, CitrineOS does not break the spec:
 | --- | --- | --- | --- | --- |
 | TC_A_07 | M | `chargingstation_clientcertificate_accepted@2.1` | discrepancy | passes |
 | TC_A_08 | M | `chargingstation_clientcertificate_refused@2.1` | passes | passes |
-| TC_A_11 | M | `stationcertificate_renew_accepted@2.1` | fails | passes |
-| TC_A_14 | M | `stationcertificate_renew_rejected@2.1` | fails | passes |
-| TC_A_111 | M | `stationcertificate_renew_requestid` | fails | passes |
+| TC_A_11 | M | `stationcertificate_renew_accepted@2.1` | passes | passes |
+| TC_A_14 | M | `stationcertificate_renew_rejected@2.1` | passes | passes |
+| TC_A_111 | M | `stationcertificate_renew_requestid` | passes | passes |
 
 ## Smart Charging
 
@@ -326,7 +322,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_K_48 | C | `externallimit_set_notified@2.1` | passes | passes |
 | TC_K_50 | C | `externallimit_cleared_idle@2.1` | passes | passes |
 | TC_K_51 | C | `externallimit_cleared_transaction@2.1` | passes | passes |
-| TC_K_52 | C | `externallimit_profile_reported@2.1` | passes | passes |
+| TC_K_52 | C | `externallimit_profile_reported@2.1` | discrepancy | passes |
 | TC_K_60 | M | `chargingprofile_transaction_accepted@2.1` | discrepancy | passes |
 | TC_K_70 | M | `chargingprofile_multiple_accepted@2.1` | discrepancy | passes |
 | TC_K_100 | M | `chargingprofile_offline_invalid` | discrepancy | passes |
@@ -346,12 +342,12 @@ In the other cases that fail, CitrineOS does not break the spec:
 | --- | --- | --- | --- | --- |
 | TC_A_12 | M | `v2gcertificate_renew_accepted` | fails | passes |
 | TC_A_112 | M | `v2g20certificate_renew_accepted` | discrepancy | passes |
-| TC_C_50 | M | `contract_hashdata_accepted` | fails | passes |
+| TC_C_50 | M | `contract_hashdata_accepted` | discrepancy | passes |
 | TC_C_51 | M | `contract_revoked_refused` | passes | passes |
 | TC_C_52 | M | `contract_certificate_accepted` | fails | passes |
-| TC_K_53 | M | `evneeds_schedule_accepted` | discrepancy | passes |
+| TC_K_53 | M | `evneeds_schedule_accepted` | passes | passes |
 | TC_K_55 | M | `evschedule_exceeding_renegotiated` | discrepancy | passes |
-| TC_K_57 | M | `evneeds_renegotiated_ev` | discrepancy | passes |
+| TC_K_57 | M | `evneeds_renegotiated_ev` | passes | passes |
 | TC_K_58 | M | `evschedule_renegotiated_csms` | discrepancy | passes |
 | TC_K_59 | M | `evneeds_renegotiated_again` | discrepancy | passes |
 | TC_K_113 | M | `evschedule_renegotiated_csms_iso20` | no endpoint | passes |
