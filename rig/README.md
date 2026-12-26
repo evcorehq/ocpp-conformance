@@ -172,10 +172,17 @@ hits the first BootNotification of many stories. The stations therefore reach
 CitrineOS through a proxy (`cmd/latency`) that delays what they send by 100 ms,
 as a mobile network does.
 
-On 26 December 2026 Octane proved each mandatory case of both certificates, so
-`octane score` agrees with the official certificate. TC_A_04 and TC_A_07 need a
-second port, because CitrineOS takes one certificate for each port (D-005 in
+On 26 December 2026 Octane proved each mandatory case of the Core certificate, and
+three of the four of Advanced Security. TC_A_04 and TC_A_07 need a second port,
+because CitrineOS takes one certificate for each port (D-005 in
 [discrepancies.md](../discrepancies.md)).
+
+The fourth is TC_A_08, a station with an invalid certificate. The test case names
+three kinds: an unknown certificate, an expired one, and one whose commonName is
+not the serial number of the station. This version refuses the first two and
+accepts the third. Its source has no check of the commonName, which A00.FR.405
+wants. The test case can run with each kind, but the certificate does not say
+which kinds the laboratory used. CitrineOS v2.1.0 refuses all three.
 
 ## In CI
 
