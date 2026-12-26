@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/evcorehq/ocpp16types v1.2.0
 	github.com/evcorehq/ocpp21types v1.1.0
-	github.com/evcorehq/ocppapi v0.0.0-20261225212832-6e40b62effae
+	github.com/evcorehq/ocppapi v0.0.0-20261226011518-ac9e8e896440
 	golang.org/x/crypto v0.61.0
 	google.golang.org/grpc v1.86.0
 )
