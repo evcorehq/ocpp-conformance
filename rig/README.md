@@ -162,6 +162,12 @@ hits the first BootNotification of many stories. The stations therefore reach
 CitrineOS through a proxy (`cmd/latency`) that delays what they send by 100 ms,
 as a mobile network does.
 
+On 26 December 2026 Octane proved 103 of the 104 mandatory Core cases and 3 of
+the 4 mandatory Advanced Security cases. The two missing cases are TC_A_04 and
+TC_A_07. They need four cipher suites, and CitrineOS offers one certificate for
+each port (D-005 in [discrepancies.md](../discrepancies.md)). Apart from these
+two, `octane score` agrees with the certificate.
+
 ## In CI
 
 The workflow
