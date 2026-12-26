@@ -265,3 +265,6 @@ System. They stay useful as building blocks or as spec checks.
    [discrepancies.md](discrepancies.md), and set that column to
    "discrepancy".
 7. Update the Summary only when the source changes.
+8. Run `scripts/certificates.sh > certificates.json`. That file gives
+   `octane score --certificates` the cases of each certificate and their
+   stories. A script test fails when it does not follow the maps.

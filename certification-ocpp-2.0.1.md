@@ -40,7 +40,7 @@ A case passes when all its stories pass.
 | TC_A_02 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
 | TC_A_03 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
 | TC_A_04 | Core | M | `chargingstation_tls_accepted` | discrepancy | passes |
-| TC_A_06 | Core | M | `chargingstation_tls_accepted` | discrepancy | passes |
+| TC_A_06 | Core | M | `chargingstation_tls_version_refused` | passes | passes |
 | TC_A_09 | Core | M | `basicauthpassword_update_accepted` | passes | passes |
 | TC_A_10 | Core | M | `basicauthpassword_update_rejected` | passes | passes |
 | TC_A_19 | Core | C | `securityprofile_upgrade_accepted` | discrepancy | passes |

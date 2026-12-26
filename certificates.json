@@ -1,0 +1,4269 @@
+{
+  "certificates": [
+    {
+      "ocppVersion": "1.6",
+      "name": "Core",
+      "cases": [
+        {
+          "id": "TC_001",
+          "mandatory": true,
+          "stories": [
+            "boot_sequence_accepted"
+          ]
+        },
+        {
+          "id": "TC_003",
+          "mandatory": true,
+          "stories": [
+            "transaction_pluginfirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_004_1",
+          "mandatory": true,
+          "stories": [
+            "transaction_identificationfirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_004_2",
+          "mandatory": true,
+          "stories": [
+            "transaction_identificationfirst_connection_timeout_available"
+          ]
+        },
+        {
+          "id": "TC_005_1",
+          "mandatory": true,
+          "stories": [
+            "transaction_evside_disconnect_true_true"
+          ]
+        },
+        {
+          "id": "TC_007",
+          "mandatory": true,
+          "stories": [
+            "transaction_cachedidtag_accepted"
+          ]
+        },
+        {
+          "id": "TC_061",
+          "mandatory": true,
+          "stories": [
+            "cache_clear_accepted"
+          ]
+        },
+        {
+          "id": "TC_010",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestart_pluginfirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_011_1",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestart_remotefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_011_2",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestart_connection_timeout_available"
+          ]
+        },
+        {
+          "id": "TC_012",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestop_accepted"
+          ]
+        },
+        {
+          "id": "TC_013",
+          "mandatory": true,
+          "stories": [
+            "station_reset_hard_accepted"
+          ]
+        },
+        {
+          "id": "TC_014",
+          "mandatory": true,
+          "stories": [
+            "station_reset_soft_accepted"
+          ]
+        },
+        {
+          "id": "TC_017_1",
+          "mandatory": true,
+          "stories": [
+            "connector_unlock_accepted"
+          ]
+        },
+        {
+          "id": "TC_017_2",
+          "mandatory": true,
+          "stories": [
+            "connector_unlock_notsupported"
+          ]
+        },
+        {
+          "id": "TC_019_1",
+          "mandatory": true,
+          "stories": [
+            "configuration_get_accepted"
+          ]
+        },
+        {
+          "id": "TC_019_2",
+          "mandatory": true,
+          "stories": [
+            "configuration_getkey_accepted"
+          ]
+        },
+        {
+          "id": "TC_021",
+          "mandatory": true,
+          "stories": [
+            "configuration_change_accepted"
+          ]
+        },
+        {
+          "id": "TC_023_1",
+          "mandatory": true,
+          "stories": [
+            "authorize_idtag_invalid"
+          ]
+        },
+        {
+          "id": "TC_023_2",
+          "mandatory": true,
+          "stories": [
+            "authorize_idtag_expired"
+          ]
+        },
+        {
+          "id": "TC_023_3",
+          "mandatory": true,
+          "stories": [
+            "authorize_idtag_blocked"
+          ]
+        },
+        {
+          "id": "TC_024",
+          "mandatory": true,
+          "stories": [
+            "connector_lock_faulted"
+          ]
+        },
+        {
+          "id": "TC_043_1",
+          "mandatory": false,
+          "stories": [
+            "locallist_full_notsupported"
+          ]
+        },
+        {
+          "id": "TC_042_1",
+          "mandatory": false,
+          "stories": [
+            "locallist_version_notsupported"
+          ]
+        },
+        {
+          "id": "TC_026",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestart_rejected"
+          ]
+        },
+        {
+          "id": "TC_028",
+          "mandatory": false,
+          "stories": [
+            "transaction_remotestop_rejected"
+          ]
+        },
+        {
+          "id": "TC_030",
+          "mandatory": true,
+          "stories": [
+            "connector_unlock_failed"
+          ]
+        },
+        {
+          "id": "TC_031",
+          "mandatory": false,
+          "stories": [
+            "connector_unlock_unknown"
+          ]
+        },
+        {
+          "id": "TC_032_1",
+          "mandatory": true,
+          "stories": [
+            "transaction_powerloss_stopped"
+          ]
+        },
+        {
+          "id": "TC_037_1",
+          "mandatory": true,
+          "stories": [
+            "transaction_offlinestart_accepted"
+          ]
+        },
+        {
+          "id": "TC_037_3",
+          "mandatory": true,
+          "stories": [
+            "transaction_offlinestart_deauthorized"
+          ]
+        },
+        {
+          "id": "TC_039",
+          "mandatory": true,
+          "stories": [
+            "transaction_offline_accepted"
+          ]
+        },
+        {
+          "id": "TC_040_1",
+          "mandatory": false,
+          "stories": [
+            "configuration_change_notsupported"
+          ]
+        },
+        {
+          "id": "TC_040_2",
+          "mandatory": false,
+          "stories": [
+            "configuration_change_rejected"
+          ]
+        },
+        {
+          "id": "TC_045_1",
+          "mandatory": true,
+          "stories": [
+            "diagnostics_upload_accepted"
+          ]
+        },
+        {
+          "id": "TC_045_2",
+          "mandatory": false,
+          "stories": [
+            "diagnostics_upload_failed"
+          ]
+        },
+        {
+          "id": "TC_054",
+          "mandatory": true,
+          "stories": [
+            "trigger_message_accepted"
+          ]
+        },
+        {
+          "id": "TC_055",
+          "mandatory": false,
+          "stories": [
+            "trigger_message_rejected"
+          ]
+        },
+        {
+          "id": "TC_073",
+          "mandatory": true,
+          "stories": [
+            "station_password_update_accepted"
+          ]
+        },
+        {
+          "id": "TC_075_1",
+          "mandatory": true,
+          "stories": [
+            "certificate_install_manufacturer_accepted"
+          ]
+        },
+        {
+          "id": "TC_075_2",
+          "mandatory": true,
+          "stories": [
+            "certificate_install_centralsystem_accepted"
+          ]
+        },
+        {
+          "id": "TC_076",
+          "mandatory": true,
+          "stories": [
+            "certificate_delete_accepted"
+          ]
+        },
+        {
+          "id": "TC_078",
+          "mandatory": true,
+          "stories": [
+            "certificate_install_rejected"
+          ]
+        },
+        {
+          "id": "TC_079",
+          "mandatory": true,
+          "stories": [
+            "log_security_upload_accepted"
+          ]
+        },
+        {
+          "id": "TC_080",
+          "mandatory": true,
+          "stories": [
+            "firmware_signed_update_accepted"
+          ]
+        },
+        {
+          "id": "TC_081",
+          "mandatory": true,
+          "stories": [
+            "firmware_signed_update_signature_invalid"
+          ]
+        },
+        {
+          "id": "TC_083",
+          "mandatory": false,
+          "stories": [
+            "station_securityprofile_upgrade_accepted"
+          ]
+        },
+        {
+          "id": "TC_085",
+          "mandatory": true,
+          "stories": [
+            "station_basicauth_accepted"
+          ]
+        },
+        {
+          "id": "TC_086",
+          "mandatory": true,
+          "stories": [
+            "station_tls_accepted"
+          ]
+        },
+        {
+          "id": "TC_088",
+          "mandatory": true,
+          "stories": [
+            "station_subprotocol_negotiated"
+          ]
+        },
+        {
+          "id": "TC_064",
+          "mandatory": true,
+          "stories": [
+            "datatransfer_vendor_unknown"
+          ]
+        },
+        {
+          "id": "TC_042_2",
+          "mandatory": true,
+          "stories": [
+            "locallist_version_empty"
+          ]
+        },
+        {
+          "id": "TC_043_3",
+          "mandatory": true,
+          "stories": [
+            "locallist_full_failed"
+          ]
+        },
+        {
+          "id": "TC_043_4",
+          "mandatory": true,
+          "stories": [
+            "locallist_full_accepted"
+          ]
+        },
+        {
+          "id": "TC_043_5",
+          "mandatory": true,
+          "stories": [
+            "locallist_differential_accepted"
+          ]
+        },
+        {
+          "id": "TC_046",
+          "mandatory": true,
+          "stories": [
+            "transaction_reservation_accepted"
+          ]
+        },
+        {
+          "id": "TC_047",
+          "mandatory": true,
+          "stories": [
+            "connector_reservation_expired"
+          ]
+        },
+        {
+          "id": "TC_048_2",
+          "mandatory": false,
+          "stories": [
+            "connector_reservation_occupied"
+          ]
+        },
+        {
+          "id": "TC_048_3",
+          "mandatory": false,
+          "stories": [
+            "connector_reservation_unavailable"
+          ]
+        },
+        {
+          "id": "TC_048_4",
+          "mandatory": true,
+          "stories": [
+            "connector_reservation_rejected"
+          ]
+        },
+        {
+          "id": "TC_049",
+          "mandatory": true,
+          "stories": [
+            "station_reservation_accepted"
+          ]
+        },
+        {
+          "id": "TC_051",
+          "mandatory": true,
+          "stories": [
+            "connector_cancelreservation_accepted"
+          ]
+        },
+        {
+          "id": "TC_052",
+          "mandatory": false,
+          "stories": [
+            "connector_cancelreservation_rejected"
+          ]
+        },
+        {
+          "id": "TC_053",
+          "mandatory": false,
+          "stories": [
+            "transaction_reservation_parentidtag_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "1.6",
+      "name": "Smart Charging",
+      "cases": [
+        {
+          "id": "TC_056",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_accepted"
+          ]
+        },
+        {
+          "id": "TC_057",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_tx_accepted"
+          ]
+        },
+        {
+          "id": "TC_066",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_composite_accepted"
+          ]
+        },
+        {
+          "id": "TC_067",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_accepted"
+          ]
+        },
+        {
+          "id": "TC_059",
+          "mandatory": true,
+          "stories": [
+            "transaction_remotestart_chargingprofile_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "1.6",
+      "name": "Advanced Security",
+      "cases": [
+        {
+          "id": "TC_074",
+          "mandatory": true,
+          "stories": [
+            "certificate_renew_accepted"
+          ]
+        },
+        {
+          "id": "TC_077",
+          "mandatory": true,
+          "stories": [
+            "certificate_renew_rejected"
+          ]
+        },
+        {
+          "id": "TC_087",
+          "mandatory": true,
+          "stories": [
+            "station_clientcertificate_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.0.1",
+      "name": "Core",
+      "cases": [
+        {
+          "id": "TC_A_01",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_02",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_03",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_04",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_tls_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_06",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_tls_version_refused"
+          ]
+        },
+        {
+          "id": "TC_A_09",
+          "mandatory": true,
+          "stories": [
+            "basicauthpassword_update_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_10",
+          "mandatory": true,
+          "stories": [
+            "basicauthpassword_update_rejected"
+          ]
+        },
+        {
+          "id": "TC_A_19",
+          "mandatory": false,
+          "stories": [
+            "securityprofile_upgrade_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_01",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_boot_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_02",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_pending"
+          ]
+        },
+        {
+          "id": "TC_B_06",
+          "mandatory": true,
+          "stories": [
+            "variables_get_single_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_07",
+          "mandatory": false,
+          "stories": [
+            "variables_get_multiple_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_09",
+          "mandatory": true,
+          "stories": [
+            "variables_set_single_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_10",
+          "mandatory": false,
+          "stories": [
+            "variables_set_multiple_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_12",
+          "mandatory": false,
+          "stories": [
+            "basereport_configuration_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_13",
+          "mandatory": false,
+          "stories": [
+            "basereport_full_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_18",
+          "mandatory": false,
+          "stories": [
+            "customreport_component_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_20",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_onidle_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_21",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_onidle_scheduled"
+          ]
+        },
+        {
+          "id": "TC_B_22",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_immediate_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_25",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_onidle_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_26",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_onidle_scheduled"
+          ]
+        },
+        {
+          "id": "TC_B_27",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_immediate_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_30",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_messages_refused"
+          ]
+        },
+        {
+          "id": "TC_B_31",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_triggered"
+          ]
+        },
+        {
+          "id": "TC_B_42",
+          "mandatory": true,
+          "stories": [
+            "networkprofile_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_B_44",
+          "mandatory": true,
+          "stories": [
+            "networkprofile_set_failed"
+          ]
+        },
+        {
+          "id": "TC_B_58",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_subprotocol_negotiated"
+          ]
+        },
+        {
+          "id": "TC_C_02",
+          "mandatory": true,
+          "stories": [
+            "idtoken_unknown_refused"
+          ]
+        },
+        {
+          "id": "TC_C_06",
+          "mandatory": true,
+          "stories": [
+            "idtoken_blocked_refused"
+          ]
+        },
+        {
+          "id": "TC_C_07",
+          "mandatory": true,
+          "stories": [
+            "idtoken_expired_refused"
+          ]
+        },
+        {
+          "id": "TC_C_08",
+          "mandatory": true,
+          "stories": [
+            "transaction_cachedtoken_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_20",
+          "mandatory": true,
+          "stories": [
+            "transaction_cachedtoken_refused"
+          ]
+        },
+        {
+          "id": "TC_C_37",
+          "mandatory": true,
+          "stories": [
+            "authorizationcache_clear_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_38",
+          "mandatory": true,
+          "stories": [
+            "authorizationcache_clear_rejected"
+          ]
+        },
+        {
+          "id": "TC_C_39",
+          "mandatory": true,
+          "stories": [
+            "idtoken_group_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_40",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_group_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_43",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_group_confirmed"
+          ]
+        },
+        {
+          "id": "TC_C_47",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_all_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_48",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_one_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_49",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_all_accepted"
+          ]
+        },
+        {
+          "id": "TC_D_01",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_full_accepted"
+          ]
+        },
+        {
+          "id": "TC_D_02",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_differential_accepted"
+          ]
+        },
+        {
+          "id": "TC_D_03",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_differential_removed"
+          ]
+        },
+        {
+          "id": "TC_D_04",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_full_empty"
+          ]
+        },
+        {
+          "id": "TC_D_08",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_version_accepted"
+          ]
+        },
+        {
+          "id": "TC_D_09",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_version_none"
+          ]
+        },
+        {
+          "id": "TC_E_01",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_powerpathclosed"
+          ]
+        },
+        {
+          "id": "TC_E_02",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_energytransfer"
+          ]
+        },
+        {
+          "id": "TC_E_03",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_E_04",
+          "mandatory": true,
+          "stories": [
+            "transaction_tokenfirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_E_07",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_local"
+          ]
+        },
+        {
+          "id": "TC_E_08",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_energytransfer"
+          ]
+        },
+        {
+          "id": "TC_E_09",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_E_10",
+          "mandatory": true,
+          "stories": [
+            "transaction_tokenfirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_E_11",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_datasigned"
+          ]
+        },
+        {
+          "id": "TC_E_12",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_parkingbay"
+          ]
+        },
+        {
+          "id": "TC_E_14",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_E_15",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_local"
+          ]
+        },
+        {
+          "id": "TC_E_16",
+          "mandatory": true,
+          "stories": [
+            "transaction_deauthorized_token"
+          ]
+        },
+        {
+          "id": "TC_E_17",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_evdisconnected"
+          ]
+        },
+        {
+          "id": "TC_E_19",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_parkingbay"
+          ]
+        },
+        {
+          "id": "TC_E_20",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_evdisconnected"
+          ]
+        },
+        {
+          "id": "TC_E_21",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_remote"
+          ]
+        },
+        {
+          "id": "TC_E_22",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_byev"
+          ]
+        },
+        {
+          "id": "TC_E_26",
+          "mandatory": true,
+          "stories": [
+            "transaction_evside_reconnected"
+          ]
+        },
+        {
+          "id": "TC_E_29",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ongoing_queued"
+          ]
+        },
+        {
+          "id": "TC_E_30",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ongoing_empty"
+          ]
+        },
+        {
+          "id": "TC_E_31",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ended_queued"
+          ]
+        },
+        {
+          "id": "TC_E_33",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_station_queued"
+          ]
+        },
+        {
+          "id": "TC_E_34",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_station_empty"
+          ]
+        },
+        {
+          "id": "TC_E_38",
+          "mandatory": true,
+          "stories": [
+            "transaction_ev_notready"
+          ]
+        },
+        {
+          "id": "TC_E_39",
+          "mandatory": true,
+          "stories": [
+            "transaction_deauthorized_timeout"
+          ]
+        },
+        {
+          "id": "TC_E_53",
+          "mandatory": true,
+          "stories": [
+            "transaction_sequence_restarted"
+          ]
+        },
+        {
+          "id": "TC_F_01",
+          "mandatory": true,
+          "stories": [
+            "remotestart_cablefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_F_02",
+          "mandatory": true,
+          "stories": [
+            "remotestart_authorize_accepted"
+          ]
+        },
+        {
+          "id": "TC_F_03",
+          "mandatory": true,
+          "stories": [
+            "remotestart_remotefirst_accepted"
+          ]
+        },
+        {
+          "id": "TC_F_04",
+          "mandatory": true,
+          "stories": [
+            "remotestart_cable_timeout"
+          ]
+        },
+        {
+          "id": "TC_F_06",
+          "mandatory": false,
+          "stories": [
+            "connector_unlock_unlocked"
+          ]
+        },
+        {
+          "id": "TC_F_11",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_metervalues_evse"
+          ]
+        },
+        {
+          "id": "TC_F_12",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_metervalues_station"
+          ]
+        },
+        {
+          "id": "TC_F_13",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_transactionevent_evse"
+          ]
+        },
+        {
+          "id": "TC_F_14",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_transactionevent_station"
+          ]
+        },
+        {
+          "id": "TC_F_15",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_logstatus_idle"
+          ]
+        },
+        {
+          "id": "TC_F_18",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_firmwarestatus_idle"
+          ]
+        },
+        {
+          "id": "TC_F_20",
+          "mandatory": true,
+          "stories": [
+            "triggermessage_heartbeat_accepted"
+          ]
+        },
+        {
+          "id": "TC_F_23",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_statusnotification_available"
+          ]
+        },
+        {
+          "id": "TC_F_24",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_statusnotification_occupied"
+          ]
+        },
+        {
+          "id": "TC_F_27",
+          "mandatory": true,
+          "stories": [
+            "triggermessage_unsupported_notimplemented"
+          ]
+        },
+        {
+          "id": "TC_G_03",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_inoperative"
+          ]
+        },
+        {
+          "id": "TC_G_04",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_operative"
+          ]
+        },
+        {
+          "id": "TC_G_05",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_inoperative"
+          ]
+        },
+        {
+          "id": "TC_G_06",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_operative"
+          ]
+        },
+        {
+          "id": "TC_G_07",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_inoperative"
+          ]
+        },
+        {
+          "id": "TC_G_08",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_operative"
+          ]
+        },
+        {
+          "id": "TC_G_11",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_scheduled"
+          ]
+        },
+        {
+          "id": "TC_G_14",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_scheduled"
+          ]
+        },
+        {
+          "id": "TC_G_17",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_scheduled"
+          ]
+        },
+        {
+          "id": "TC_G_20",
+          "mandatory": true,
+          "stories": [
+            "connector_lock_problem"
+          ]
+        },
+        {
+          "id": "TC_H_01",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_accepted"
+          ]
+        },
+        {
+          "id": "TC_H_07",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_expired"
+          ]
+        },
+        {
+          "id": "TC_H_08",
+          "mandatory": false,
+          "stories": [
+            "reservation_station_accepted"
+          ]
+        },
+        {
+          "id": "TC_H_14",
+          "mandatory": false,
+          "stories": [
+            "reservation_station_full"
+          ]
+        },
+        {
+          "id": "TC_H_15",
+          "mandatory": false,
+          "stories": [
+            "reservation_connectortype_accepted"
+          ]
+        },
+        {
+          "id": "TC_H_17",
+          "mandatory": false,
+          "stories": [
+            "reservation_cancel_accepted"
+          ]
+        },
+        {
+          "id": "TC_H_19",
+          "mandatory": false,
+          "stories": [
+            "reservation_group_accepted"
+          ]
+        },
+        {
+          "id": "TC_H_20",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_removed"
+          ]
+        },
+        {
+          "id": "TC_H_22",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_rejected"
+          ]
+        },
+        {
+          "id": "TC_I_01",
+          "mandatory": false,
+          "stories": [
+            "cost_running_updated"
+          ]
+        },
+        {
+          "id": "TC_I_02",
+          "mandatory": false,
+          "stories": [
+            "cost_total_accepted"
+          ]
+        },
+        {
+          "id": "TC_J_01",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_idle"
+          ]
+        },
+        {
+          "id": "TC_J_02",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_transaction"
+          ]
+        },
+        {
+          "id": "TC_J_03",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_ended"
+          ]
+        },
+        {
+          "id": "TC_J_04",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_ended_signed"
+          ]
+        },
+        {
+          "id": "TC_J_07",
+          "mandatory": true,
+          "stories": [
+            "metervalues_start_evseknown"
+          ]
+        },
+        {
+          "id": "TC_J_08",
+          "mandatory": true,
+          "stories": [
+            "metervalues_start_evseunknown"
+          ]
+        },
+        {
+          "id": "TC_J_09",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_updated"
+          ]
+        },
+        {
+          "id": "TC_J_10",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_ended"
+          ]
+        },
+        {
+          "id": "TC_J_11",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_ended_signed"
+          ]
+        },
+        {
+          "id": "TC_L_01",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_installed_accepted"
+          ]
+        },
+        {
+          "id": "TC_L_02",
+          "mandatory": false,
+          "stories": [
+            "firmwareupdate_install_scheduled"
+          ]
+        },
+        {
+          "id": "TC_L_03",
+          "mandatory": false,
+          "stories": [
+            "firmwareupdate_download_scheduled"
+          ]
+        },
+        {
+          "id": "TC_L_04",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_certificate_revoked"
+          ]
+        },
+        {
+          "id": "TC_L_05",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_certificate_invalid"
+          ]
+        },
+        {
+          "id": "TC_L_06",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_signature_invalid"
+          ]
+        },
+        {
+          "id": "TC_L_07",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_download_failed"
+          ]
+        },
+        {
+          "id": "TC_L_08",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_verification_failed"
+          ]
+        },
+        {
+          "id": "TC_L_09",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_installation_failed"
+          ]
+        },
+        {
+          "id": "TC_L_10",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_replaced_accepted"
+          ]
+        },
+        {
+          "id": "TC_L_11",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_replaced_rejected"
+          ]
+        },
+        {
+          "id": "TC_L_13",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_transaction_scheduled"
+          ]
+        },
+        {
+          "id": "TC_M_01",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_csmsroot"
+          ]
+        },
+        {
+          "id": "TC_M_02",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_manufacturerroot"
+          ]
+        },
+        {
+          "id": "TC_M_05",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_failed"
+          ]
+        },
+        {
+          "id": "TC_M_13",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_manufacturerroot"
+          ]
+        },
+        {
+          "id": "TC_M_18",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_all"
+          ]
+        },
+        {
+          "id": "TC_M_19",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_notfound"
+          ]
+        },
+        {
+          "id": "TC_M_20",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_delete_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_21",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_delete_failed"
+          ]
+        },
+        {
+          "id": "TC_N_01",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criteria_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_02",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_component_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_03",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criteriacomponent_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_05",
+          "mandatory": false,
+          "stories": [
+            "monitoringbase_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_08",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_16",
+          "mandatory": false,
+          "stories": [
+            "monitoringlevel_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_17",
+          "mandatory": false,
+          "stories": [
+            "monitoringlevel_set_rejected"
+          ]
+        },
+        {
+          "id": "TC_N_18",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_clear_split"
+          ]
+        },
+        {
+          "id": "TC_N_21",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_hardwired_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_24",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_periodic_repeated"
+          ]
+        },
+        {
+          "id": "TC_N_25",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_uploaded"
+          ]
+        },
+        {
+          "id": "TC_N_27",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_28",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_empty"
+          ]
+        },
+        {
+          "id": "TC_N_29",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_rejected"
+          ]
+        },
+        {
+          "id": "TC_N_30",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clearreport_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_31",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clearreport_empty"
+          ]
+        },
+        {
+          "id": "TC_N_32",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clear_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_34",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_rejected"
+          ]
+        },
+        {
+          "id": "TC_N_35",
+          "mandatory": true,
+          "stories": [
+            "log_security_uploaded"
+          ]
+        },
+        {
+          "id": "TC_N_36",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_replaced"
+          ]
+        },
+        {
+          "id": "TC_N_44",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_clear_rejected"
+          ]
+        },
+        {
+          "id": "TC_N_46",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_clear_localauthlist"
+          ]
+        },
+        {
+          "id": "TC_N_47",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_all_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_49",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_threshold_cleared"
+          ]
+        },
+        {
+          "id": "TC_N_50",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_periodic_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_60",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criterialist_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_62",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_identifier_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_01",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_02",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_all"
+          ]
+        },
+        {
+          "id": "TC_O_03",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_none"
+          ]
+        },
+        {
+          "id": "TC_O_04",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_clear_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_05",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_clear_unknown"
+          ]
+        },
+        {
+          "id": "TC_O_06",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_07",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_id"
+          ]
+        },
+        {
+          "id": "TC_O_08",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_priority"
+          ]
+        },
+        {
+          "id": "TC_O_09",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_state"
+          ]
+        },
+        {
+          "id": "TC_O_10",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_unknown"
+          ]
+        },
+        {
+          "id": "TC_O_12",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_replace_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_13",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_starttime_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_14",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_endtime_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_17",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_priority_notsupported"
+          ]
+        },
+        {
+          "id": "TC_O_18",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_state_notsupported"
+          ]
+        },
+        {
+          "id": "TC_O_19",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_format_notsupported"
+          ]
+        },
+        {
+          "id": "TC_O_26",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_set_rejected"
+          ]
+        },
+        {
+          "id": "TC_O_27",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_starttime"
+          ]
+        },
+        {
+          "id": "TC_O_28",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_endtime"
+          ]
+        },
+        {
+          "id": "TC_P_02",
+          "mandatory": true,
+          "stories": [
+            "datatransfer_vendor_refused"
+          ]
+        },
+        {
+          "id": "TC_P_03",
+          "mandatory": true,
+          "stories": [
+            "customdata_received_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.0.1",
+      "name": "Advanced Security",
+      "cases": [
+        {
+          "id": "TC_A_07",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_clientcertificate_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_08",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_clientcertificate_refused"
+          ]
+        },
+        {
+          "id": "TC_A_11",
+          "mandatory": true,
+          "stories": [
+            "stationcertificate_renew_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_14",
+          "mandatory": true,
+          "stories": [
+            "stationcertificate_renew_rejected"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.0.1",
+      "name": "Smart Charging",
+      "cases": [
+        {
+          "id": "TC_K_01",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_evse"
+          ]
+        },
+        {
+          "id": "TC_K_03",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_stationmax_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_04",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_replace_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_05",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_id"
+          ]
+        },
+        {
+          "id": "TC_K_06",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_criteria"
+          ]
+        },
+        {
+          "id": "TC_K_08",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_unknown"
+          ]
+        },
+        {
+          "id": "TC_K_10",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_txdefault_station"
+          ]
+        },
+        {
+          "id": "TC_K_15",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_set_notsupported"
+          ]
+        },
+        {
+          "id": "TC_K_19",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_recurring_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_29",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_station"
+          ]
+        },
+        {
+          "id": "TC_K_30",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse"
+          ]
+        },
+        {
+          "id": "TC_K_31",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_all"
+          ]
+        },
+        {
+          "id": "TC_K_32",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_id"
+          ]
+        },
+        {
+          "id": "TC_K_33",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_stacklevel"
+          ]
+        },
+        {
+          "id": "TC_K_34",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_limitsource"
+          ]
+        },
+        {
+          "id": "TC_K_35",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse"
+          ]
+        },
+        {
+          "id": "TC_K_36",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_purposelevel"
+          ]
+        },
+        {
+          "id": "TC_K_37",
+          "mandatory": true,
+          "stories": [
+            "remotestart_chargingprofile_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_43",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_evse_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_44",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_station_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_60",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_transaction_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_70",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_multiple_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "Core",
+      "cases": [
+        {
+          "id": "TC_A_01",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_02",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_03",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_basicauth_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_04",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_tls_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_06",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_tls_version_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_09",
+          "mandatory": true,
+          "stories": [
+            "basicauthpassword_update_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_10",
+          "mandatory": true,
+          "stories": [
+            "basicauthpassword_update_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_19",
+          "mandatory": false,
+          "stories": [
+            "securityprofile_upgrade_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_01",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_boot_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_02",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_pending@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_06",
+          "mandatory": true,
+          "stories": [
+            "variables_get_single_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_07",
+          "mandatory": false,
+          "stories": [
+            "variables_get_multiple_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_09",
+          "mandatory": true,
+          "stories": [
+            "variables_set_single_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_10",
+          "mandatory": false,
+          "stories": [
+            "variables_set_multiple_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_12",
+          "mandatory": false,
+          "stories": [
+            "basereport_configuration_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_13",
+          "mandatory": false,
+          "stories": [
+            "basereport_full_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_18",
+          "mandatory": false,
+          "stories": [
+            "customreport_component_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_20",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_onidle_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_21",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_onidle_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_22",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_immediate_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_25",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_onidle_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_26",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_onidle_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_27",
+          "mandatory": false,
+          "stories": [
+            "evse_reset_immediate_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_30",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_messages_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_31",
+          "mandatory": false,
+          "stories": [
+            "chargingstation_boot_triggered@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_42",
+          "mandatory": true,
+          "stories": [
+            "networkprofile_set_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_44",
+          "mandatory": true,
+          "stories": [
+            "networkprofile_set_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_B_58",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_subprotocol_negotiated_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_B_100",
+          "mandatory": true,
+          "stories": [
+            "networkprofile_set_credentials"
+          ]
+        },
+        {
+          "id": "TC_B_103",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_resume_transaction"
+          ]
+        },
+        {
+          "id": "TC_B_104",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_resume_idle"
+          ]
+        },
+        {
+          "id": "TC_B_105",
+          "mandatory": true,
+          "stories": [
+            "networkconfiguration_set_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_02",
+          "mandatory": true,
+          "stories": [
+            "idtoken_unknown_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_06",
+          "mandatory": true,
+          "stories": [
+            "idtoken_blocked_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_07",
+          "mandatory": true,
+          "stories": [
+            "idtoken_expired_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_08",
+          "mandatory": true,
+          "stories": [
+            "transaction_cachedtoken_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_20",
+          "mandatory": true,
+          "stories": [
+            "transaction_cachedtoken_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_37",
+          "mandatory": true,
+          "stories": [
+            "authorizationcache_clear_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_38",
+          "mandatory": true,
+          "stories": [
+            "authorizationcache_clear_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_39",
+          "mandatory": true,
+          "stories": [
+            "idtoken_group_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_40",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_group_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_43",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_group_confirmed@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_47",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_all_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_48",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_one_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_49",
+          "mandatory": true,
+          "stories": [
+            "masterpass_stop_all_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_C_103",
+          "mandatory": false,
+          "stories": [
+            "prepaid_balance_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_104",
+          "mandatory": false,
+          "stories": [
+            "prepaid_nocredit_refused"
+          ]
+        },
+        {
+          "id": "TC_C_108",
+          "mandatory": false,
+          "stories": [
+            "payment_vatnumber_validated"
+          ]
+        },
+        {
+          "id": "TC_C_113",
+          "mandatory": false,
+          "stories": [
+            "payment_terminal_canceled"
+          ]
+        },
+        {
+          "id": "TC_C_117",
+          "mandatory": false,
+          "stories": [
+            "payment_settled_bycsms"
+          ]
+        },
+        {
+          "id": "TC_C_118",
+          "mandatory": false,
+          "stories": [
+            "payment_receipt_bycsms"
+          ]
+        },
+        {
+          "id": "TC_C_119",
+          "mandatory": false,
+          "stories": [
+            "payment_settlement_failed"
+          ]
+        },
+        {
+          "id": "TC_C_120",
+          "mandatory": false,
+          "stories": [
+            "payment_settlement_rejected"
+          ]
+        },
+        {
+          "id": "TC_C_125",
+          "mandatory": false,
+          "stories": [
+            "payment_kiosk_centralcost"
+          ]
+        },
+        {
+          "id": "TC_C_126",
+          "mandatory": false,
+          "stories": [
+            "payment_kiosk_localcost"
+          ]
+        },
+        {
+          "id": "TC_C_131",
+          "mandatory": false,
+          "stories": [
+            "payment_qrcode_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_132",
+          "mandatory": false,
+          "stories": [
+            "payment_qrcode_incomplete"
+          ]
+        },
+        {
+          "id": "TC_C_133",
+          "mandatory": false,
+          "stories": [
+            "payment_qrcode_expired"
+          ]
+        },
+        {
+          "id": "TC_D_01",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_full_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_D_02",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_differential_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_D_03",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_differential_removed_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_D_04",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_full_empty_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_D_08",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_version_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_D_09",
+          "mandatory": false,
+          "stories": [
+            "localauthlist_version_none@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_01",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_powerpathclosed@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_02",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_energytransfer@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_03",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_04",
+          "mandatory": true,
+          "stories": [
+            "transaction_tokenfirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_07",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_local@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_08",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_energytransfer@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_09",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_10",
+          "mandatory": true,
+          "stories": [
+            "transaction_tokenfirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_11",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_datasigned@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_12",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_parkingbay@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_14",
+          "mandatory": true,
+          "stories": [
+            "transaction_cablefirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_15",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_local@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_16",
+          "mandatory": true,
+          "stories": [
+            "transaction_deauthorized_token@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_17",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_evdisconnected@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_19",
+          "mandatory": true,
+          "stories": [
+            "transaction_start_parkingbay@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_20",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_evdisconnected@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_21",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_remote@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_22",
+          "mandatory": true,
+          "stories": [
+            "transaction_stop_byev@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_26",
+          "mandatory": true,
+          "stories": [
+            "transaction_evside_reconnected@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_29",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ongoing_queued@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_30",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ongoing_empty@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_31",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_ended_queued@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_33",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_station_queued@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_34",
+          "mandatory": false,
+          "stories": [
+            "transactionstatus_station_empty@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_38",
+          "mandatory": true,
+          "stories": [
+            "transaction_ev_notready@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_39",
+          "mandatory": true,
+          "stories": [
+            "transaction_deauthorized_timeout@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_53",
+          "mandatory": true,
+          "stories": [
+            "transaction_sequence_restarted@2.1"
+          ]
+        },
+        {
+          "id": "TC_E_102",
+          "mandatory": false,
+          "stories": [
+            "transactionlimit_energy_both"
+          ]
+        },
+        {
+          "id": "TC_E_106",
+          "mandatory": true,
+          "stories": [
+            "transactionlimit_energy_station"
+          ]
+        },
+        {
+          "id": "TC_E_107",
+          "mandatory": true,
+          "stories": [
+            "transactionlimit_time_station"
+          ]
+        },
+        {
+          "id": "TC_E_108",
+          "mandatory": true,
+          "stories": [
+            "transactionlimit_cost_station"
+          ]
+        },
+        {
+          "id": "TC_E_109",
+          "mandatory": false,
+          "stories": [
+            "transactionlimit_cost_csms"
+          ]
+        },
+        {
+          "id": "TC_E_110",
+          "mandatory": false,
+          "stories": [
+            "transactionlimit_energy_csms"
+          ]
+        },
+        {
+          "id": "TC_E_111",
+          "mandatory": false,
+          "stories": [
+            "transactionlimit_time_csms"
+          ]
+        },
+        {
+          "id": "TC_E_113",
+          "mandatory": true,
+          "stories": [
+            "transaction_resume_powerfailure"
+          ]
+        },
+        {
+          "id": "TC_F_01",
+          "mandatory": true,
+          "stories": [
+            "remotestart_cablefirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_02",
+          "mandatory": true,
+          "stories": [
+            "remotestart_authorize_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_03",
+          "mandatory": true,
+          "stories": [
+            "remotestart_remotefirst_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_04",
+          "mandatory": true,
+          "stories": [
+            "remotestart_cable_timeout@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_06",
+          "mandatory": false,
+          "stories": [
+            "connector_unlock_unlocked@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_11",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_metervalues_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_12",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_metervalues_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_13",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_transactionevent_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_14",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_transactionevent_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_15",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_logstatus_idle@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_18",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_firmwarestatus_idle@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_20",
+          "mandatory": true,
+          "stories": [
+            "triggermessage_heartbeat_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_23",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_statusnotification_available@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_24",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_statusnotification_occupied@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_27",
+          "mandatory": true,
+          "stories": [
+            "triggermessage_unsupported_notimplemented@2.1"
+          ]
+        },
+        {
+          "id": "TC_F_100",
+          "mandatory": false,
+          "stories": [
+            "triggermessage_customtrigger_accepted"
+          ]
+        },
+        {
+          "id": "TC_G_03",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_inoperative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_04",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_operative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_05",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_inoperative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_06",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_operative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_07",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_inoperative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_08",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_operative@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_11",
+          "mandatory": true,
+          "stories": [
+            "evse_changeavailability_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_14",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_changeavailability_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_17",
+          "mandatory": true,
+          "stories": [
+            "connector_changeavailability_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_G_20",
+          "mandatory": true,
+          "stories": [
+            "connector_lock_problem@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_01",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_07",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_expired@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_08",
+          "mandatory": false,
+          "stories": [
+            "reservation_station_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_14",
+          "mandatory": false,
+          "stories": [
+            "reservation_station_full@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_15",
+          "mandatory": false,
+          "stories": [
+            "reservation_connectortype_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_17",
+          "mandatory": false,
+          "stories": [
+            "reservation_cancel_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_19",
+          "mandatory": false,
+          "stories": [
+            "reservation_group_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_20",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_removed@2.1"
+          ]
+        },
+        {
+          "id": "TC_H_22",
+          "mandatory": false,
+          "stories": [
+            "reservation_evse_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_I_01",
+          "mandatory": false,
+          "stories": [
+            "cost_running_updated@2.1"
+          ]
+        },
+        {
+          "id": "TC_I_02",
+          "mandatory": false,
+          "stories": [
+            "cost_total_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_I_101",
+          "mandatory": false,
+          "stories": [
+            "tariff_default_conditions"
+          ]
+        },
+        {
+          "id": "TC_I_102",
+          "mandatory": false,
+          "stories": [
+            "tariff_default_toomanyelements"
+          ]
+        },
+        {
+          "id": "TC_I_105",
+          "mandatory": false,
+          "stories": [
+            "tariff_default_conditionnotsupported"
+          ]
+        },
+        {
+          "id": "TC_I_106",
+          "mandatory": false,
+          "stories": [
+            "tariff_default_evses"
+          ]
+        },
+        {
+          "id": "TC_I_109",
+          "mandatory": false,
+          "stories": [
+            "tariff_driver_received"
+          ]
+        },
+        {
+          "id": "TC_I_110",
+          "mandatory": false,
+          "stories": [
+            "tariff_default_cleared"
+          ]
+        },
+        {
+          "id": "TC_I_113",
+          "mandatory": false,
+          "stories": [
+            "tariff_transaction_toomanyelements"
+          ]
+        },
+        {
+          "id": "TC_I_114",
+          "mandatory": false,
+          "stories": [
+            "tariff_transaction_conditionnotsupported"
+          ]
+        },
+        {
+          "id": "TC_I_115",
+          "mandatory": false,
+          "stories": [
+            "tariff_transaction_changed"
+          ]
+        },
+        {
+          "id": "TC_I_122",
+          "mandatory": false,
+          "stories": [
+            "cost_details_reported"
+          ]
+        },
+        {
+          "id": "TC_J_01",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_idle@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_02",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_transaction@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_03",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_ended@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_04",
+          "mandatory": true,
+          "stories": [
+            "metervalues_clock_ended_signed@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_07",
+          "mandatory": true,
+          "stories": [
+            "metervalues_start_evseknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_08",
+          "mandatory": true,
+          "stories": [
+            "metervalues_start_evseunknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_09",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_updated@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_10",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_ended@2.1"
+          ]
+        },
+        {
+          "id": "TC_J_11",
+          "mandatory": true,
+          "stories": [
+            "metervalues_sampled_ended_signed@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_01",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_installed_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_02",
+          "mandatory": false,
+          "stories": [
+            "firmwareupdate_install_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_03",
+          "mandatory": false,
+          "stories": [
+            "firmwareupdate_download_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_04",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_certificate_revoked@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_05",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_certificate_invalid@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_06",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_signature_invalid@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_07",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_download_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_08",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_verification_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_09",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_installation_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_10",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_replaced_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_11",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_replaced_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_L_13",
+          "mandatory": true,
+          "stories": [
+            "firmwareupdate_transaction_scheduled@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_01",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_csmsroot@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_02",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_manufacturerroot@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_05",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_13",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_manufacturerroot@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_18",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_all@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_19",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_notfound@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_20",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_delete_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_M_21",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_delete_failed@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_01",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criteria_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_02",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_component_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_03",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criteriacomponent_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_05",
+          "mandatory": false,
+          "stories": [
+            "monitoringbase_set_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_08",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_set_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_16",
+          "mandatory": false,
+          "stories": [
+            "monitoringlevel_set_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_17",
+          "mandatory": false,
+          "stories": [
+            "monitoringlevel_set_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_18",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_clear_split@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_21",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_hardwired_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_24",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_periodic_repeated@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_25",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_uploaded@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_27",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_28",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_empty@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_29",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_report_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_30",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clearreport_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_31",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clearreport_empty@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_32",
+          "mandatory": true,
+          "stories": [
+            "customerinformation_clear_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_34",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_35",
+          "mandatory": true,
+          "stories": [
+            "log_security_uploaded@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_36",
+          "mandatory": true,
+          "stories": [
+            "log_diagnostics_replaced@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_44",
+          "mandatory": false,
+          "stories": [
+            "variablemonitor_clear_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_46",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_clear_localauthlist_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_47",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_all_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_49",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_threshold_cleared@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_50",
+          "mandatory": false,
+          "stories": [
+            "monitoringevent_periodic_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_60",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_criterialist_accepted_ocpp21"
+          ]
+        },
+        {
+          "id": "TC_N_62",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_identifier_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_N_100",
+          "mandatory": false,
+          "stories": [
+            "log_datacollector_uploaded"
+          ]
+        },
+        {
+          "id": "TC_N_102",
+          "mandatory": true,
+          "stories": [
+            "log_http_authenticated"
+          ]
+        },
+        {
+          "id": "TC_N_103",
+          "mandatory": true,
+          "stories": [
+            "log_https_authenticated"
+          ]
+        },
+        {
+          "id": "TC_N_104",
+          "mandatory": false,
+          "stories": [
+            "monitoringreport_targetdelta_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_105",
+          "mandatory": false,
+          "stories": [
+            "eventstream_periodic_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_107",
+          "mandatory": false,
+          "stories": [
+            "eventstream_list_accepted"
+          ]
+        },
+        {
+          "id": "TC_O_01",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_set_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_02",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_all@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_03",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_none@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_04",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_clear_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_05",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_clear_unknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_06",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_07",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_id@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_08",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_priority@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_09",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_get_state@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_10",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_unknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_12",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_replace_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_13",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_starttime_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_14",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_endtime_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_17",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_priority_notsupported@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_18",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_state_notsupported@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_19",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_format_notsupported@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_26",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_set_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_27",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_starttime@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_28",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_transaction_endtime@2.1"
+          ]
+        },
+        {
+          "id": "TC_O_100",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_language_notsupported"
+          ]
+        },
+        {
+          "id": "TC_O_101",
+          "mandatory": false,
+          "stories": [
+            "displaymessage_languages_accepted"
+          ]
+        },
+        {
+          "id": "TC_P_02",
+          "mandatory": true,
+          "stories": [
+            "datatransfer_vendor_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_P_03",
+          "mandatory": true,
+          "stories": [
+            "customdata_received_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_S_102",
+          "mandatory": false,
+          "stories": [
+            "batteryswap_remote_rejected"
+          ]
+        },
+        {
+          "id": "TC_S_103",
+          "mandatory": false,
+          "stories": [
+            "batteryswap_remote_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "Advanced Security",
+      "cases": [
+        {
+          "id": "TC_A_07",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_clientcertificate_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_08",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_clientcertificate_refused@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_11",
+          "mandatory": true,
+          "stories": [
+            "stationcertificate_renew_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_14",
+          "mandatory": true,
+          "stories": [
+            "stationcertificate_renew_rejected@2.1"
+          ]
+        },
+        {
+          "id": "TC_A_111",
+          "mandatory": true,
+          "stories": [
+            "stationcertificate_renew_requestid"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "Smart Charging",
+      "cases": [
+        {
+          "id": "TC_E_117",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_resume_powerfailure"
+          ]
+        },
+        {
+          "id": "TC_K_01",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_03",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_stationmax_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_04",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_replace_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_05",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_id@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_06",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_criteria@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_08",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_unknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_10",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_txdefault_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_15",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_set_notsupported@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_19",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_recurring_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_29",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_30",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_31",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_all@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_32",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_id@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_33",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_stacklevel@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_34",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_limitsource@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_35",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_36",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_purposelevel@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_37",
+          "mandatory": true,
+          "stories": [
+            "remotestart_chargingprofile_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_43",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_evse_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_44",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_station_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_48",
+          "mandatory": false,
+          "stories": [
+            "externallimit_set_notified@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_50",
+          "mandatory": false,
+          "stories": [
+            "externallimit_cleared_idle@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_51",
+          "mandatory": false,
+          "stories": [
+            "externallimit_cleared_transaction@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_52",
+          "mandatory": false,
+          "stories": [
+            "externallimit_profile_reported@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_60",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_transaction_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_70",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_multiple_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_100",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_offline_invalid"
+          ]
+        },
+        {
+          "id": "TC_K_102",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_limitatsoc_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_104",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_priority_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_106",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_localtime_delayed"
+          ]
+        },
+        {
+          "id": "TC_K_109",
+          "mandatory": false,
+          "stories": [
+            "chargingprofile_externalconstraints_id"
+          ]
+        },
+        {
+          "id": "TC_K_118",
+          "mandatory": false,
+          "stories": [
+            "prioritycharging_remote_activated"
+          ]
+        },
+        {
+          "id": "TC_K_121",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_dynamic_pulled"
+          ]
+        },
+        {
+          "id": "TC_Q_111",
+          "mandatory": true,
+          "stories": [
+            "v2x_externalsetpoint_accepted"
+          ]
+        },
+        {
+          "id": "TC_Q_112",
+          "mandatory": true,
+          "stories": [
+            "v2x_externallimits_accepted"
+          ]
+        },
+        {
+          "id": "TC_Q_125",
+          "mandatory": true,
+          "stories": [
+            "v2x_idle_evsesleep"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "ISO 15118 Support",
+      "cases": [
+        {
+          "id": "TC_A_12",
+          "mandatory": true,
+          "stories": [
+            "v2gcertificate_renew_accepted"
+          ]
+        },
+        {
+          "id": "TC_A_112",
+          "mandatory": true,
+          "stories": [
+            "v2g20certificate_renew_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_50",
+          "mandatory": true,
+          "stories": [
+            "contract_hashdata_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_51",
+          "mandatory": true,
+          "stories": [
+            "contract_revoked_refused"
+          ]
+        },
+        {
+          "id": "TC_C_52",
+          "mandatory": true,
+          "stories": [
+            "contract_certificate_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_53",
+          "mandatory": true,
+          "stories": [
+            "evneeds_schedule_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_55",
+          "mandatory": true,
+          "stories": [
+            "evschedule_exceeding_renegotiated"
+          ]
+        },
+        {
+          "id": "TC_K_57",
+          "mandatory": true,
+          "stories": [
+            "evneeds_renegotiated_ev"
+          ]
+        },
+        {
+          "id": "TC_K_58",
+          "mandatory": true,
+          "stories": [
+            "evschedule_renegotiated_csms"
+          ]
+        },
+        {
+          "id": "TC_K_59",
+          "mandatory": true,
+          "stories": [
+            "evneeds_renegotiated_again"
+          ]
+        },
+        {
+          "id": "TC_K_113",
+          "mandatory": true,
+          "stories": [
+            "evschedule_renegotiated_csms_iso20"
+          ]
+        },
+        {
+          "id": "TC_K_114",
+          "mandatory": true,
+          "stories": [
+            "evneeds_scheduledcontrol_renegotiated"
+          ]
+        },
+        {
+          "id": "TC_K_115",
+          "mandatory": true,
+          "stories": [
+            "evneeds_dynamiccontrol_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_117",
+          "mandatory": true,
+          "stories": [
+            "evneeds_dynamiccontrol_adjusted"
+          ]
+        },
+        {
+          "id": "TC_K_126",
+          "mandatory": true,
+          "stories": [
+            "evneeds_dynamiccontrol_noprofile"
+          ]
+        },
+        {
+          "id": "TC_M_03",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_v2groot"
+          ]
+        },
+        {
+          "id": "TC_M_04",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_moroot"
+          ]
+        },
+        {
+          "id": "TC_M_14",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_v2groot"
+          ]
+        },
+        {
+          "id": "TC_M_15",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_v2gchain"
+          ]
+        },
+        {
+          "id": "TC_M_16",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_moroot"
+          ]
+        },
+        {
+          "id": "TC_M_24",
+          "mandatory": true,
+          "stories": [
+            "certificatestatus_subca_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_26",
+          "mandatory": true,
+          "stories": [
+            "evcertificate_install_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_28",
+          "mandatory": true,
+          "stories": [
+            "evcertificate_update_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_100",
+          "mandatory": true,
+          "stories": [
+            "evcertificate_install_multiple"
+          ]
+        },
+        {
+          "id": "TC_M_101",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_oemroot"
+          ]
+        },
+        {
+          "id": "TC_N_63",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_certificate_cleared"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "Bidirectional Power Transfer",
+      "cases": [
+        {
+          "id": "TC_B_116",
+          "mandatory": true,
+          "stories": [
+            "chargingstation_reset_resume_profile"
+          ]
+        },
+        {
+          "id": "TC_K_101",
+          "mandatory": true,
+          "stories": [
+            "v2x_operationmode_idle"
+          ]
+        },
+        {
+          "id": "TC_Q_103",
+          "mandatory": false,
+          "stories": [
+            "v2x_needs_notallowed"
+          ]
+        },
+        {
+          "id": "TC_Q_107",
+          "mandatory": false,
+          "stories": [
+            "v2x_chargingonly_upgraded"
+          ]
+        },
+        {
+          "id": "TC_Q_108",
+          "mandatory": false,
+          "stories": [
+            "v2x_centralsetpoint_accepted"
+          ]
+        },
+        {
+          "id": "TC_Q_109",
+          "mandatory": true,
+          "stories": [
+            "v2x_dynamicprofile_pushed"
+          ]
+        },
+        {
+          "id": "TC_Q_110",
+          "mandatory": true,
+          "stories": [
+            "v2x_dynamicprofile_pulled"
+          ]
+        },
+        {
+          "id": "TC_Q_117",
+          "mandatory": false,
+          "stories": [
+            "v2x_centralfrequency_pushed"
+          ]
+        },
+        {
+          "id": "TC_Q_120",
+          "mandatory": false,
+          "stories": [
+            "v2x_localfrequency_afrr"
+          ]
+        },
+        {
+          "id": "TC_Q_121",
+          "mandatory": false,
+          "stories": [
+            "v2x_localfrequency_transaction"
+          ]
+        },
+        {
+          "id": "TC_Q_124",
+          "mandatory": true,
+          "stories": [
+            "v2x_localloadbalancing_accepted"
+          ]
+        }
+      ]
+    },
+    {
+      "ocppVersion": "2.1",
+      "name": "DER Control",
+      "cases": [
+        {
+          "id": "TC_R_107",
+          "mandatory": true,
+          "stories": [
+            "dercontrol_set_reported"
+          ]
+        },
+        {
+          "id": "TC_R_108",
+          "mandatory": true,
+          "stories": [
+            "deralarm_undervoltage_reported"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -91,6 +91,17 @@ the Go test around it. The
 [rig README](rig/README.md) has the detail. Read
 [certification.md](certification.md) for the state of each test case.
 
+To rate the CSMS from its reports, and to see how close it is to each
+certificate, run `octane score` (Octane ADR 0034) with
+[certificates.json](certificates.json):
+
+```sh
+octane score results/citrineos-v2.1.0/<run id> --certificates certificates.json
+```
+
+"Ready" means that every mandatory case of the certificate passed. It is no
+certificate: only the Open Charge Alliance gives one.
+
 ## Dependencies
 
 The standard library comes first. This module uses only these outside

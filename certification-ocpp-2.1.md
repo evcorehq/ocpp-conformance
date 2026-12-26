@@ -58,7 +58,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_A_02 | M | `chargingstation_basicauth_accepted@2.1` | passes | passes |
 | TC_A_03 | M | `chargingstation_basicauth_accepted@2.1` | passes | passes |
 | TC_A_04 | M | `chargingstation_tls_accepted@2.1` | discrepancy | passes |
-| TC_A_06 | M | `chargingstation_tls_accepted@2.1` | discrepancy | passes |
+| TC_A_06 | M | `chargingstation_tls_version_refused@2.1` | passes | passes |
 | TC_A_09 | M | `basicauthpassword_update_accepted@2.1` | passes | passes |
 | TC_A_10 | M | `basicauthpassword_update_rejected@2.1` | passes | passes |
 | TC_A_19 | C | `securityprofile_upgrade_accepted@2.1` | discrepancy | passes |

@@ -10,6 +10,14 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- `certificates.json`: the test cases of each certificate and the stories that
+  prove them, for `octane score --certificates`. `scripts/certificates.sh`
+  makes it from the certification maps.
+- TC_A_06 of OCPP 2.0.1 and 2.1 has a story of its own,
+  `chargingstation_tls_version_refused`. It shared one with TC_A_04, so a CSMS
+  without the four cipher suites failed both cases.
+  CitrineOS v2.1.0 passes it.
+- The rig pins the Octane commit with `octane score` and that story.
 - Smart Charging of OCPP 2.0.1: `certification-ocpp-2.0.1.md` has its 22 cases
   now, 213 in all, and four cases of external charging limits that do not count
   for the certificate. The engine passes all of them. All 593 stories of the
