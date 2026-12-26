@@ -60,6 +60,8 @@ The command exits with Octane's exit code: 0 when every story passes.
 | `RIG_BASIC_AUTH_ENDPOINT` | `RIG_ENDPOINT` | OCPP-J endpoint for security profile 1 |
 | `RIG_TLS_ENDPOINT` | none | OCPP-J endpoint with TLS, for security profile 2. Without it, Octane skips the stories that need it |
 | `RIG_CLIENT_CERTIFICATE_ENDPOINT` | `RIG_TLS_ENDPOINT` | OCPP-J endpoint with TLS, for security profile 3 |
+| `RIG_TLS_ECDSA_ENDPOINT` | `RIG_TLS_ENDPOINT` | The endpoint for security profile 2 with an ECDSA certificate, when the target has one address for each certificate |
+| `RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT` | `RIG_CLIENT_CERTIFICATE_ENDPOINT`, or `RIG_TLS_ECDSA_ENDPOINT` without it | The same for security profile 3 |
 | `OCTANE_STATION_PASSWORD` | a new one for each run | Password of the stations for security profiles 1 and 2, in hexadecimal form. CitrineOS needs one whose bytes are printable ASCII |
 | `RIG_CONTROL` | `http://localhost:8100` | Control adapter endpoint |
 | `RIG_PEERS` | `http://localhost:8110` | Endpoint of the peers |
@@ -102,6 +104,8 @@ stand below the V2G root of [make-certificates.sh](make-certificates.sh).
 | 8081 | OCPP-J WebSocket, security profile 0 |
 | 8082 | OCPP-J WebSocket, security profile 1 |
 | 8443 | OCPP-J WebSocket with TLS, security profile 2 |
+| 8444 | The same, security profile 3 |
+| 8445, 8446 | The same as 8443 and 8444, with an ECDSA certificate |
 | 8090 | CitrineOS GraphQL API (the Hasura engine that ships with CitrineOS) |
 | 8100 | The control adapter: Octane's control contract, version 1 |
 | 8110, 8111 | [The peers](#the-peers) |
@@ -130,8 +134,11 @@ this target.
 
 The TLS files in the CitrineOS image are for another host name and have
 expired, so the rig mounts its own over them. CitrineOS takes one
-certificate for a port; the rig gives it an RSA one. An intermediate CA of the
-rig signed it, and CitrineOS signs the certificates of the stations with the key
+certificate for a port, and the four required cipher suites need an RSA and an
+ECDSA certificate. So the rig gives it two ports for each security profile with
+TLS. [websocket-servers.json](citrineos-v2.1.0/websocket-servers.json) is the
+file of the image with these two ports added. An intermediate CA of the
+rig signed the certificates, and CitrineOS signs the certificates of the stations with the key
 of that CA. The rig has no V2G CA, so CitrineOS gets no certificate for ISO
 15118.
 

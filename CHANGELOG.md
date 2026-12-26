@@ -10,6 +10,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- Both CitrineOS targets of the rig have two more ports, 8445 and 8446, with an
+  ECDSA certificate for security profiles 2 and 3. `rig/run.sh` gives them to
+  Octane with `RIG_TLS_ECDSA_ENDPOINT` and
+  `RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT` (Octane ADR 0037).
 - `certificates.json`: the test cases of each certificate and the stories that
   prove them, for `octane score --certificates`. `scripts/certificates.sh`
   makes it from the certification maps.

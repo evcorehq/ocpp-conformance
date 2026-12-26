@@ -36,6 +36,12 @@
 #   RIG_TLS_ENDPOINT
 #                  OCPP-J endpoint with TLS, for security profile 2. Without
 #                  it, Octane skips the stories that need it
+#   RIG_CLIENT_CERTIFICATE_ENDPOINT
+#                  the same for security profile 3 (default: RIG_TLS_ENDPOINT)
+#   RIG_TLS_ECDSA_ENDPOINT, RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT
+#                  the endpoints for security profiles 2 and 3 with an ECDSA
+#                  certificate, when the target has one address for each
+#                  certificate (default: one address serves both)
 #   OCTANE_STATION_PASSWORD
 #                  password of the stations for security profiles 1 and 2,
 #                  in hexadecimal form (default: a new one for each run)
@@ -165,6 +171,12 @@ if [[ -n "${RIG_TLS_ENDPOINT:-}" ]]; then
 fi
 if [[ -n "${RIG_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-client-certificate-endpoint "${RIG_CLIENT_CERTIFICATE_ENDPOINT}")
+fi
+if [[ -n "${RIG_TLS_ECDSA_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-tls-ecdsa-endpoint "${RIG_TLS_ECDSA_ENDPOINT}")
+fi
+if [[ -n "${RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-client-certificate-ecdsa-endpoint "${RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT}")
 fi
 # The password of a run is 16 random characters. They are printable, because
 # CitrineOS stores a password as text. Octane takes their hexadecimal form.

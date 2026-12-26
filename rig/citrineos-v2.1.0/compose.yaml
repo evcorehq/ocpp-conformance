@@ -21,13 +21,17 @@
 #   8082  OCPP-J WebSocket, security profile 1
 #   8443  OCPP-J WebSocket with TLS, security profile 2
 #   8444  the same, security profile 3
+#   8445  the same as 8443, with an ECDSA certificate
+#   8446  the same as 8444, with an ECDSA certificate
 #   8090  CitrineOS GraphQL API (Hasura)
 #   8100  control adapter (Octane control contract, version 1)
 #
 # The TLS files of the image are for the host name host.docker.internal and
 # expired on 2026-09-15, so the rig mounts its own over them
-# (rig/make-certificates.sh). CitrineOS takes one certificate for a port;
-# the rig gives it an RSA one. It signs the certificates of the stations with
+# (rig/make-certificates.sh). CitrineOS takes one certificate for a port,
+# so websocket-servers.json adds a second port with an ECDSA certificate for
+# security profiles 2 and 3. The rest of that file is as in the image. CitrineOS
+# signs the certificates of the stations with
 # the key of the intermediate CA in the same chain.
 #
 # Start it with `make rig-up`, or through `make rig-citrineos`.
@@ -66,11 +70,16 @@ services:
       - "8082:8082"
       - "8443:8443"
       - "8444:8444"
+      - "8445:8445"
+      - "8446:8446"
     volumes:
       - "../../.cache/rig/tls/chain.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
       - "../../.cache/rig/tls/chain.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"
       - "../../.cache/rig/tls/subca.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/subCAKey.pem:ro"
       - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/rootCertificate.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKeyEcdsa.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChainEcdsa.pem:ro"
+      - "./websocket-servers.json:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/websocket-servers.json:ro"
     healthcheck:
       test:
         - "CMD-SHELL"

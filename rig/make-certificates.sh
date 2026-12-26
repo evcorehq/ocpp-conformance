@@ -15,6 +15,9 @@
 #   chain.pem    an RSA server certificate, and the intermediate CA that signed
 #                it, for a CSMS that takes one certificate
 #   chain.key    the private key of the server certificate
+#   chain-ecdsa.pem, chain-ecdsa.key
+#                the same with an ECDSA key, for a CSMS that takes one
+#                certificate for each port
 #   subca.key    the ECDSA key of the intermediate CA, for a CSMS that signs
 #                the certificates of the stations with it
 #   station.pem  the client certificate of the station, for security
@@ -108,7 +111,10 @@ sign subca subca.ext "Rig intermediate" -newkey ec \
   -pkeyopt ec_paramgen_curve:P-256
 issuer=subca
 sign chain server.ext localhost -newkey rsa:2048
+sign chain-ecdsa server.ext localhost -newkey ec \
+  -pkeyopt ec_paramgen_curve:P-256
 cat subca.pem >>chain.pem
+cat subca.pem >>chain-ecdsa.pem
 
 rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem
 chmod 644 ./*.pem ./*.key

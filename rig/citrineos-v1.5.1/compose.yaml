@@ -34,6 +34,32 @@ services:
       # The rig has no V2G CA, so this one has an address that does not exist.
       CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_BASEURL: "http://v2g-ca.invalid"
       CITRINEOS_UTIL_CERTIFICATEAUTHORITY_V2GCA_HUBJECT_TOKENURL: "http://v2g-ca.invalid"
+      # CitrineOS takes one certificate for a port. Its settings have four
+      # listeners, 0 to 3. These two add a port with an ECDSA certificate for
+      # security profiles 2 and 3.
+      CITRINEOS_UTIL_NETWORKCONNECTION_WEBSOCKETSERVERS_4: >-
+        {"id": "4",
+        "securityProfile": 2,
+        "allowUnknownChargingStations": false,
+        "pingInterval": 60,
+        "host": "0.0.0.0",
+        "port": 8445,
+        "protocol": "ocpp2.0.1",
+        "tlsKeyFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/leafKeyEcdsa.pem",
+        "tlsCertificateChainFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/certChainEcdsa.pem",
+        "rootCACertificateFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/rootCertificate.pem"}
+      CITRINEOS_UTIL_NETWORKCONNECTION_WEBSOCKETSERVERS_5: >-
+        {"id": "5",
+        "securityProfile": 3,
+        "allowUnknownChargingStations": false,
+        "pingInterval": 60,
+        "host": "0.0.0.0",
+        "port": 8446,
+        "protocol": "ocpp2.0.1",
+        "tlsKeyFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/leafKeyEcdsa.pem",
+        "tlsCertificateChainFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/certChainEcdsa.pem",
+        "mtlsCertificateAuthorityKeyFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/subCAKey.pem",
+        "rootCACertificateFilePath": "/usr/local/apps/citrineos/Server/dist/assets/certificates/rootCertificate.pem"}
     depends_on:
       ocpp-db:
         condition: service_healthy
@@ -46,6 +72,8 @@ services:
       - "../../.cache/rig/tls/chain.pem:/usr/local/apps/citrineos/Server/dist/assets/certificates/certChain.pem:ro"
       - "../../.cache/rig/tls/subca.key:/usr/local/apps/citrineos/Server/dist/assets/certificates/subCAKey.pem:ro"
       - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/Server/dist/assets/certificates/rootCertificate.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.key:/usr/local/apps/citrineos/Server/dist/assets/certificates/leafKeyEcdsa.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.pem:/usr/local/apps/citrineos/Server/dist/assets/certificates/certChainEcdsa.pem:ro"
     healthcheck:
       test:
         - "CMD-SHELL"
@@ -114,6 +142,7 @@ services:
       LATENCY_ROUTES: >-
         :8081=citrine:8081 :8082=citrine:8082
         :8443=citrine:8443 :8444=citrine:8444
+        :8445=citrine:8445 :8446=citrine:8446
     depends_on:
       citrine:
         condition: service_healthy
@@ -122,6 +151,8 @@ services:
       - "8082:8082"
       - "8443:8443"
       - "8444:8444"
+      - "8445:8445"
+      - "8446:8446"
 
   control-adapter:
     build:
