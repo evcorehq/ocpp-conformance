@@ -23,6 +23,20 @@ pull request with `git add -f`.
 | [18f492b7a91418be](18f492b7a91418be/) | gateway b20f22d (two nodes, one with TLS), core 0a43e9b, reference CSMS a669f2e | 6867127 (`rig/octane.commit`) | the same 82 stories and the 182 of OCPP 2.0.1: 264 in all | 264 passed | [CI run 51829095495](https://github.com/evcorehq/ocpp-conformance/actions/runs/51829095495) |
 | [18f499ba59eb966b](18f499ba59eb966b/) | gateway b20f22d (two nodes, one with TLS), core 9272343, reference CSMS f8f1ba6 | 6867127 (`rig/octane.commit`) | the same 264 stories | 264 passed | [CI run 51844380766](https://github.com/evcorehq/ocpp-conformance/actions/runs/51844380766) |
 | [18f4a0fc618b9c3b](18f4a0fc618b9c3b/) | gateway b20f22d (two nodes, one with TLS), core 3701557, reference CSMS 5df1e39 | 4d6de70 (`rig/octane.commit`) | the stories of OCPP 2.0.1 and OCPP 2.1: 367 in all | 367 passed | [CI run 51859695520](https://github.com/evcorehq/ocpp-conformance/actions/runs/51859695520) |
+| [18f4a372a8af121c](18f4a372a8af121c/) | gateway b20f22d (two nodes, one with TLS), core d6d995b, reference CSMS 7ce492f | cfc0671 (`rig/octane.commit`) | the stories of OCPP 1.6 and OCPP 2.0.1, and the runs of the latter in OCPP 2.1: 435 in all | 435 passed | [CI run 51864756901](https://github.com/evcorehq/ocpp-conformance/actions/runs/51864756901) |
+| [18f4a564505939b5](18f4a564505939b5/) | the same | 00b8b25 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites: 137 in all | 137 passed | [CI run 51868630827](https://github.com/evcorehq/ocpp-conformance/actions/runs/51868630827) |
+
+## Runs 18f4a372a8af121c and 18f4a564505939b5
+
+The `Rig engine` workflow ran them by hand, with the `stories` input set to
+`scenarios/v16 scenarios/v201` and to `scenarios/v21` with its prerequisites.
+Two runs, because one takes longer than the limit of a job. Together they cover
+the 72 cases of [certification.md](../../certification.md), the 191 of
+[certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md) and the 314 of
+[certification-ocpp-2.1.md](../../certification-ocpp-2.1.md). In the first run,
+one engine serves OCPP 1.6, 2.0.1 and 2.1. Octane 00b8b25 differs from cfc0671
+only in contract ids of stories of the second run. The programs are the ones
+that the [draft PICS](../../pics-ocpp-2.1.md) names.
 
 ## Run 18f4a0fc618b9c3b
 

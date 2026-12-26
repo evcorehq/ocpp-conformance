@@ -15,13 +15,14 @@ with the section names of Conventional Changelog. The project follows
   adapters register such a station, with its password as text. The rig runs the
   stories of all three versions.
 - `certification-ocpp-2.1.md`: the certification map of OCPP 2.1, with the 314
-  cases of all six profiles. The engine passes all 194 cases of Core and
-  Advanced Security that have a story: 367 of 367 stories (run
-  18f4a0fc618b9c3b). CitrineOS passes 342 stories (run 18f4a0dc034b0ca1), and
-  178 of the 194 cases.
-- `discrepancies.md`: D-013, where CitrineOS v2.1.0 does not follow OCPP 2.1.
-  It is simple.
-- The operator steps of OCPP 2.1 (Octane ADR 0031): the control contract
+  cases of all six profiles. The engine passes all of them (runs
+  18f4a372a8af121c and 18f4a564505939b5): 568 of 568 stories, with the ones of
+  OCPP 1.6 and 2.0.1. CitrineOS passes 206 of the 314 cases (runs
+  18f4a34fb60a7383 and 18f4a5525977fe29).
+- `pics-ocpp-2.1.md`: the draft PICS of OCPP 2.1. It claims all six profiles.
+- `discrepancies.md`: D-013 to D-021, where CitrineOS v2.1.0 does not follow
+  OCPP 2.1. All but D-017 are simple.
+- **Breaking:** the operator steps of OCPP 2.1 (Octane ADR 0031). The contract
   limits a transaction, provides charging profiles, pays at a terminal, scans a
   QR code, and provisions the account of a driver. `control.Target` has the new
   methods `LimitTransaction`, `ProvideChargingProfiles`, `Pay` and `ScanQRCode`,
