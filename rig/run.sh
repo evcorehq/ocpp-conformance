@@ -147,8 +147,11 @@ if ! accepts; then
 fi
 
 # 3. Check the control adapter. Stories reach it for their operator steps.
+services="$("${compose[@]}" config --services)"
 control_flags=()
-if "${compose[@]}" config --services | grep -qx control-adapter; then
+# Not a pipe: grep -q stops at the first match, and compose would then fail on
+# the closed pipe.
+if grep -qx control-adapter <<<"${services}"; then
   "${root}/rig/smoke-control.sh" "${control}"
   control_flags=(--control-endpoint "${control}")
 fi
@@ -156,7 +159,7 @@ fi
 # The values that change with each run: contract certificates and the locations
 # of the lab.
 values_flags=()
-if "${compose[@]}" config --services | grep -qx lab; then
+if grep -qx lab <<<"${services}"; then
   values_file="${cache}/${target}/values.json"
   mkdir -p "$(dirname "${values_file}")"
   curl --silent --show-error --fail --retry 30 --retry-delay 1 \
