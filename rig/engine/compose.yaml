@@ -171,7 +171,7 @@ services:
     build:
       context: ../..
       args:
-        ADAPTER: engine-adapter
+        PROGRAM: ./cmd/engine-adapter
     environment:
       REFERENCE_CSMS_URL: "http://reference-csms:8081"
       # The Administration API, which registers the stations.
@@ -193,7 +193,7 @@ services:
     build:
       context: ../..
       args:
-        ADAPTER: peers
+        PROGRAM: ./cmd/peers
     environment:
       # The CSMS asks the OCSP responder inside the rig network. The stations
       # upload their logs from the host.

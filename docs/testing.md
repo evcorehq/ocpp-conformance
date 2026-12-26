@@ -215,20 +215,15 @@ CI runs the same commands. Run `make check` before pushing.
 
 ## This repository
 
-- Category: engine tools. Coverage floor: 70%; `cmd/citrineos-adapter`
-  and `cmd/engine-adapter` 50%.
+- Category: engine tools. Coverage floor: 70%; `cmd/*` 50%.
 - Levels: functional and end-to-end. No unit tests yet: every package
   here talks to a CSMS over HTTP, so its tests use `httptest`. No
   integration tests: this module holds no SQL.
-- Functional tests: `control/handler_functional_test.go` drives the
-  control contract handler on `httptest` with a fake `Target`;
-  `citrineos/target_functional_test.go` runs the CitrineOS target against
-  the fake CitrineOS of `citrineos/fake_functional_test.go`;
-  `engine/target_functional_test.go` runs the engine target against a
-  fake token API of the reference CSMS on `httptest`;
-  `cmd/citrineos-adapter/main_functional_test.go` and
-  `cmd/engine-adapter/main_functional_test.go` start each program on a
-  real listener and stop it.
+- Functional tests: `engine/target_functional_test.go` runs the engine target
+  against a fake token API of the reference CSMS on `httptest`;
+  `cmd/engine-adapter/main_functional_test.go` starts the program on a real
+  listener and stops it. The control contract and the CitrineOS target have
+  their tests in octane-adapters.
 - End-to-end tests: `rig/rig_e2e_test.go`, `rig/core_restart_e2e_test.go`
   and `rig/session_state_e2e_test.go`, run by `make test-e2e`. Each
   test runs `rig/run.sh` for one rig target: it starts the target in

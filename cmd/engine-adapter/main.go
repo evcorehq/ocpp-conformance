@@ -22,37 +22,31 @@
 package main
 
 import (
+	"cmp"
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
-	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp-conformance/engine"
 	"github.com/evcorehq/ocppapi/admin"
+	"github.com/evcorehq/octane-adapters/control"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
 
 const (
-	defaultListenAddress = ":8100"
 	defaultEngineAPI     = "core:8080"
 	defaultReferenceCSMS = "http://reference-csms:8081" //nolint:revive // local test network
 
 	// requestTimeout is longer than the engine's own CALL timeout, so a
 	// command request ends with the engine's answer, not with ours.
-	requestTimeout    = 90 * time.Second
-	readHeaderTimeout = 10 * time.Second
-	shutdownTimeout   = 10 * time.Second
-	exitFailure       = 1
-	// servedBuffer lets Serve return after run stopped reading.
-	servedBuffer = 1
+	requestTimeout = 90 * time.Second
+	exitFailure    = 1
 )
 
 func main() {
@@ -71,13 +65,13 @@ func main() {
 	}
 }
 
-// run serves the contract until ctx ends. When ready is not nil, run
-// sends the listen address on it once it listens.
+// run serves the contract until ctx ends. When ready is not nil, run calls it
+// with the listen address.
 func run(
 	ctx context.Context,
 	getenv func(string) string,
 	logger *slog.Logger,
-	ready chan<- string,
+	ready func(address string),
 ) error {
 	conn, err := dialEngine(getenv)
 	if err != nil {
@@ -90,43 +84,21 @@ func run(
 		return err
 	}
 
-	listener, err := new(net.ListenConfig).Listen(ctx, "tcp",
-		setting(getenv, "CONTROL_LISTEN_ADDRESS", defaultListenAddress))
+	err = control.Run(ctx, target, control.RunOptions{
+		Getenv: getenv, Logger: logger, Ready: ready,
+	})
 	if err != nil {
-		return fmt.Errorf("listen: %w", err)
+		return fmt.Errorf("control contract: %w", err)
 	}
 
-	handler := control.NewHandler(target, getenv("CONTROL_TOKEN"))
-	server := &http.Server{ //nolint:exhaustruct_v5 // defaults are wanted
-		Handler:           logRequests(logger, handler),
-		ReadHeaderTimeout: readHeaderTimeout,
-	}
-
-	logger.Info("serving the control contract",
-		"address", listener.Addr().String())
-
-	if ready != nil {
-		ready <- listener.Addr().String()
-	}
-
-	served := make(chan error, servedBuffer)
-
-	go func() { served <- server.Serve(listener) }()
-
-	select {
-	case err := <-served:
-		return fmt.Errorf("serve: %w", err)
-	case <-ctx.Done():
-	}
-
-	return shutdown(ctx, server, served)
+	return nil
 }
 
 // dialEngine returns the connection to the engine's core. Each call on it
 // carries the API token.
 func dialEngine(getenv func(string) string) (*grpc.ClientConn, error) {
 	conn, err := grpc.NewClient(
-		setting(getenv, "ENGINE_API_ADDRESS", defaultEngineAPI),
+		cmp.Or(getenv("ENGINE_API_ADDRESS"), defaultEngineAPI),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithPerRPCCredentials(apiToken(getenv("ENGINE_API_TOKEN"))),
 	)
@@ -151,29 +123,6 @@ func (t apiToken) GetRequestMetadata(
 // rig has its own network, without TLS.
 func (apiToken) RequireTransportSecurity() bool { return false }
 
-// shutdown stops the server and waits for Serve to return.
-func shutdown(
-	ctx context.Context,
-	server *http.Server,
-	served <-chan error,
-) error {
-	shutdownCtx, cancel := context.WithTimeout(
-		context.WithoutCancel(ctx), shutdownTimeout)
-	defer cancel()
-
-	err := server.Shutdown(shutdownCtx)
-	if err != nil {
-		return fmt.Errorf("shut down: %w", err)
-	}
-
-	err = <-served
-	if !errors.Is(err, http.ErrServerClosed) {
-		return fmt.Errorf("serve: %w", err)
-	}
-
-	return nil
-}
-
 // newTarget builds the engine target from the settings. The outcome of
 // a command that outlived its control call goes to the log.
 func newTarget(
@@ -183,8 +132,8 @@ func newTarget(
 ) (*engine.Target, error) {
 	target, err := engine.New(engine.Config{
 		Administration: admin.NewAdministrationServiceClient(engineAPI),
-		ReferenceCSMSURL: setting(
-			getenv, "REFERENCE_CSMS_URL", defaultReferenceCSMS),
+		ReferenceCSMSURL: cmp.Or(
+			getenv("REFERENCE_CSMS_URL"), defaultReferenceCSMS),
 		HTTPClient: &http.Client{ //nolint:exhaustruct_v5 // defaults are wanted
 			Timeout: requestTimeout,
 		},
@@ -200,42 +149,4 @@ func newTarget(
 	}
 
 	return target, nil
-}
-
-// setting returns the environment variable name, or fallback when it is
-// empty.
-func setting(getenv func(string) string, name, fallback string) string {
-	value := getenv(name)
-	if value == "" {
-		return fallback
-	}
-
-	return value
-}
-
-type statusRecorder struct {
-	http.ResponseWriter
-
-	status int
-}
-
-func (rec *statusRecorder) WriteHeader(status int) {
-	rec.status = status
-	rec.ResponseWriter.WriteHeader(status)
-}
-
-// logRequests logs method, path and answer status of every request. It
-// never logs headers, so the bearer token stays out of the log.
-func logRequests(logger *slog.Logger, next http.Handler) http.Handler {
-	return http.HandlerFunc(
-		func(writer http.ResponseWriter, req *http.Request) {
-			rec := &statusRecorder{
-				ResponseWriter: writer,
-				status:         http.StatusOK,
-			}
-			next.ServeHTTP(rec, req)
-			logger.Info("request", "method", req.Method,
-				"path", req.URL.Path, "status", rec.status)
-		},
-	)
 }

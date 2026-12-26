@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/evcorehq/ocpp-conformance/control"
+	"github.com/evcorehq/octane-adapters/control"
 )
 
 // actionStart is the message that a payment makes the CSMS send.

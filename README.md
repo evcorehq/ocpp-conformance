@@ -6,8 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 `ocpp-conformance` holds the conformance kit of the evcore OCPP engine: the
-test rig, the control adapters, the certification map and the discrepancy
-log.
+test rig, the control adapter of the engine, the certification map and the
+discrepancy log.
 
 > **Status:** in development, before v1.0.0. The API can change in any
 > commit. Other repositories pin this module by commit until v1.0.0.
@@ -23,8 +23,10 @@ the results are compared.
 
 Some certification test cases need an operator step, such as provisioning
 an id token or asking the CSMS to send a command. A control adapter does
-that step through the public API of one CSMS. Each CSMS under test gets its
-own adapter here, so no CSMS carries test-only code.
+that step through the public API of one CSMS, so no CSMS carries test-only
+code. The adapter of the engine is here. The one of CitrineOS, and the Go
+package behind both, come from
+[octane-adapters](https://github.com/evcorehq/octane-adapters).
 
 | It does | It never does |
 | --- | --- |
@@ -45,9 +47,6 @@ own adapter here, so no CSMS carries test-only code.
 | [pics-ocpp-2.1.md](pics-ocpp-2.1.md) | The draft PICS for OCPP 2.1, with all six profiles |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
-| [control/](control/doc.go) | Go package that serves Octane's control contract for any CSMS, given a CSMS-specific target |
-| [citrineos/](citrineos/doc.go) | The CitrineOS v2.1.0 target of the control contract, through CitrineOS's public REST and GraphQL APIs |
-| [cmd/citrineos-adapter/](cmd/citrineos-adapter/main.go) | The control adapter program for CitrineOS; the rig runs it next to CitrineOS |
 | [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of the reference CSMS |
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
 | [peers/](peers/doc.go) | The parties that a CSMS or a station talks to in the stories of OCPP 2.1: an OCSP responder for contract certificates, and a log server |
@@ -109,8 +108,8 @@ modules:
 
 | Module | Why |
 | --- | --- |
-| [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract checks every value against the spec with them |
-| [github.com/evcorehq/ocpp21types](https://pkg.go.dev/github.com/evcorehq/ocpp21types) | The OCPP 2.1 types: the same check for an id token of OCPP 2.x |
+| [github.com/evcorehq/octane-adapters](https://pkg.go.dev/github.com/evcorehq/octane-adapters) | The package that serves the control contract, and the adapter of CitrineOS that the rig builds |
+| [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract uses them |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
 | [golang.org/x/crypto/ocsp](https://pkg.go.dev/golang.org/x/crypto/ocsp) | The OCSP responder of `cmd/peers`: the standard library has no OCSP |

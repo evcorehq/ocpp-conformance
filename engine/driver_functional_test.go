@@ -14,8 +14,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/evcorehq/ocpp-conformance/control"
 	"github.com/evcorehq/ocpp-conformance/engine"
+	"github.com/evcorehq/octane-adapters/control"
 )
 
 const (
