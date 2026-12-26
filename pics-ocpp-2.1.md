@@ -9,7 +9,8 @@ and its additional questions for a CSMS, in
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own runs `18f4a372a8af121c` and `18f4a564505939b5`, in
+the evidence is our own runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
+`18f4ab58fdddde72` and `18f4ab4c2d6df062`, in
 [certification-ocpp-2.1.md](certification-ocpp-2.1.md).
 
 ## General information
@@ -18,7 +19,7 @@ the evidence is our own runs `18f4a372a8af121c` and `18f4a564505939b5`, in
 | --- | --- |
 | Vendor name | To be decided |
 | DUT | CSMS |
-| OCPP Software version | Core d6d995b, gateway b20f22d, reference CSMS 7ce492f. No release yet |
+| OCPP Software version | Core 17a4194, gateway 70a5f7d, reference CSMS 60ff3b3. No release yet |
 | Communication technology | Ethernet |
 
 ## Claimed profiles

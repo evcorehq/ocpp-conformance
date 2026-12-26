@@ -20,14 +20,16 @@ CSMS" of OCPP 2.0.1 Part 5, section 4, in
 | --- | --- | --- | --- |
 | Core | 104 | 83 | 187 |
 | Advanced Security | 4 | 0 | 4 |
-| All | 108 | 83 | 191 |
+| Smart Charging | 21 | 1 | 22 |
+| All | 129 | 84 | 213 |
 
-The engine covers every conditional case. Three groups are not in this map
-yet: Smart Charging, ISO 15118, and the cases that only a CSMS with ISO 15118
-certificates has.
+The engine covers every conditional case. Two groups are not in this map yet:
+ISO 15118, and the cases that only a CSMS with ISO 15118 certificates has.
 
-The engine results come from run `18f499ba59eb966b`.
-The CitrineOS results come from run `18f49295510c2500`.
+The engine results come from runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
+`18f4ab58fdddde72` and `18f4ab4c2d6df062`.
+The CitrineOS results come from runs `18f4a972b0c572c1`, `18f4a97a4e27a124`,
+`18f4ab42fc8f8966` and `18f4ab4325d0f5c6`.
 A case passes when all its stories pass.
 
 ## Core
@@ -212,7 +214,7 @@ A case passes when all its stories pass.
 | TC_O_10 | Core | C | `displaymessage_transaction_unknown` | passes | passes |
 | TC_O_12 | Core | C | `displaymessage_replace_accepted` | passes | passes |
 | TC_O_13 | Core | C | `displaymessage_starttime_accepted` | discrepancy | passes |
-| TC_O_14 | Core | C | `displaymessage_endtime_accepted` | passes | passes |
+| TC_O_14 | Core | C | `displaymessage_endtime_accepted` | discrepancy | passes |
 | TC_O_17 | Core | C | `displaymessage_priority_notsupported` | passes | passes |
 | TC_O_18 | Core | C | `displaymessage_state_notsupported` | passes | passes |
 | TC_O_19 | Core | C | `displaymessage_format_notsupported` | passes | passes |
@@ -235,3 +237,44 @@ In TC_A_11 and TC_A_14, CitrineOS accepts the SignCertificateRequest, but
 sends no CertificateSignedRequest within 60 seconds. The rig gives CitrineOS no
 Certificate Authority, so these two are not in the discrepancy log. In the
 engine rig, the reference CSMS signs the certificate.
+
+## Smart Charging
+
+| Test case | Profile | Mandatory | Story | CitrineOS | Engine |
+| --- | --- | --- | --- | --- | --- |
+| TC_K_01 | Smart Charging | M | `chargingprofile_txdefault_evse` | discrepancy | passes |
+| TC_K_03 | Smart Charging | M | `chargingprofile_stationmax_accepted` | discrepancy | passes |
+| TC_K_04 | Smart Charging | M | `chargingprofile_replace_accepted` | discrepancy | passes |
+| TC_K_05 | Smart Charging | M | `chargingprofile_clear_id` | discrepancy | passes |
+| TC_K_06 | Smart Charging | M | `chargingprofile_clear_criteria` | passes | passes |
+| TC_K_08 | Smart Charging | M | `chargingprofile_clear_unknown` | passes | passes |
+| TC_K_10 | Smart Charging | C | `chargingprofile_txdefault_station` | discrepancy | passes |
+| TC_K_15 | Smart Charging | M | `chargingprofile_set_notsupported` | discrepancy | passes |
+| TC_K_19 | Smart Charging | M | `chargingprofile_recurring_accepted` | discrepancy | passes |
+| TC_K_29 | Smart Charging | M | `chargingprofiles_get_station` | discrepancy | passes |
+| TC_K_30 | Smart Charging | M | `chargingprofiles_get_evse` | discrepancy | passes |
+| TC_K_31 | Smart Charging | M | `chargingprofiles_get_all` | discrepancy | passes |
+| TC_K_32 | Smart Charging | M | `chargingprofiles_get_id` | discrepancy | passes |
+| TC_K_33 | Smart Charging | M | `chargingprofiles_get_stacklevel` | discrepancy | passes |
+| TC_K_34 | Smart Charging | M | `chargingprofiles_get_limitsource` | discrepancy | passes |
+| TC_K_35 | Smart Charging | M | `chargingprofiles_get_evse` | discrepancy | passes |
+| TC_K_36 | Smart Charging | M | `chargingprofiles_get_purposelevel` | discrepancy | passes |
+| TC_K_37 | Smart Charging | M | `remotestart_chargingprofile_accepted` | discrepancy | passes |
+| TC_K_43 | Smart Charging | M | `compositeschedule_evse_accepted` | passes | passes |
+| TC_K_44 | Smart Charging | M | `compositeschedule_station_accepted` | passes | passes |
+| TC_K_60 | Smart Charging | M | `chargingprofile_transaction_accepted` | discrepancy | passes |
+| TC_K_70 | Smart Charging | M | `chargingprofile_multiple_accepted` | discrepancy | passes |
+
+### External charging limits
+
+Part 6 has four more CSMS test cases for the charging limits of an external
+system (use cases K09, K12 and K13). The list of Part 5 does not name them, so
+they do not count for the certificate. The messages are part of functional
+block K, and the engine supports them.
+
+| Test case | Story | CitrineOS | Engine |
+| --- | --- | --- | --- |
+| TC_K_48 | `externallimit_set_notified` | passes | passes |
+| TC_K_50 | `externallimit_cleared_idle` | passes | passes |
+| TC_K_51 | `externallimit_cleared_transaction` | passes | passes |
+| TC_K_52 | `externallimit_profile_reported` | passes | passes |

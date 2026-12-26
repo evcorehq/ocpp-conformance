@@ -25,6 +25,23 @@ pull request with `git add -f`.
 | [18f4a0fc618b9c3b](18f4a0fc618b9c3b/) | gateway b20f22d (two nodes, one with TLS), core 3701557, reference CSMS 5df1e39 | 4d6de70 (`rig/octane.commit`) | the stories of OCPP 2.0.1 and OCPP 2.1: 367 in all | 367 passed | [CI run 51859695520](https://github.com/evcorehq/ocpp-conformance/actions/runs/51859695520) |
 | [18f4a372a8af121c](18f4a372a8af121c/) | gateway b20f22d (two nodes, one with TLS), core d6d995b, reference CSMS 7ce492f | cfc0671 (`rig/octane.commit`) | the stories of OCPP 1.6 and OCPP 2.0.1, and the runs of the latter in OCPP 2.1: 435 in all | 435 passed | [CI run 51864756901](https://github.com/evcorehq/ocpp-conformance/actions/runs/51864756901) |
 | [18f4a564505939b5](18f4a564505939b5/) | the same | 00b8b25 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites: 137 in all | 137 passed | [CI run 51868630827](https://github.com/evcorehq/ocpp-conformance/actions/runs/51868630827) |
+| [18f4a9b64bfea4a1](18f4a9b64bfea4a1/) | gateway 70a5f7d (two nodes, one with TLS), core 17a4194, reference CSMS 60ff3b3 | 7d35ce4 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites: 112 in all | 112 passed | [CI run 51877514151](https://github.com/evcorehq/ocpp-conformance/actions/runs/51877514151) |
+| [18f4a9a846d0ebb2](18f4a9a846d0ebb2/) | gateway 70a5f7d (two nodes, one with TLS), core 17a4194, reference CSMS 60ff3b3 | 7d35ce4 (`rig/octane.commit`) | the stories of OCPP 2.0.1 from `evse_*` to the end of the alphabet, and their runs in OCPP 2.1: 235 in all | 235 passed | [CI run 51877506843](https://github.com/evcorehq/ocpp-conformance/actions/runs/51877506843) |
+| [18f4ab58fdddde72](18f4ab58fdddde72/) | gateway 70a5f7d (two nodes, one with TLS), core 17a4194, reference CSMS 60ff3b3 | 0b89fc6 (`rig/octane.commit`) | the stories of OCPP 1.6, and the ones of OCPP 2.0.1 up to `displaymessage_*` with their runs in OCPP 2.1, without the charging profiles: 214 in all | 214 passed | [CI run 51880756066](https://github.com/evcorehq/ocpp-conformance/actions/runs/51880756066) |
+| [18f4ab4c2d6df062](18f4ab4c2d6df062/) | gateway 70a5f7d (two nodes, one with TLS), core 17a4194, reference CSMS 60ff3b3 | 0b89fc6 (`rig/octane.commit`) | the stories of charging profiles and composite schedules, in OCPP 2.0.1 and OCPP 2.1: 44 in all | 44 passed | [CI run 51880759747](https://github.com/evcorehq/ocpp-conformance/actions/runs/51880759747) |
+
+## Runs 18f4a9b64bfea4a1, 18f4a9a846d0ebb2, 18f4ab58fdddde72 and 18f4ab4c2d6df062
+
+The `Rig engine` workflow ran them by hand, each with a part of the stories in
+the `stories` input. Four runs, because one takes longer than the limit of a
+job. Together they have 593 stories, and cover the 72 cases of
+[certification.md](../../certification.md), the 213 of
+[certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md) and the 314 of
+[certification-ocpp-2.1.md](../../certification-ocpp-2.1.md). Octane 0b89fc6
+differs from 7d35ce4 in no story but the id of
+`chargingprofile_transaction_accepted`. The programs are the ones that the
+draft PICS of [OCPP 2.0.1](../../pics-ocpp-2.0.1.md) and
+[OCPP 2.1](../../pics-ocpp-2.1.md) name.
 
 ## Runs 18f4a372a8af121c and 18f4a564505939b5
 
@@ -35,8 +52,7 @@ the 72 cases of [certification.md](../../certification.md), the 191 of
 [certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md) and the 314 of
 [certification-ocpp-2.1.md](../../certification-ocpp-2.1.md). In the first run,
 one engine serves OCPP 1.6, 2.0.1 and 2.1. Octane 00b8b25 differs from cfc0671
-only in contract ids of stories of the second run. The programs are the ones
-that the [draft PICS](../../pics-ocpp-2.1.md) names.
+only in contract ids of stories of the second run.
 
 ## Run 18f4a0fc618b9c3b
 
@@ -51,8 +67,7 @@ The `Rig engine` workflow ran it by hand, with the `stories` input set to
 `scenarios`. The core now sends no command to a station that it answered
 Rejected (OCPP 2.0.1, B03.FR.03) and refuses an identity that the version does
 not allow with HTTP 404. The reference CSMS sends the running cost of a
-transaction (I02.FR.01), which the trace of `cost_running_updated` shows. The
-programs are the ones that the [draft PICS](../../pics-ocpp-2.0.1.md) names.
+transaction (I02.FR.01), which the trace of `cost_running_updated` shows.
 
 ## Run 18f492b7a91418be
 

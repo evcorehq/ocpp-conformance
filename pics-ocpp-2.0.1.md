@@ -1,15 +1,17 @@
-# Draft PICS: OCPP 2.0.1 Core and Advanced Security
+# Draft PICS: OCPP 2.0.1 Core, Advanced Security and Smart Charging
 
 This is the draft Protocol Implementation Conformance Statement (PICS) of
-the engine for two certification profiles of OCPP 2.0.1: Core and Advanced
-Security. It follows OCPP 2.0.1 Part 5 (Certification Profiles), section 3.2
-"Optional feature list for CSMS", and its additional questions for a CSMS, in
+the engine for three certification profiles of OCPP 2.0.1: Core, Advanced
+Security and Smart Charging. It follows OCPP 2.0.1 Part 5 (Certification
+Profiles), section 3.2 "Optional feature list for CSMS", and its additional
+questions for a CSMS, in
 [aasanchez/ocpp.md](https://github.com/aasanchez/ocpp.md).
 
 The DUT is the engine with the
 [reference CSMS](https://github.com/evcorehq/reference-csms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run `18f499ba59eb966b`,
+the evidence is our own runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
+`18f4ab58fdddde72` and `18f4ab4c2d6df062`, in
 [certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md).
 
 ## General information
@@ -18,7 +20,7 @@ the evidence is our own run `18f499ba59eb966b`,
 | --- | --- |
 | Vendor name | To be decided |
 | DUT | CSMS |
-| OCPP Software version | Core 9272343, gateway b20f22d, reference CSMS f8f1ba6. No release yet |
+| OCPP Software version | Core 17a4194, gateway 70a5f7d, reference CSMS 60ff3b3. No release yet |
 | Communication technology | Ethernet |
 
 ## Claimed profiles
@@ -27,7 +29,7 @@ the evidence is our own run `18f499ba59eb966b`,
 | --- | --- | --- |
 | Core | Yes | All 104 mandatory cases pass, and the 83 conditional cases too |
 | Advanced Security | Yes | All 4 mandatory cases pass |
-| Smart Charging | No | Not built yet |
+| Smart Charging | Yes | All 21 mandatory cases pass, and the conditional case too |
 | ISO 15118 support | No | Not built yet |
 
 ## Optional features
@@ -66,8 +68,9 @@ or answers the messages of the feature.
 | LA-2 | GetLocalListVersion | Yes | TC_D_08 |
 | DM-0 | Advanced Device Management | Yes | The TC_N cases, TC_B_18 |
 | UI-0 | Advanced User Interface | Yes | The TC_O cases, TC_I_01, TC_I_02 |
+| SC-4 | TxDefaultProfile on EVSE 0 | Yes | TC_K_10 |
 
-SC-4 and ISO-4 belong to profiles that the engine does not claim.
+ISO-4 belongs to a profile that the engine does not claim.
 
 ## Cipher suites
 
@@ -88,7 +91,7 @@ The gateway needs an RSA and an ECDSA certificate for them.
 | Id | Question | Answer |
 | --- | --- | --- |
 | AQ-12 | Is a full inventory asked for while a station boots? | No |
-| AQ-13, AQ-14 | Absolute and recurring charging profiles? | Not claimed: they belong to Smart Charging |
+| AQ-13, AQ-14 | Absolute and recurring charging profiles? | Yes, for TxDefaultProfile and ChargingStationMaxProfile. The engine sends the profile that its CSMS gives |
 | AQ-16 | Does the CSMS refuse unknown stations when they connect? | Yes, with HTTP 404 |
 | AQ-17 | Can the CSMS first answer Pending or Rejected to a BootNotificationRequest? | Yes. The operator of the CSMS chooses the answer for each station |
 

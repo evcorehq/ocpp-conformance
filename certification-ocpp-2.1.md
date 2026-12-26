@@ -31,8 +31,10 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 | DER Control | 2 | 0 | 2 |
 | All | 178 | 136 | 314 |
 
-The engine results come from runs `18f4a372a8af121c` and `18f4a564505939b5`.
-The CitrineOS results come from runs `18f4a34fb60a7383` and `18f4a5525977fe29`.
+The engine results come from runs `18f4a9b64bfea4a1`, `18f4a9a846d0ebb2`,
+`18f4ab58fdddde72` and `18f4ab4c2d6df062`.
+The CitrineOS results come from runs `18f4a972b0c572c1`, `18f4a97a4e27a124`,
+`18f4ab42fc8f8966` and `18f4ab4325d0f5c6`.
 A case passes when all its stories pass.
 
 In TC_A_11, TC_A_14 and TC_A_111, CitrineOS accepts the
@@ -41,7 +43,7 @@ certificate authority.
 
 In the other cases that fail, CitrineOS does not break the spec:
 
-- TC_C_50 to TC_C_52, TC_M_26, TC_M_28, TC_M_100 and TC_A_12: the rig gives it
+- TC_C_50, TC_C_52, TC_M_26, TC_M_28, TC_M_100 and TC_A_12: the rig gives it
   no certificate provider for ISO 15118.
 - TC_C_108: it asks the public VAT service of the European Union, and the
   number of the story is not a real one.
@@ -264,7 +266,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_O_02 | C | `displaymessage_get_all@2.1` | passes | passes |
 | TC_O_03 | C | `displaymessage_get_none@2.1` | passes | passes |
 | TC_O_04 | C | `displaymessage_clear_accepted@2.1` | passes | passes |
-| TC_O_05 | C | `displaymessage_clear_unknown@2.1` | discrepancy | passes |
+| TC_O_05 | C | `displaymessage_clear_unknown@2.1` | passes | passes |
 | TC_O_06 | C | `displaymessage_transaction_accepted@2.1` | passes | passes |
 | TC_O_07 | C | `displaymessage_get_id@2.1` | passes | passes |
 | TC_O_08 | C | `displaymessage_get_priority@2.1` | passes | passes |
@@ -301,32 +303,32 @@ In the other cases that fail, CitrineOS does not break the spec:
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
 | TC_E_117 | M | `chargingprofile_resume_powerfailure` | discrepancy | passes |
-| TC_K_01 | M | `chargingprofile_txdefault_evse` | discrepancy | passes |
-| TC_K_03 | M | `chargingprofile_stationmax_accepted` | discrepancy | passes |
-| TC_K_04 | M | `chargingprofile_replace_accepted` | discrepancy | passes |
-| TC_K_05 | M | `chargingprofile_clear_id` | discrepancy | passes |
-| TC_K_06 | M | `chargingprofile_clear_criteria` | passes | passes |
-| TC_K_08 | M | `chargingprofile_clear_unknown` | passes | passes |
-| TC_K_10 | C | `chargingprofile_txdefault_station` | discrepancy | passes |
-| TC_K_15 | M | `chargingprofile_set_notsupported` | discrepancy | passes |
-| TC_K_19 | M | `chargingprofile_recurring_accepted` | discrepancy | passes |
-| TC_K_29 | M | `chargingprofiles_get_station` | discrepancy | passes |
-| TC_K_30 | M | `chargingprofiles_get_evse` | discrepancy | passes |
-| TC_K_31 | M | `chargingprofiles_get_all` | discrepancy | passes |
-| TC_K_32 | M | `chargingprofiles_get_id` | discrepancy | passes |
-| TC_K_33 | M | `chargingprofiles_get_stacklevel` | discrepancy | passes |
-| TC_K_34 | M | `chargingprofiles_get_limitsource` | discrepancy | passes |
-| TC_K_35 | M | `chargingprofiles_get_evse` | discrepancy | passes |
-| TC_K_36 | M | `chargingprofiles_get_purposelevel` | discrepancy | passes |
-| TC_K_37 | M | `remotestart_chargingprofile_accepted` | discrepancy | passes |
-| TC_K_43 | M | `compositeschedule_evse_accepted` | passes | passes |
-| TC_K_44 | M | `compositeschedule_station_accepted` | passes | passes |
-| TC_K_48 | C | `externallimit_set_notified` | passes | passes |
-| TC_K_50 | C | `externallimit_cleared_idle` | passes | passes |
-| TC_K_51 | C | `externallimit_cleared_transaction` | passes | passes |
-| TC_K_52 | C | `externallimit_profile_reported` | discrepancy | passes |
-| TC_K_60 | M | `chargingprofile_tx_accepted` | discrepancy | passes |
-| TC_K_70 | M | `chargingprofile_multiple_accepted` | discrepancy | passes |
+| TC_K_01 | M | `chargingprofile_txdefault_evse@2.1` | discrepancy | passes |
+| TC_K_03 | M | `chargingprofile_stationmax_accepted@2.1` | discrepancy | passes |
+| TC_K_04 | M | `chargingprofile_replace_accepted@2.1` | discrepancy | passes |
+| TC_K_05 | M | `chargingprofile_clear_id@2.1` | discrepancy | passes |
+| TC_K_06 | M | `chargingprofile_clear_criteria@2.1` | passes | passes |
+| TC_K_08 | M | `chargingprofile_clear_unknown@2.1` | passes | passes |
+| TC_K_10 | C | `chargingprofile_txdefault_station@2.1` | discrepancy | passes |
+| TC_K_15 | M | `chargingprofile_set_notsupported@2.1` | discrepancy | passes |
+| TC_K_19 | M | `chargingprofile_recurring_accepted@2.1` | discrepancy | passes |
+| TC_K_29 | M | `chargingprofiles_get_station@2.1` | discrepancy | passes |
+| TC_K_30 | M | `chargingprofiles_get_evse@2.1` | discrepancy | passes |
+| TC_K_31 | M | `chargingprofiles_get_all@2.1` | discrepancy | passes |
+| TC_K_32 | M | `chargingprofiles_get_id@2.1` | discrepancy | passes |
+| TC_K_33 | M | `chargingprofiles_get_stacklevel@2.1` | discrepancy | passes |
+| TC_K_34 | M | `chargingprofiles_get_limitsource@2.1` | discrepancy | passes |
+| TC_K_35 | M | `chargingprofiles_get_evse@2.1` | discrepancy | passes |
+| TC_K_36 | M | `chargingprofiles_get_purposelevel@2.1` | discrepancy | passes |
+| TC_K_37 | M | `remotestart_chargingprofile_accepted@2.1` | discrepancy | passes |
+| TC_K_43 | M | `compositeschedule_evse_accepted@2.1` | passes | passes |
+| TC_K_44 | M | `compositeschedule_station_accepted@2.1` | passes | passes |
+| TC_K_48 | C | `externallimit_set_notified@2.1` | passes | passes |
+| TC_K_50 | C | `externallimit_cleared_idle@2.1` | passes | passes |
+| TC_K_51 | C | `externallimit_cleared_transaction@2.1` | passes | passes |
+| TC_K_52 | C | `externallimit_profile_reported@2.1` | passes | passes |
+| TC_K_60 | M | `chargingprofile_transaction_accepted@2.1` | discrepancy | passes |
+| TC_K_70 | M | `chargingprofile_multiple_accepted@2.1` | discrepancy | passes |
 | TC_K_100 | M | `chargingprofile_offline_invalid` | discrepancy | passes |
 | TC_K_102 | C | `chargingprofile_limitatsoc_accepted` | discrepancy | passes |
 | TC_K_104 | C | `chargingprofile_priority_accepted` | discrepancy | passes |
@@ -345,7 +347,7 @@ In the other cases that fail, CitrineOS does not break the spec:
 | TC_A_12 | M | `v2gcertificate_renew_accepted` | fails | passes |
 | TC_A_112 | M | `v2g20certificate_renew_accepted` | discrepancy | passes |
 | TC_C_50 | M | `contract_hashdata_accepted` | fails | passes |
-| TC_C_51 | M | `contract_revoked_refused` | fails | passes |
+| TC_C_51 | M | `contract_revoked_refused` | passes | passes |
 | TC_C_52 | M | `contract_certificate_accepted` | fails | passes |
 | TC_K_53 | M | `evneeds_schedule_accepted` | discrepancy | passes |
 | TC_K_55 | M | `evschedule_exceeding_renegotiated` | discrepancy | passes |
