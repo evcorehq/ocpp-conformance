@@ -19,6 +19,9 @@ const (
 	// targetCitrineOS is the rig target of the pinned CitrineOS: the
 	// folder of its compose file.
 	targetCitrineOS = "citrineos-v2.1.0"
+	// targetCertified is the CitrineOS that has an official OCPP 2.0.1
+	// certificate. It checks what octane score says about certificates.
+	targetCertified = "citrineos-v1.5.1"
 	// targetEngine is the rig target of the engine: the gateway, the
 	// core, the reference CSMS and PostgreSQL 19.
 	targetEngine = "engine"
@@ -49,6 +52,14 @@ type summary struct {
 //nolint:paralleltest // the rig targets listen on the same host ports
 func TestCitrineOSStoriesPass(t *testing.T) {
 	runStories(t, targetCitrineOS)
+}
+
+// TestCertifiedCitrineOSStoriesPass runs the rig stories against the
+// CitrineOS with an official certificate.
+//
+//nolint:paralleltest // the rig targets listen on the same host ports
+func TestCertifiedCitrineOSStoriesPass(t *testing.T) {
+	runStories(t, targetCertified)
 }
 
 // TestEngineStoriesPass runs the rig stories against the engine, through

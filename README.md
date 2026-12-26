@@ -51,6 +51,9 @@ package behind both, come from
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
 | [peers/](peers/doc.go) | The parties that a CSMS or a station talks to in the stories of OCPP 2.1: an OCSP responder for contract certificates, and a log server |
 | [cmd/peers/](cmd/peers/main.go) | The program that serves them; the rig runs it next to each target |
+| [citrineosv1/](citrineosv1/doc.go) | The control target for CitrineOS v1.5.1, the version with an official certificate. It writes to the test database of the rig |
+| [cmd/citrineos-v1-adapter/](cmd/citrineos-v1-adapter/main.go) | The control adapter program for that version |
+| [cmd/latency/](cmd/latency/main.go) | A proxy that gives stations the latency of a mobile network; the rig runs it before CitrineOS v1.5.1 |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System

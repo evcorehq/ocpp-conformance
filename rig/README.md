@@ -137,6 +137,31 @@ of that CA. The rig has no V2G CA, so CitrineOS gets no certificate for ISO
 
 Every run starts from an empty database: the compose file has no volumes.
 
+## The CitrineOS v1.5.1 target
+
+This version has an official certificate for OCPP 2.0.1 Core and Advanced
+Security (OCA.0201.0053.CSMS, 12 December 2024). The rig runs it to check what
+`octane score` says about certificates. It is no baseline for the engine.
+
+```sh
+rig/run.sh citrineos-v1.5.1
+```
+
+It has the ports of the v2.1.0 target and speaks OCPP 2.0.1 only. Its REST API
+cannot create a station, so the control adapter adds the station to the database
+through a Hasura engine of the rig. Stories of other OCPP versions, and those that
+need the peers, are skipped.
+
+This version refuses an `eventId` that a station has used before, also after the
+station started again. The control adapter therefore removes the old events of a
+station when a story registers it.
+
+It also loses the answer to a message that arrives before it has subscribed to
+its message broker, some milliseconds after the handshake. On one machine that
+hits the first BootNotification of many stories. The stations therefore reach
+CitrineOS through a proxy (`cmd/latency`) that delays what they send by 100 ms,
+as a mobile network does.
+
 ## In CI
 
 The workflow

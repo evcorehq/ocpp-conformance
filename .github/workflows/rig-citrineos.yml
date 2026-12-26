@@ -10,6 +10,13 @@ on:
         description: "Story paths in Octane, space separated (empty: the rig default)"
         required: false
         default: ""
+      target:
+        description: "The rig target. v1.5.1 is the version with an official certificate"
+        type: choice
+        options:
+          - citrineos-v2.1.0
+          - citrineos-v1.5.1
+        default: citrineos-v2.1.0
   schedule:
     - cron: "0 5 * * 1"
   pull_request:
@@ -76,20 +83,21 @@ jobs:
       - name: Run the end-to-end tests
         env:
           RIG_STORIES_INPUT: ${{ inputs.stories }}
+          E2E_RUN: ${{ inputs.target == 'citrineos-v1.5.1' && 'TestCertifiedCitrineOSStoriesPass' || 'TestCitrineOSStoriesPass' }}
         # RIG_STORIES is set only when the input is not empty: an empty
         # value would replace the rig default with no story.
         run: |
           if [[ -n "${RIG_STORIES_INPUT}" ]]; then
             export RIG_STORIES="${RIG_STORIES_INPUT}"
           fi
-          make test-e2e E2E_RUN=TestCitrineOSStoriesPass
+          make test-e2e E2E_RUN="${E2E_RUN}"
 
       - name: Keep the report and the logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rig-citrineos-v2.1.0
+          name: rig-${{ inputs.target || 'citrineos-v2.1.0' }}
           path: |
-            results/citrineos-v2.1.0/
-            .cache/rig/citrineos-v2.1.0/logs/
+            results/citrineos-*/
+            .cache/rig/*/logs/
           if-no-files-found: warn
