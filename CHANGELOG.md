@@ -26,7 +26,7 @@ with the section names of Conventional Changelog. The project follows
 - The rig pins the engine that refuses a scheduled `EnterService` or `Gradients`
   control (R04.FR.14), and the Octane commit whose story sends `EnterService` as
   a default control. Step 9 of TC_R_107 asks for the opposite, which is an error
-  in the test case (D-023).
+  in the test case (D-023), reported to the Open Charge Alliance on 2026-12-26.
 - The rig pins the core and the gateway that serve several operators. The rig
   uses the default operator, so no setting changes. The test of a core restart
   looks for the held message under the new queue key, `default/cp01`.
