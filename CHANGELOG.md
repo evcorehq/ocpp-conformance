@@ -10,6 +10,18 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- Smart Charging of OCPP 2.0.1: `certification-ocpp-2.0.1.md` has its 22 cases
+  now, 213 in all, and four cases of external charging limits that do not count
+  for the certificate. The engine passes all of them. All 593 stories of the
+  three versions pass (runs 18f4a9b64bfea4a1, 18f4a9a846d0ebb2,
+  18f4ab58fdddde72 and 18f4ab4c2d6df062). CitrineOS passes 183 of the 213 cases
+  and 209 of the 314 of OCPP 2.1. In 18 of the 22 cases of Smart Charging,
+  D-015 stops it, which holds for OCPP 2.0.1 too.
+- `pics-ocpp-2.0.1.md` claims Smart Charging.
+- The rig pins the current gateway, core and reference CSMS, and the Octane
+  commit that refuses two stories with the same id.
+- A run by hand of the rig workflows takes a list of story paths of any length:
+  the name of its concurrency group does not hold the list.
 - OCPP 2.1 stations. The control contract takes `ocppVersion` "2.1"
   (`control.Version21`) and the actions that a CSMS sends in that version. Both
   adapters register such a station, with its password as text. The rig runs the
