@@ -26,12 +26,12 @@ CSMS" of OCPP 2.0.1 Part 5, section 4, in
 The engine covers every conditional case. Two groups are not in this map yet:
 ISO 15118, and the cases that only a CSMS with ISO 15118 certificates has.
 
-The engine results come from runs `18f4b5d87f189bfc`,
-`18f4b5e19472a7f8`, `18f4b5e107bf429a`, `18f4b5dc4b9e7435`,
-`18f4b5e1d724e7bf` and `18f4b5e72a48f21e`.
-The CitrineOS results come from runs `18f4b5b18a2d3663`,
-`18f4b5b090fce77c`, `18f4b5b47f32e5e5`, `18f4b5b1cfaf6a2d`,
-`18f4b5b6de78ffcb` and `18f4b5bb1e4f7aac`.
+The engine results come from runs `18f4df955892acdf`,
+`18f4df9d2b43d489`, `18f4df96d3abfade`, `18f4df9538f766d0`,
+`18f4e0364128ebd0` and `18f4df9706e5c1af`.
+The CitrineOS results come from runs `18f4df70e07a075f`,
+`18f4df782bd5eda8`, `18f4df75f21c4d74`, `18f4df729328ab6f`,
+`18f4df7926202482` and `18f4df83154ec94d`.
 A case passes when all its stories pass in all these runs.
 
 ## Core
@@ -41,7 +41,7 @@ A case passes when all its stories pass in all these runs.
 | TC_A_01 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
 | TC_A_02 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
 | TC_A_03 | Core | M | `chargingstation_basicauth_accepted` | passes | passes |
-| TC_A_04 | Core | M | `chargingstation_tls_accepted` | discrepancy | passes |
+| TC_A_04 | Core | M | `chargingstation_tls_accepted` | passes | passes |
 | TC_A_06 | Core | M | `chargingstation_tls_version_refused` | passes | passes |
 | TC_A_09 | Core | M | `basicauthpassword_update_accepted` | passes | passes |
 | TC_A_10 | Core | M | `basicauthpassword_update_rejected` | passes | passes |
@@ -230,8 +230,8 @@ A case passes when all its stories pass in all these runs.
 
 | Test case | Profile | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- | --- |
-| TC_A_07 | Advanced Security | M | `chargingstation_clientcertificate_accepted` | discrepancy | passes |
-| TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused` | passes | passes |
+| TC_A_07 | Advanced Security | M | `chargingstation_clientcertificate_accepted` | passes | passes |
+| TC_A_08 | Advanced Security | M | `chargingstation_clientcertificate_refused`, `chargingstation_clientcertificate_invalid` | passes | passes |
 | TC_A_11 | Advanced Security | M | `stationcertificate_renew_accepted` | passes | passes |
 | TC_A_14 | Advanced Security | M | `stationcertificate_renew_rejected` | passes | passes |
 

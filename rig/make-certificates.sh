@@ -15,13 +15,21 @@
 #   chain.pem    an RSA server certificate, and the intermediate CA that signed
 #                it, for a CSMS that takes one certificate
 #   chain.key    the private key of the server certificate
+#   chain-ecdsa.pem, chain-ecdsa.key
+#                the same with an ECDSA key, for a CSMS that takes one
+#                certificate for each port
 #   subca.key    the ECDSA key of the intermediate CA, for a CSMS that signs
 #                the certificates of the stations with it
 #   station.pem  the client certificate of the station, for security
 #                profile 3
 #   station.key  its private key
+#   station-expired.pem
+#                the same certificate from an earlier time: it has expired
+#   station-other.pem
+#                a valid certificate with the serial number of another station,
+#                for the same private key
 #   v2g.pem      a V2G root certificate (ISO 15118), for the CSMS and for the
-#                contract certificates that cmd/peers makes
+#                contract certificates that the lab makes
 #   v2g.key      its private key
 #
 # Every run makes new files, valid for a week. They protect nothing: the
@@ -99,6 +107,31 @@ sign ecdsa server.ext localhost -newkey ec -pkeyopt ec_paramgen_curve:P-256
 sign station station.ext RIG-SN-0001 -newkey ec \
   -pkeyopt ec_paramgen_curve:P-256
 
+# The invalid certificates of the station. Only "openssl ca" sets the validity
+# period in every version of OpenSSL.
+cat >ca.cnf <<'CONFIGURATION'
+[ca]
+default_ca=rig
+[rig]
+database=index.txt
+new_certs_dir=.
+rand_serial=yes
+default_md=sha256
+policy=any
+[any]
+organizationName=supplied
+commonName=supplied
+CONFIGURATION
+: >index.txt
+quiet_openssl ca -batch -config ca.cnf -cert ca.pem -keyfile ca.key -notext \
+  -startdate 20200101000000Z -enddate 20200201000000Z \
+  -extfile station.ext -in station.csr -out station-expired.pem
+quiet_openssl req -new -key station.key \
+  -subj "/O=${organization}/CN=RIG-SN-0002" -out station-other.csr
+quiet_openssl x509 -req -sha256 -days "${days}" -in station-other.csr \
+  -CA ca.pem -CAkey ca.key -set_serial "0x$(openssl rand -hex 16)" \
+  -extfile station.ext -out station-other.pem
+
 cat rsa.pem ecdsa.pem >server.pem
 cat rsa.key ecdsa.key >server.key
 
@@ -108,7 +141,11 @@ sign subca subca.ext "Rig intermediate" -newkey ec \
   -pkeyopt ec_paramgen_curve:P-256
 issuer=subca
 sign chain server.ext localhost -newkey rsa:2048
+sign chain-ecdsa server.ext localhost -newkey ec \
+  -pkeyopt ec_paramgen_curve:P-256
 cat subca.pem >>chain.pem
+cat subca.pem >>chain-ecdsa.pem
 
-rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem
+rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem ca.cnf index.txt* \
+  [0-9A-F]*.pem
 chmod 644 ./*.pem ./*.key

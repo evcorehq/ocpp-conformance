@@ -11,8 +11,8 @@
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh) and pass it to Octane with
 #      --control-endpoint, for the operator steps of the stories.
-#      When the target has peers (cmd/peers), fetch the values of the run
-#      from them and pass them to Octane with --values-file.
+#      When the target has a lab (cmd/lab of octane-adapters), fetch the values
+#      of the run from it and pass them to Octane with --values-file.
 #   4. Run the stories in RIG_STORIES against the target, store the
 #      report in results/<target>/<run id>/ and print it.
 #   5. Save the target's logs in .cache/rig/<target>/logs/ and stop it.
@@ -36,11 +36,20 @@
 #   RIG_TLS_ENDPOINT
 #                  OCPP-J endpoint with TLS, for security profile 2. Without
 #                  it, Octane skips the stories that need it
+#   RIG_CLIENT_CERTIFICATE_ENDPOINT
+#                  the same for security profile 3 (default: RIG_TLS_ENDPOINT)
+#   RIG_TLS_ECDSA_ENDPOINT, RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT
+#                  the endpoints for security profiles 2 and 3 with an ECDSA
+#                  certificate, when the target has one address for each
+#                  certificate (default: one address serves both)
 #   OCTANE_STATION_PASSWORD
 #                  password of the stations for security profiles 1 and 2,
 #                  in hexadecimal form (default: a new one for each run)
 #   RIG_CONTROL    control adapter endpoint (default: http://localhost:8100)
-#   RIG_PEERS      endpoint of the peers (default: http://localhost:8110)
+#   RIG_LAB        endpoint of the lab (default: http://localhost:8110)
+#   RIG_VAT_NUMBER the VAT number that the CSMS must accept (default: the public
+#                  number of a large company, because CitrineOS asks the VAT
+#                  service of the European Union)
 #   RIG_KEEP_UP    set to 1 to leave the target running after the run
 #   RIG_CONTROL_ALLOW_NOT_SUPPORTED
 #                  set to 1 when the control adapter may answer 501
@@ -57,7 +66,7 @@ if [[ ! -f "${compose_file}" ]]; then
   exit 2
 fi
 
-for tool in git go docker openssl curl; do
+for tool in git go docker openssl curl jq; do
   if ! command -v "${tool}" >/dev/null 2>&1; then
     echo "rig: ${tool} is required" >&2
     exit 2
@@ -80,7 +89,7 @@ octane_commit="$(tr -d '[:space:]' <"${root}/rig/octane.commit")"
 stories="${RIG_STORIES:-scenarios/v16/station_connection_established.story scenarios/v16/boot_sequence_accepted.story scenarios/v201/chargingstation_connection_established.story scenarios/v201/chargingstation_boot_accepted.story}"
 endpoint="${RIG_ENDPOINT:-ws://localhost:8081}"
 control="${RIG_CONTROL:-http://localhost:8100}"
-peers="${RIG_PEERS:-http://localhost:8110}"
+lab="${RIG_LAB:-http://localhost:8110}"
 cache="${root}/.cache/rig"
 tls_dir="${cache}/tls"
 octane_dir="${cache}/octane"
@@ -138,20 +147,25 @@ if ! accepts; then
 fi
 
 # 3. Check the control adapter. Stories reach it for their operator steps.
+services="$("${compose[@]}" config --services)"
 control_flags=()
-if "${compose[@]}" config --services | grep -qx control-adapter; then
+# Not a pipe: grep -q stops at the first match, and compose would then fail on
+# the closed pipe.
+if grep -qx control-adapter <<<"${services}"; then
   "${root}/rig/smoke-control.sh" "${control}"
   control_flags=(--control-endpoint "${control}")
 fi
 
 # The values that change with each run: contract certificates and the locations
-# of the log server.
+# of the lab.
 values_flags=()
-if "${compose[@]}" config --services | grep -qx peers; then
+if grep -qx lab <<<"${services}"; then
   values_file="${cache}/${target}/values.json"
   mkdir -p "$(dirname "${values_file}")"
   curl --silent --show-error --fail --retry 30 --retry-delay 1 \
-    --retry-all-errors --output "${values_file}" "${peers}/values.json"
+    --retry-all-errors --output "${values_file}.lab" "${lab}/values.json"
+  jq --arg vat "${RIG_VAT_NUMBER:-IE6388047V}" '. + {"vat-number": $vat}' \
+    "${values_file}.lab" >"${values_file}"
   values_flags=(--values-file "${values_file}")
 fi
 
@@ -161,10 +175,18 @@ if [[ -n "${RIG_BASIC_AUTH_ENDPOINT:-}" ]]; then
 fi
 if [[ -n "${RIG_TLS_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-tls-endpoint "${RIG_TLS_ENDPOINT}" --csms-ca-file "${tls_dir}/ca.pem"
-    --station-cert-file "${tls_dir}/station.pem" --station-key-file "${tls_dir}/station.key")
+    --station-cert-file "${tls_dir}/station.pem" --station-key-file "${tls_dir}/station.key"
+    --station-expired-cert-file "${tls_dir}/station-expired.pem"
+    --station-other-cert-file "${tls_dir}/station-other.pem")
 fi
 if [[ -n "${RIG_CLIENT_CERTIFICATE_ENDPOINT:-}" ]]; then
   security_flags+=(--csms-client-certificate-endpoint "${RIG_CLIENT_CERTIFICATE_ENDPOINT}")
+fi
+if [[ -n "${RIG_TLS_ECDSA_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-tls-ecdsa-endpoint "${RIG_TLS_ECDSA_ENDPOINT}")
+fi
+if [[ -n "${RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT:-}" ]]; then
+  security_flags+=(--csms-client-certificate-ecdsa-endpoint "${RIG_CLIENT_CERTIFICATE_ECDSA_ENDPOINT}")
 fi
 # The password of a run is 16 random characters. They are printable, because
 # CitrineOS stores a password as text. Octane takes their hexadecimal form.

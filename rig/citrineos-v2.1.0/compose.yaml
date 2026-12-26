@@ -21,13 +21,17 @@
 #   8082  OCPP-J WebSocket, security profile 1
 #   8443  OCPP-J WebSocket with TLS, security profile 2
 #   8444  the same, security profile 3
+#   8445  the same as 8443, with an ECDSA certificate
+#   8446  the same as 8444, with an ECDSA certificate
 #   8090  CitrineOS GraphQL API (Hasura)
 #   8100  control adapter (Octane control contract, version 1)
 #
 # The TLS files of the image are for the host name host.docker.internal and
 # expired on 2026-09-15, so the rig mounts its own over them
-# (rig/make-certificates.sh). CitrineOS takes one certificate for a port;
-# the rig gives it an RSA one. It signs the certificates of the stations with
+# (rig/make-certificates.sh). CitrineOS takes one certificate for a port,
+# so websocket-servers.json adds a second port with an ECDSA certificate for
+# security profiles 2 and 3. The rest of that file is as in the image. CitrineOS
+# signs the certificates of the stations with
 # the key of the intermediate CA in the same chain.
 #
 # Start it with `make rig-up`, or through `make rig-citrineos`.
@@ -52,9 +56,9 @@ services:
       CITRINEOS_SWAGGER_LOGOPATH: "/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/logo.png"
       # Turns on the signing of station certificates.
       CITRINEOS_INTEGRATIONS_CHARGINGSTATIONCA: "{}"
-      # CitrineOS signs no station certificate without a V2G CA. The rig has
-      # none, so this one has an address that does not exist.
-      CITRINEOS_INTEGRATIONS_V2GCA: '{"hubject":{"baseUrl":"http://v2g-ca.invalid","tokenUrl":"http://v2g-ca.invalid"}}'
+      # The lab is the V2G CA and the contract certificate provider. CitrineOS
+      # signs no station certificate without a V2G CA.
+      CITRINEOS_INTEGRATIONS_V2GCA: '{"hubject":{"baseUrl":"http://lab:8110","tokenUrl":"http://lab:8110/token"}}'
     depends_on:
       ocpp-db:
         condition: service_healthy
@@ -66,11 +70,16 @@ services:
       - "8082:8082"
       - "8443:8443"
       - "8444:8444"
+      - "8445:8445"
+      - "8446:8446"
     volumes:
       - "../../.cache/rig/tls/chain.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
       - "../../.cache/rig/tls/chain.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"
       - "../../.cache/rig/tls/subca.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/subCAKey.pem:ro"
       - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/rootCertificate.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKeyEcdsa.pem:ro"
+      - "../../.cache/rig/tls/chain-ecdsa.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChainEcdsa.pem:ro"
+      - "./websocket-servers.json:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/websocket-servers.json:ro"
     healthcheck:
       test:
         - "CMD-SHELL"
@@ -162,23 +171,24 @@ services:
       - "8100:8100"
 
   # The parties that a CSMS or a station talks to in the stories of OCPP 2.1
-  # (cmd/peers): an OCSP responder for the contract certificates, and a log
-  # server. rig/run.sh gives /values.json to Octane.
-  peers:
+  # (cmd/lab of evcorehq/octane-adapters, at the version in go.mod): the
+  # provider of contract certificates, its OCSP responder, and a log server.
+  # rig/run.sh gives /values.json to Octane.
+  lab:
     build:
       context: ../..
       args:
-        PROGRAM: ./cmd/peers
+        PROGRAM: github.com/evcorehq/octane-adapters/cmd/lab
     environment:
       # The CSMS asks the OCSP responder inside the rig network. The stations
       # upload their logs from the host.
-      PEERS_RESPONDER_URL: "http://peers:8110/ocsp"
-      PEERS_LOG_HOST: "localhost:8110"
-      PEERS_TLS_LOG_HOST: "localhost:8111"
-      PEERS_V2G_CA_CERT_FILE: "/tls/v2g.pem"
-      PEERS_V2G_CA_KEY_FILE: "/tls/v2g.key"
-      PEERS_TLS_CERT_FILE: "/tls/server.pem"
-      PEERS_TLS_KEY_FILE: "/tls/server.key"
+      LAB_RESPONDER_URL: "http://lab:8110/ocsp"
+      LAB_HOST: "localhost:8110"
+      LAB_TLS_HOST: "localhost:8111"
+      LAB_V2G_CA_CERT_FILE: "/tls/v2g.pem"
+      LAB_V2G_CA_KEY_FILE: "/tls/v2g.key"
+      LAB_TLS_CERT_FILE: "/tls/server.pem"
+      LAB_TLS_KEY_FILE: "/tls/server.key"
     volumes:
       - "../../.cache/rig/tls:/tls:ro"
     ports:

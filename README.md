@@ -49,8 +49,6 @@ package behind both, come from
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
 | [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of the reference CSMS |
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
-| [peers/](peers/doc.go) | The parties that a CSMS or a station talks to in the stories of OCPP 2.1: an OCSP responder for contract certificates, and a log server |
-| [cmd/peers/](cmd/peers/main.go) | The program that serves them; the rig runs it next to each target |
 | [citrineosv1/](citrineosv1/doc.go) | The control target for CitrineOS v1.5.1, the version with an official certificate. It writes to the test database of the rig |
 | [cmd/citrineos-v1-adapter/](cmd/citrineos-v1-adapter/main.go) | The control adapter program for that version |
 | [cmd/latency/](cmd/latency/main.go) | A proxy that gives stations the latency of a mobile network; the rig runs it before CitrineOS v1.5.1 |
@@ -112,11 +110,10 @@ modules:
 
 | Module | Why |
 | --- | --- |
-| [github.com/evcorehq/octane-adapters](https://pkg.go.dev/github.com/evcorehq/octane-adapters) | The package that serves the control contract, and the adapter of CitrineOS that the rig builds |
+| [github.com/evcorehq/octane-adapters](https://pkg.go.dev/github.com/evcorehq/octane-adapters) | The package that serves the control contract, the adapter of CitrineOS and the lab that the rig builds |
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract uses them |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
-| [golang.org/x/crypto/ocsp](https://pkg.go.dev/golang.org/x/crypto/ocsp) | The OCSP responder of `cmd/peers`: the standard library has no OCSP |
 
 ## Documentation
 

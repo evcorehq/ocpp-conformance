@@ -1852,7 +1852,8 @@
           "id": "TC_A_08",
           "mandatory": true,
           "stories": [
-            "chargingstation_clientcertificate_refused"
+            "chargingstation_clientcertificate_refused",
+            "chargingstation_clientcertificate_invalid"
           ]
         },
         {
@@ -3683,7 +3684,8 @@
           "id": "TC_A_08",
           "mandatory": true,
           "stories": [
-            "chargingstation_clientcertificate_refused@2.1"
+            "chargingstation_clientcertificate_refused@2.1",
+            "chargingstation_clientcertificate_invalid@2.1"
           ]
         },
         {

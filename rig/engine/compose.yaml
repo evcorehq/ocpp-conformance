@@ -31,8 +31,8 @@
 #   8081  the web pages of the reference CSMS, on this host only: a station
 #         in a story reads the receipt of a payment there
 #   8100  control adapter (Octane control contract, version 1)
-#   8110  the peers: OCSP responder, log server and /values.json
-#   8111  the log server of the peers with TLS
+#   8110  the lab: contract certificates, OCSP responder, log server and /values.json
+#   8111  the log server of the lab with TLS
 #
 # The TLS files come from rig/make-certificates.sh, which writes them to
 # .cache/rig/tls. `make rig-up` and rig/run.sh run it first.
@@ -133,7 +133,7 @@ services:
   # The reference CSMS: the token table and the Decider the core asks.
   reference-csms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-8fc571df034e5592cf1eed3f15a333bb2344ad18}"
+      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-03f3780d6effe8a03b5cbf66bca796b9cc09cd16}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
@@ -152,6 +152,8 @@ services:
       # of an EV and of a station with it, and checks contract certificates.
       OCPP_V2G_CA_CERT_FILE: "/tls/v2g.pem"
       OCPP_V2G_CA_KEY_FILE: "/tls/v2g.key"
+      # The requests of an EV for a contract certificate go to the lab.
+      OCPP_CONTRACT_PROVIDER_URL: "http://lab:8110"
       # Where a driver opens a payment page and a receipt.
       OCPP_PUBLIC_URL: "http://localhost:8081"
       OCPP_WEB_PAYMENT_SECRET: *payment-secret
@@ -187,23 +189,24 @@ services:
       - "8100:8100"
 
   # The parties that a CSMS or a station talks to in the stories of OCPP 2.1
-  # (cmd/peers): an OCSP responder for the contract certificates, and a log
-  # server. rig/run.sh gives /values.json to Octane.
-  peers:
+  # (cmd/lab of evcorehq/octane-adapters, at the version in go.mod): the
+  # provider of contract certificates, its OCSP responder, and a log server.
+  # rig/run.sh gives /values.json to Octane.
+  lab:
     build:
       context: ../..
       args:
-        PROGRAM: ./cmd/peers
+        PROGRAM: github.com/evcorehq/octane-adapters/cmd/lab
     environment:
       # The CSMS asks the OCSP responder inside the rig network. The stations
       # upload their logs from the host.
-      PEERS_RESPONDER_URL: "http://peers:8110/ocsp"
-      PEERS_LOG_HOST: "localhost:8110"
-      PEERS_TLS_LOG_HOST: "localhost:8111"
-      PEERS_V2G_CA_CERT_FILE: "/tls/v2g.pem"
-      PEERS_V2G_CA_KEY_FILE: "/tls/v2g.key"
-      PEERS_TLS_CERT_FILE: "/tls/server.pem"
-      PEERS_TLS_KEY_FILE: "/tls/server.key"
+      LAB_RESPONDER_URL: "http://lab:8110/ocsp"
+      LAB_HOST: "localhost:8110"
+      LAB_TLS_HOST: "localhost:8111"
+      LAB_V2G_CA_CERT_FILE: "/tls/v2g.pem"
+      LAB_V2G_CA_KEY_FILE: "/tls/v2g.key"
+      LAB_TLS_CERT_FILE: "/tls/server.pem"
+      LAB_TLS_KEY_FILE: "/tls/server.key"
     volumes:
       - "../../.cache/rig/tls:/tls:ro"
     ports:
