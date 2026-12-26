@@ -27,7 +27,8 @@
 # The TLS files of the image are for the host name host.docker.internal and
 # expired on 2026-09-15, so the rig mounts its own over them
 # (rig/make-certificates.sh). CitrineOS takes one certificate for a port;
-# the rig gives it the RSA one.
+# the rig gives it an RSA one. It signs the certificates of the stations with
+# the key of the intermediate CA in the same chain.
 #
 # Start it with `make rig-up`, or through `make rig-citrineos`.
 
@@ -49,6 +50,11 @@ services:
       # websocket-servers.json and roles-seed.json are read from here.
       CITRINEOS_FILEACCESS_LOCAL_DEFAULTFILEPATH: "/usr/local/apps/citrineos/apps/ocpp-server/dist/assets"
       CITRINEOS_SWAGGER_LOGOPATH: "/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/logo.png"
+      # Turns on the signing of station certificates.
+      CITRINEOS_INTEGRATIONS_CHARGINGSTATIONCA: "{}"
+      # CitrineOS signs no station certificate without a V2G CA. The rig has
+      # none, so this one has an address that does not exist.
+      CITRINEOS_INTEGRATIONS_V2GCA: '{"hubject":{"baseUrl":"http://v2g-ca.invalid","tokenUrl":"http://v2g-ca.invalid"}}'
     depends_on:
       ocpp-db:
         condition: service_healthy
@@ -61,8 +67,9 @@ services:
       - "8443:8443"
       - "8444:8444"
     volumes:
-      - "../../.cache/rig/tls/rsa.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
-      - "../../.cache/rig/tls/rsa.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"
+      - "../../.cache/rig/tls/chain.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/leafKey.pem:ro"
+      - "../../.cache/rig/tls/chain.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/certChain.pem:ro"
+      - "../../.cache/rig/tls/subca.key:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/subCAKey.pem:ro"
       - "../../.cache/rig/tls/ca.pem:/usr/local/apps/citrineos/apps/ocpp-server/dist/assets/certificates/rootCertificate.pem:ro"
     healthcheck:
       test:

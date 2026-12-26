@@ -45,8 +45,11 @@ const (
 	fieldCreatedAt = "createdAt"
 	fieldUpdatedAt = "updatedAt"
 	fieldProtocol  = "protocol"
-	varID          = "id"
-	varObject      = "object"
+	// fieldSetOnCharger says that the station has the value already.
+	fieldSetOnCharger = "setOnCharger"
+	varID             = "id"
+	varName           = "name"
+	varObject         = "object"
 )
 
 // Config is the configuration of a [Target].
@@ -147,7 +150,9 @@ func protocol(version string) string {
 // station connects to sets it. So the profile needs no request. In profile 3
 // it compares the commonName of the client certificate with the
 // chargePointSerialNumber of the station, so RegisterStation stores the
-// serial number. It does not check the organizationName.
+// serial number. It does not check the organizationName there. It does check
+// it in the certificate request of an OCPP 2.x station, against the variable
+// OrganizationName of the station, so RegisterStation stores that too.
 func (t *Target) RegisterStation(
 	ctx context.Context,
 	stationID string,
@@ -160,11 +165,9 @@ func (t *Target) RegisterStation(
 
 	t.setVersion(stationID, station.OCPPVersion)
 
-	if station.SerialNumber != "" {
-		err = t.setSerialNumber(ctx, stationID, station.SerialNumber)
-		if err != nil {
-			return err
-		}
+	err = t.setCertificateNames(ctx, stationID, station)
+	if err != nil {
+		return err
 	}
 
 	if station.BasicAuthPassword == nil {
@@ -431,28 +434,76 @@ func (t *Target) setSerialNumber(
 	}, nil)
 }
 
+// setCertificateNames stores what the client certificate of the station names.
+func (t *Target) setCertificateNames(
+	ctx context.Context,
+	stationID string,
+	station control.Station,
+) error {
+	if station.SerialNumber != "" {
+		err := t.setSerialNumber(ctx, stationID, station.SerialNumber)
+		if err != nil {
+			return err
+		}
+	}
+
+	if station.OrganizationName == "" ||
+		station.OCPPVersion == control.Version16 {
+		return nil
+	}
+
+	return t.setOrganization(ctx, stationID, station.OrganizationName)
+}
+
 // setPassword stores the station's basic-auth password in CitrineOS.
 func (t *Target) setPassword(
 	ctx context.Context,
 	stationID, password string,
 ) error {
-	const path = "/commands/setStationPassword"
-
 	query := url.Values{}
 	query.Set(fieldTenantID, strconv.Itoa(t.cfg.TenantID))
 
-	body := map[string]any{
-		fieldConnName:  stationID,
-		"password":     password,
-		"setOnCharger": true,
-	}
+	return t.confirmed(ctx, http.MethodPost, "/commands/setStationPassword",
+		query, map[string]any{
+			fieldConnName:     stationID,
+			"password":        password,
+			fieldSetOnCharger: true,
+		})
+}
 
-	status, answer, err := t.rest(ctx, http.MethodPost, path, query, body)
+// setOrganization stores the variable OrganizationName of the SecurityCtrlr
+// of the station, as if the station had reported it.
+func (t *Target) setOrganization(
+	ctx context.Context,
+	stationID, organization string,
+) error {
+	query := url.Values{}
+	query.Set(fieldTenantID, strconv.Itoa(t.cfg.TenantID))
+	query.Set(fieldConnName, stationID)
+	query.Set(fieldSetOnCharger, "true")
+
+	return t.confirmed(ctx, http.MethodPut,
+		"/commands/provisionStationVariables", query, map[string]any{
+			"component":         map[string]any{varName: "SecurityCtrlr"},
+			"variable":          map[string]any{varName: "OrganizationName"},
+			"variableAttribute": []any{map[string]any{"value": organization}},
+		})
+}
+
+// confirmed sends a REST request whose answer is one confirmation, and fails
+// unless that is a success.
+func (t *Target) confirmed(
+	ctx context.Context,
+	method, path string,
+	query url.Values,
+	body any,
+) error {
+	status, answer, err := t.rest(ctx, method, path, query, body)
 	if err != nil {
 		return err
 	}
 
-	err = checkStatus(http.MethodPost, path, status, answer)
+	err = checkStatus(method, path, status, answer)
 	if err != nil {
 		return err
 	}
@@ -460,8 +511,8 @@ func (t *Target) setPassword(
 	var result confirmation
 
 	if json.Unmarshal(answer, &result) != nil || !result.Success {
-		return fmt.Errorf("%w: POST %s: %s",
-			control.ErrCSMSRefused, path, answer)
+		return fmt.Errorf("%w: %s %s: %s",
+			control.ErrCSMSRefused, method, path, answer)
 	}
 
 	return nil

@@ -62,7 +62,7 @@ type rows struct {
 // CitrineOS does not know it.
 func (t *Target) stationRowID(ctx context.Context, name string) (int, error) {
 	return t.firstRowID(ctx, selectStation,
-		map[string]any{"name": name, "tenant": t.cfg.TenantID})
+		map[string]any{varName: name, "tenant": t.cfg.TenantID})
 }
 
 // authorizationRowID returns the CitrineOS id of the authorization for

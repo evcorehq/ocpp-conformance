@@ -196,6 +196,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Bug Fixes
 
+- The rig gives CitrineOS a certificate authority, so it can sign the
+  certificate that a station asks for. `rig/make-certificates.sh` makes an
+  intermediate CA (`chain.pem`, `chain.key` and `subca.key` replace `rsa.pem`
+  and `rsa.key`), and the CitrineOS adapter stores the `organizationName` of an
+  OCPP 2.x station, which CitrineOS compares with the certificate request.
 - `rig/run.sh` passes the control adapter to Octane with
   `--control-endpoint`. Before, the stories' operator steps were only
   logged, so no CSMS-initiated story could pass against CitrineOS.
