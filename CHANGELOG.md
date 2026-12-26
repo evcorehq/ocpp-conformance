@@ -22,7 +22,13 @@ with the section names of Conventional Changelog. The project follows
   waits for (Octane ADR 0036), and uses octane-adapters v0.1.0.
 - The rig pins the reference CSMS that sends only the transaction limits that a
   station reported (E16.FR.12), and the Octane commit whose stories report them
-  (D-024). D-023 records a contradiction in OCPP 2.1 about `EnterService`.
+  (D-024).
+- The rig pins the engine that refuses a scheduled `EnterService` or `Gradients`
+  control (R04.FR.14), and the Octane commit whose story sends `EnterService` as
+  a default control. Step 9 of TC_R_107 asks for the opposite, which is an error
+  in the test case (D-023).
+- The rig pins the core and the gateway that serve several operators. The rig
+  uses the default operator, so no setting changes.
 - [results/README.md](results/README.md) has the Octane scores of the engine and
   of CitrineOS v2.1.0, from three runs each. The certification maps use these
   runs. CitrineOS passes 13 cases of OCPP 2.0.1 and 2.1 that it did not pass
