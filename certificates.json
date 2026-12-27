@@ -2033,6 +2033,271 @@
       ]
     },
     {
+      "ocppVersion": "2.0.1",
+      "name": "ISO 15118 Support",
+      "cases": [
+        {
+          "id": "TC_A_12",
+          "mandatory": true,
+          "stories": [
+            "v2gcertificate_renew_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_50",
+          "mandatory": true,
+          "stories": [
+            "contract_hashdata_accepted"
+          ]
+        },
+        {
+          "id": "TC_C_51",
+          "mandatory": true,
+          "stories": [
+            "contract_revoked_refused"
+          ]
+        },
+        {
+          "id": "TC_C_52",
+          "mandatory": true,
+          "stories": [
+            "contract_certificate_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_01",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_evse"
+          ]
+        },
+        {
+          "id": "TC_K_03",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_stationmax_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_04",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_replace_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_05",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_id"
+          ]
+        },
+        {
+          "id": "TC_K_06",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_criteria"
+          ]
+        },
+        {
+          "id": "TC_K_08",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_unknown"
+          ]
+        },
+        {
+          "id": "TC_K_10",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_station"
+          ]
+        },
+        {
+          "id": "TC_K_19",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_recurring_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_29",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_station"
+          ]
+        },
+        {
+          "id": "TC_K_30",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse"
+          ]
+        },
+        {
+          "id": "TC_K_31",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_all"
+          ]
+        },
+        {
+          "id": "TC_K_32",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_id"
+          ]
+        },
+        {
+          "id": "TC_K_33",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_stacklevel"
+          ]
+        },
+        {
+          "id": "TC_K_34",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_limitsource"
+          ]
+        },
+        {
+          "id": "TC_K_35",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse"
+          ]
+        },
+        {
+          "id": "TC_K_36",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_purposelevel"
+          ]
+        },
+        {
+          "id": "TC_K_43",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_evse_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_44",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_station_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_53",
+          "mandatory": true,
+          "stories": [
+            "evneeds_schedule_accepted"
+          ]
+        },
+        {
+          "id": "TC_K_55",
+          "mandatory": true,
+          "stories": [
+            "evschedule_exceeding_renegotiated"
+          ]
+        },
+        {
+          "id": "TC_K_57",
+          "mandatory": true,
+          "stories": [
+            "evneeds_renegotiated_ev"
+          ]
+        },
+        {
+          "id": "TC_K_58",
+          "mandatory": true,
+          "stories": [
+            "evschedule_renegotiated_csms"
+          ]
+        },
+        {
+          "id": "TC_K_59",
+          "mandatory": true,
+          "stories": [
+            "evneeds_renegotiated_again"
+          ]
+        },
+        {
+          "id": "TC_K_60",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_transaction_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_03",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_v2groot"
+          ]
+        },
+        {
+          "id": "TC_M_04",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_install_moroot"
+          ]
+        },
+        {
+          "id": "TC_M_14",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_v2groot"
+          ]
+        },
+        {
+          "id": "TC_M_15",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_v2gchain"
+          ]
+        },
+        {
+          "id": "TC_M_16",
+          "mandatory": true,
+          "stories": [
+            "cacertificate_list_moroot"
+          ]
+        },
+        {
+          "id": "TC_M_24",
+          "mandatory": true,
+          "stories": [
+            "certificatestatus_subca_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_26",
+          "mandatory": true,
+          "stories": [
+            "evcertificate_install_accepted"
+          ]
+        },
+        {
+          "id": "TC_M_28",
+          "mandatory": true,
+          "stories": [
+            "evcertificate_update_accepted"
+          ]
+        },
+        {
+          "id": "TC_N_63",
+          "mandatory": false,
+          "stories": [
+            "customerinformation_certificate_cleared"
+          ]
+        }
+      ]
+    },
+    {
       "ocppVersion": "2.1",
       "name": "Core",
       "cases": [
@@ -3984,7 +4249,7 @@
           "id": "TC_A_12",
           "mandatory": true,
           "stories": [
-            "v2gcertificate_renew_accepted"
+            "v2gcertificate_renew_accepted_ocpp21"
           ]
         },
         {
@@ -3998,56 +4263,189 @@
           "id": "TC_C_50",
           "mandatory": true,
           "stories": [
-            "contract_hashdata_accepted"
+            "contract_hashdata_accepted@2.1"
           ]
         },
         {
           "id": "TC_C_51",
           "mandatory": true,
           "stories": [
-            "contract_revoked_refused"
+            "contract_revoked_refused@2.1"
           ]
         },
         {
           "id": "TC_C_52",
           "mandatory": true,
           "stories": [
-            "contract_certificate_accepted"
+            "contract_certificate_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_01",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_03",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_stationmax_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_04",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_replace_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_05",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_id@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_06",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_criteria@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_08",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_clear_unknown@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_10",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_txdefault_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_19",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_recurring_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_29",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_station@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_30",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_31",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_all@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_32",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_id@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_33",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_stacklevel@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_34",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_limitsource@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_35",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_evse@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_36",
+          "mandatory": true,
+          "stories": [
+            "chargingprofiles_get_purposelevel@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_43",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_evse_accepted@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_44",
+          "mandatory": true,
+          "stories": [
+            "compositeschedule_station_accepted@2.1"
           ]
         },
         {
           "id": "TC_K_53",
           "mandatory": true,
           "stories": [
-            "evneeds_schedule_accepted"
+            "evneeds_schedule_accepted@2.1"
           ]
         },
         {
           "id": "TC_K_55",
           "mandatory": true,
           "stories": [
-            "evschedule_exceeding_renegotiated"
+            "evschedule_exceeding_renegotiated@2.1"
           ]
         },
         {
           "id": "TC_K_57",
           "mandatory": true,
           "stories": [
-            "evneeds_renegotiated_ev"
+            "evneeds_renegotiated_ev@2.1"
           ]
         },
         {
           "id": "TC_K_58",
           "mandatory": true,
           "stories": [
-            "evschedule_renegotiated_csms"
+            "evschedule_renegotiated_csms@2.1"
           ]
         },
         {
           "id": "TC_K_59",
           "mandatory": true,
           "stories": [
-            "evneeds_renegotiated_again"
+            "evneeds_renegotiated_again@2.1"
+          ]
+        },
+        {
+          "id": "TC_K_60",
+          "mandatory": true,
+          "stories": [
+            "chargingprofile_transaction_accepted@2.1"
           ]
         },
         {
@@ -4089,56 +4487,56 @@
           "id": "TC_M_03",
           "mandatory": true,
           "stories": [
-            "cacertificate_install_v2groot"
+            "cacertificate_install_v2groot@2.1"
           ]
         },
         {
           "id": "TC_M_04",
           "mandatory": true,
           "stories": [
-            "cacertificate_install_moroot"
+            "cacertificate_install_moroot@2.1"
           ]
         },
         {
           "id": "TC_M_14",
           "mandatory": true,
           "stories": [
-            "cacertificate_list_v2groot"
+            "cacertificate_list_v2groot@2.1"
           ]
         },
         {
           "id": "TC_M_15",
           "mandatory": true,
           "stories": [
-            "cacertificate_list_v2gchain"
+            "cacertificate_list_v2gchain@2.1"
           ]
         },
         {
           "id": "TC_M_16",
           "mandatory": true,
           "stories": [
-            "cacertificate_list_moroot"
+            "cacertificate_list_moroot@2.1"
           ]
         },
         {
           "id": "TC_M_24",
           "mandatory": true,
           "stories": [
-            "certificatestatus_subca_accepted"
+            "certificatestatus_subca_accepted@2.1"
           ]
         },
         {
           "id": "TC_M_26",
           "mandatory": true,
           "stories": [
-            "evcertificate_install_accepted"
+            "evcertificate_install_accepted@2.1"
           ]
         },
         {
           "id": "TC_M_28",
           "mandatory": true,
           "stories": [
-            "evcertificate_update_accepted"
+            "evcertificate_update_accepted@2.1"
           ]
         },
         {
@@ -4159,7 +4557,7 @@
           "id": "TC_N_63",
           "mandatory": false,
           "stories": [
-            "customerinformation_certificate_cleared"
+            "customerinformation_certificate_cleared@2.1"
           ]
         }
       ]

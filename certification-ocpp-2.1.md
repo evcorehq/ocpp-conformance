@@ -26,10 +26,13 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 | Core | 114 | 119 | 233 |
 | Advanced Security | 5 | 0 | 5 |
 | Smart Charging | 27 | 10 | 37 |
-| ISO 15118 Support | 25 | 1 | 26 |
+| ISO 15118 Support | 44 | 1 | 45 |
 | Bidirectional Power Transfer | 5 | 6 | 11 |
 | DER Control | 2 | 0 | 2 |
 | All | 178 | 136 | 314 |
+
+A case that two profiles need counts once in the last row. TC_K_10 is conditional
+for Smart Charging and mandatory for ISO 15118 Support.
 
 The engine results come from runs `18f4df955892acdf`,
 `18f4df9d2b43d489`, `18f4df96d3abfade`, `18f4df9538f766d0`,
@@ -331,34 +334,56 @@ A case passes when all its stories pass in all these runs.
 
 ## ISO 15118 Support
 
+The section Smart Charging has the Smart Charging cases of this table too, because
+both profiles need them.
+
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |
-| TC_A_12 | M | `v2gcertificate_renew_accepted` | passes | passes |
+| TC_A_12 | M | `v2gcertificate_renew_accepted_ocpp21` | passes | passes |
 | TC_A_112 | M | `v2g20certificate_renew_accepted` | discrepancy | passes |
-| TC_C_50 | M | `contract_hashdata_accepted` | discrepancy | passes |
-| TC_C_51 | M | `contract_revoked_refused` | passes | passes |
-| TC_C_52 | M | `contract_certificate_accepted` | passes | passes |
-| TC_K_53 | M | `evneeds_schedule_accepted` | passes | passes |
-| TC_K_55 | M | `evschedule_exceeding_renegotiated` | discrepancy | passes |
-| TC_K_57 | M | `evneeds_renegotiated_ev` | passes | passes |
-| TC_K_58 | M | `evschedule_renegotiated_csms` | discrepancy | passes |
-| TC_K_59 | M | `evneeds_renegotiated_again` | discrepancy | passes |
+| TC_C_50 | M | `contract_hashdata_accepted@2.1` | discrepancy | passes |
+| TC_C_51 | M | `contract_revoked_refused@2.1` | passes | passes |
+| TC_C_52 | M | `contract_certificate_accepted@2.1` | passes | passes |
+| TC_K_01 | M | `chargingprofile_txdefault_evse@2.1` | discrepancy | passes |
+| TC_K_03 | M | `chargingprofile_stationmax_accepted@2.1` | discrepancy | passes |
+| TC_K_04 | M | `chargingprofile_replace_accepted@2.1` | discrepancy | passes |
+| TC_K_05 | M | `chargingprofile_clear_id@2.1` | discrepancy | passes |
+| TC_K_06 | M | `chargingprofile_clear_criteria@2.1` | passes | passes |
+| TC_K_08 | M | `chargingprofile_clear_unknown@2.1` | passes | passes |
+| TC_K_10 | M | `chargingprofile_txdefault_station@2.1` | discrepancy | passes |
+| TC_K_19 | M | `chargingprofile_recurring_accepted@2.1` | discrepancy | passes |
+| TC_K_29 | M | `chargingprofiles_get_station@2.1` | discrepancy | passes |
+| TC_K_30 | M | `chargingprofiles_get_evse@2.1` | discrepancy | passes |
+| TC_K_31 | M | `chargingprofiles_get_all@2.1` | discrepancy | passes |
+| TC_K_32 | M | `chargingprofiles_get_id@2.1` | discrepancy | passes |
+| TC_K_33 | M | `chargingprofiles_get_stacklevel@2.1` | discrepancy | passes |
+| TC_K_34 | M | `chargingprofiles_get_limitsource@2.1` | discrepancy | passes |
+| TC_K_35 | M | `chargingprofiles_get_evse@2.1` | discrepancy | passes |
+| TC_K_36 | M | `chargingprofiles_get_purposelevel@2.1` | discrepancy | passes |
+| TC_K_43 | M | `compositeschedule_evse_accepted@2.1` | passes | passes |
+| TC_K_44 | M | `compositeschedule_station_accepted@2.1` | passes | passes |
+| TC_K_53 | M | `evneeds_schedule_accepted@2.1` | passes | passes |
+| TC_K_55 | M | `evschedule_exceeding_renegotiated@2.1` | discrepancy | passes |
+| TC_K_57 | M | `evneeds_renegotiated_ev@2.1` | passes | passes |
+| TC_K_58 | M | `evschedule_renegotiated_csms@2.1` | discrepancy | passes |
+| TC_K_59 | M | `evneeds_renegotiated_again@2.1` | discrepancy | passes |
+| TC_K_60 | M | `chargingprofile_transaction_accepted@2.1` | discrepancy | passes |
 | TC_K_113 | M | `evschedule_renegotiated_csms_iso20` | no endpoint | passes |
 | TC_K_114 | M | `evneeds_scheduledcontrol_renegotiated` | no endpoint | passes |
 | TC_K_115 | M | `evneeds_dynamiccontrol_accepted` | no endpoint | passes |
 | TC_K_117 | M | `evneeds_dynamiccontrol_adjusted` | no endpoint | passes |
 | TC_K_126 | M | `evneeds_dynamiccontrol_noprofile` | no endpoint | passes |
-| TC_M_03 | M | `cacertificate_install_v2groot` | passes | passes |
-| TC_M_04 | M | `cacertificate_install_moroot` | passes | passes |
-| TC_M_14 | M | `cacertificate_list_v2groot` | passes | passes |
-| TC_M_15 | M | `cacertificate_list_v2gchain` | passes | passes |
-| TC_M_16 | M | `cacertificate_list_moroot` | passes | passes |
-| TC_M_24 | M | `certificatestatus_subca_accepted` | passes | passes |
-| TC_M_26 | M | `evcertificate_install_accepted` | passes | passes |
-| TC_M_28 | M | `evcertificate_update_accepted` | passes | passes |
+| TC_M_03 | M | `cacertificate_install_v2groot@2.1` | passes | passes |
+| TC_M_04 | M | `cacertificate_install_moroot@2.1` | passes | passes |
+| TC_M_14 | M | `cacertificate_list_v2groot@2.1` | passes | passes |
+| TC_M_15 | M | `cacertificate_list_v2gchain@2.1` | passes | passes |
+| TC_M_16 | M | `cacertificate_list_moroot@2.1` | passes | passes |
+| TC_M_24 | M | `certificatestatus_subca_accepted@2.1` | passes | passes |
+| TC_M_26 | M | `evcertificate_install_accepted@2.1` | passes | passes |
+| TC_M_28 | M | `evcertificate_update_accepted@2.1` | passes | passes |
 | TC_M_100 | M | `evcertificate_install_multiple` | discrepancy | passes |
 | TC_M_101 | M | `cacertificate_install_oemroot` | discrepancy | passes |
-| TC_N_63 | C | `customerinformation_certificate_cleared` | passes | passes |
+| TC_N_63 | C | `customerinformation_certificate_cleared@2.1` | passes | passes |
 
 ## Bidirectional Power Transfer
 

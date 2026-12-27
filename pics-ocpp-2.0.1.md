@@ -1,8 +1,8 @@
-# Draft PICS: OCPP 2.0.1 Core, Advanced Security and Smart Charging
+# Draft PICS: OCPP 2.0.1
 
 This is the draft Protocol Implementation Conformance Statement (PICS) of
-the engine for three certification profiles of OCPP 2.0.1: Core, Advanced
-Security and Smart Charging. It follows OCPP 2.0.1 Part 5 (Certification
+the engine for the four certification profiles of OCPP 2.0.1: Core, Advanced
+Security, Smart Charging and ISO 15118 Support. It follows OCPP 2.0.1 Part 5 (Certification
 Profiles), section 3.2 "Optional feature list for CSMS", and its additional
 questions for a CSMS, in
 [aasanchez/ocpp.md](https://github.com/aasanchez/ocpp.md).
@@ -31,7 +31,7 @@ the evidence is our own runs `18f4df955892acdf`, `18f4df9d2b43d489`,
 | Core | Yes | All 104 mandatory cases pass, and the 83 conditional cases too |
 | Advanced Security | Yes | All 4 mandatory cases pass |
 | Smart Charging | Yes | All 21 mandatory cases pass, and the conditional case too |
-| ISO 15118 support | No | Not built yet |
+| ISO 15118 Support | Yes | All 36 mandatory cases pass, and the conditional case too |
 
 ## Optional features
 
@@ -70,8 +70,7 @@ or answers the messages of the feature.
 | DM-0 | Advanced Device Management | Yes | The TC_N cases, TC_B_18 |
 | UI-0 | Advanced User Interface | Yes | The TC_O cases, TC_I_01, TC_I_02 |
 | SC-4 | TxDefaultProfile on EVSE 0 | Yes | TC_K_10 |
-
-ISO-4 belongs to a profile that the engine does not claim.
+| ISO-4 | Customer information by certificate | Yes | TC_N_63 |
 
 ## Cipher suites
 
