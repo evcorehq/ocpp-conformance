@@ -55,12 +55,10 @@ package behind both, come from
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System
-([certification.md](certification.md)), every case of OCPP 2.0.1 Core,
-Advanced Security and Smart Charging
-([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)), and every case of
-the six profiles of OCPP 2.1
-([certification-ocpp-2.1.md](certification-ocpp-2.1.md)). Still to come:
-ISO 15118 of OCPP 2.0.1.
+([certification.md](certification.md)), every case of the four profiles of OCPP
+2.0.1 ([certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md)), and every
+case of the six profiles of OCPP 2.1
+([certification-ocpp-2.1.md](certification-ocpp-2.1.md)).
 
 `ocpp-conformance` is one piece of the evcore OCPP engine. Every piece can be
 used alone, by any project.

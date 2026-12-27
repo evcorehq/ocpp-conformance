@@ -21,10 +21,12 @@ CSMS" of OCPP 2.0.1 Part 5, section 4, in
 | Core | 104 | 83 | 187 |
 | Advanced Security | 4 | 0 | 4 |
 | Smart Charging | 21 | 1 | 22 |
-| All | 129 | 84 | 213 |
+| ISO 15118 Support | 36 | 1 | 37 |
+| All | 146 | 85 | 231 |
 
-The engine covers every conditional case. Two groups are not in this map yet:
-ISO 15118, and the cases that only a CSMS with ISO 15118 certificates has.
+A case that two profiles need counts once in the last row. TC_K_10 is conditional
+for Smart Charging and mandatory for ISO 15118 Support.
+The engine covers every conditional case.
 
 The engine results come from runs `18f4df955892acdf`,
 `18f4df9d2b43d489`, `18f4df96d3abfade`, `18f4df9538f766d0`,
@@ -280,3 +282,48 @@ block K, and the engine supports them.
 | TC_K_50 | `externallimit_cleared_idle` | passes | passes |
 | TC_K_51 | `externallimit_cleared_transaction` | passes | passes |
 | TC_K_52 | `externallimit_profile_reported` | discrepancy | passes |
+
+## ISO 15118 Support
+
+The section Smart Charging has the Smart Charging cases of this table too, because
+both profiles need them.
+
+| Test case | Profile | Mandatory | Story | CitrineOS | Engine |
+| --- | --- | --- | --- | --- | --- |
+| TC_A_12 | ISO 15118 Support | M | `v2gcertificate_renew_accepted` | story written | story written |
+| TC_C_50 | ISO 15118 Support | M | `contract_hashdata_accepted` | story written | story written |
+| TC_C_51 | ISO 15118 Support | M | `contract_revoked_refused` | story written | story written |
+| TC_C_52 | ISO 15118 Support | M | `contract_certificate_accepted` | story written | story written |
+| TC_K_01 | ISO 15118 Support | M | `chargingprofile_txdefault_evse` | discrepancy | passes |
+| TC_K_03 | ISO 15118 Support | M | `chargingprofile_stationmax_accepted` | discrepancy | passes |
+| TC_K_04 | ISO 15118 Support | M | `chargingprofile_replace_accepted` | discrepancy | passes |
+| TC_K_05 | ISO 15118 Support | M | `chargingprofile_clear_id` | discrepancy | passes |
+| TC_K_06 | ISO 15118 Support | M | `chargingprofile_clear_criteria` | passes | passes |
+| TC_K_08 | ISO 15118 Support | M | `chargingprofile_clear_unknown` | passes | passes |
+| TC_K_10 | ISO 15118 Support | M | `chargingprofile_txdefault_station` | discrepancy | passes |
+| TC_K_19 | ISO 15118 Support | M | `chargingprofile_recurring_accepted` | discrepancy | passes |
+| TC_K_29 | ISO 15118 Support | M | `chargingprofiles_get_station` | discrepancy | passes |
+| TC_K_30 | ISO 15118 Support | M | `chargingprofiles_get_evse` | discrepancy | passes |
+| TC_K_31 | ISO 15118 Support | M | `chargingprofiles_get_all` | discrepancy | passes |
+| TC_K_32 | ISO 15118 Support | M | `chargingprofiles_get_id` | discrepancy | passes |
+| TC_K_33 | ISO 15118 Support | M | `chargingprofiles_get_stacklevel` | discrepancy | passes |
+| TC_K_34 | ISO 15118 Support | M | `chargingprofiles_get_limitsource` | discrepancy | passes |
+| TC_K_35 | ISO 15118 Support | M | `chargingprofiles_get_evse` | discrepancy | passes |
+| TC_K_36 | ISO 15118 Support | M | `chargingprofiles_get_purposelevel` | discrepancy | passes |
+| TC_K_43 | ISO 15118 Support | M | `compositeschedule_evse_accepted` | passes | passes |
+| TC_K_44 | ISO 15118 Support | M | `compositeschedule_station_accepted` | passes | passes |
+| TC_K_53 | ISO 15118 Support | M | `evneeds_schedule_accepted` | story written | story written |
+| TC_K_55 | ISO 15118 Support | M | `evschedule_exceeding_renegotiated` | story written | story written |
+| TC_K_57 | ISO 15118 Support | M | `evneeds_renegotiated_ev` | story written | story written |
+| TC_K_58 | ISO 15118 Support | M | `evschedule_renegotiated_csms` | story written | story written |
+| TC_K_59 | ISO 15118 Support | M | `evneeds_renegotiated_again` | story written | story written |
+| TC_K_60 | ISO 15118 Support | M | `chargingprofile_transaction_accepted` | discrepancy | passes |
+| TC_M_03 | ISO 15118 Support | M | `cacertificate_install_v2groot` | story written | story written |
+| TC_M_04 | ISO 15118 Support | M | `cacertificate_install_moroot` | story written | story written |
+| TC_M_14 | ISO 15118 Support | M | `cacertificate_list_v2groot` | story written | story written |
+| TC_M_15 | ISO 15118 Support | M | `cacertificate_list_v2gchain` | story written | story written |
+| TC_M_16 | ISO 15118 Support | M | `cacertificate_list_moroot` | story written | story written |
+| TC_M_24 | ISO 15118 Support | M | `certificatestatus_subca_accepted` | story written | story written |
+| TC_M_26 | ISO 15118 Support | M | `evcertificate_install_accepted` | story written | story written |
+| TC_M_28 | ISO 15118 Support | M | `evcertificate_update_accepted` | story written | story written |
+| TC_N_63 | ISO 15118 Support | C | `customerinformation_certificate_cleared` | story written | story written |
