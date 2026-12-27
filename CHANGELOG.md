@@ -16,6 +16,18 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- ISO 15118 of OCPP 2.0.1: `certification-ocpp-2.0.1.md` has the 37 cases of the
+  profile, of which 18 are new and 19 are Smart Charging cases too. The engine
+  passes all of them, so it passes the 231 cases of the four profiles. The draft
+  PICS claims ISO 15118 Support. The rig pins the programs and the Octane commit
+  that have it.
+- The section "ISO 15118 Support" of `certification-ocpp-2.1.md`, and so
+  `certificates.json`, lists the Smart Charging cases that the profile needs too.
+  It has 44 mandatory cases, not 25. `octane score` could call a CSMS ready for
+  this profile without them.
+- D-015, D-017, D-018 and D-022 name the cases of OCPP 2.0.1 too.
+- The rig pins the CitrineOS adapter that adds the group of an idTag when it is
+  missing. Octane counted the refusal as a failure of CitrineOS.
 - Both CitrineOS targets of the rig have two more ports, 8445 and 8446, with an
   ECDSA certificate for security profiles 2 and 3. `rig/run.sh` gives them to
   Octane with `RIG_TLS_ECDSA_ENDPOINT` and
