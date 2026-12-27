@@ -34,12 +34,12 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 A case that two profiles need counts once in the last row. TC_K_10 is conditional
 for Smart Charging and mandatory for ISO 15118 Support.
 
-The engine results come from runs `18f4df955892acdf`,
-`18f4df9d2b43d489`, `18f4df96d3abfade`, `18f4df9538f766d0`,
-`18f4e0364128ebd0` and `18f4df9706e5c1af`.
-The CitrineOS results come from runs `18f4df70e07a075f`,
-`18f4df782bd5eda8`, `18f4df75f21c4d74`, `18f4df729328ab6f`,
-`18f4df7926202482` and `18f4df83154ec94d`.
+The engine results come from runs `18f5346c02ac934a`,
+`18f536f4a51f2a82`, `18f536fbf34a654d`, `18f5346e929cba10`,
+`18f536fa70ef7729` and `18f536fd002c1a7d`.
+The CitrineOS results come from runs `18f53715550310b7`,
+`18f53710a2505a85`, `18f53716f5d81a61`, `18f53446773d63d0`,
+`18f5356c04751f34` and `18f53568a98d2903`.
 A case passes when all its stories pass in all these runs.
 
 ## Core
@@ -242,7 +242,7 @@ A case passes when all its stories pass in all these runs.
 | TC_N_35 | M | `log_security_uploaded@2.1` | passes | passes |
 | TC_N_36 | M | `log_diagnostics_replaced@2.1` | passes | passes |
 | TC_N_44 | C | `variablemonitor_clear_rejected@2.1` | passes | passes |
-| TC_N_46 | C | `customerinformation_clear_localauthlist_ocpp21` | passes | passes |
+| TC_N_46 | C | `customerinformation_clear_localauthlist_ocpp21` | discrepancy | passes |
 | TC_N_47 | C | `monitoringreport_all_accepted_ocpp21` | passes | passes |
 | TC_N_49 | C | `monitoringevent_threshold_cleared@2.1` | passes | passes |
 | TC_N_50 | C | `monitoringevent_periodic_accepted@2.1` | passes | passes |
@@ -255,7 +255,7 @@ A case passes when all its stories pass in all these runs.
 | TC_N_105 | C | `eventstream_periodic_accepted` | discrepancy | passes |
 | TC_N_107 | C | `eventstream_list_accepted` | no endpoint | passes |
 | TC_O_01 | C | `displaymessage_set_accepted@2.1` | passes | passes |
-| TC_O_02 | C | `displaymessage_get_all@2.1` | passes | passes |
+| TC_O_02 | C | `displaymessage_get_all@2.1` | discrepancy | passes |
 | TC_O_03 | C | `displaymessage_get_none@2.1` | passes | passes |
 | TC_O_04 | C | `displaymessage_clear_accepted@2.1` | passes | passes |
 | TC_O_05 | C | `displaymessage_clear_unknown@2.1` | passes | passes |
@@ -334,8 +334,8 @@ A case passes when all its stories pass in all these runs.
 
 ## ISO 15118 Support
 
-The section Smart Charging has the Smart Charging cases of this table too, because
-both profiles need them.
+The Smart Charging cases of this table are in the section Smart Charging too. This
+profile needs them, and here TC_K_10 is mandatory.
 
 | Test case | Mandatory | Story | CitrineOS | Engine |
 | --- | --- | --- | --- | --- |

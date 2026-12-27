@@ -25,6 +25,8 @@ with the section names of Conventional Changelog. The project follows
   `certificates.json`, lists the Smart Charging cases that the profile needs too.
   It has 44 mandatory cases, not 25. `octane score` could call a CSMS ready for
   this profile without them.
+- New results of 27 December 2026, three runs each. The engine passes every story.
+  CitrineOS v2.1.0 passes 14 of the 18 new cases of OCPP 2.0.1.
 - D-015, D-017, D-018 and D-022 name the cases of OCPP 2.0.1 too.
 - The rig pins the CitrineOS adapter that adds the group of an idTag when it is
   missing. Octane counted the refusal as a failure of CitrineOS.
