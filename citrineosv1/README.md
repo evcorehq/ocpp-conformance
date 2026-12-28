@@ -9,7 +9,7 @@ which speaks OCPP 2.0.1 only.
 
 That version has an official OCPP 2.0.1 certificate. The rig runs it to check
 what \`octane score\` says about certificates. The adapter of the current
-CitrineOS is in github.com/evcorehq/octane-adapters.
+CitrineOS is in github.com/evcorehq/octaneadapters.
 
 [Target] does each operator step with the REST API of CitrineOS:
 
@@ -41,7 +41,7 @@ import (
     "time"
 
     "github.com/evcorehq/ocpp-conformance/citrineosv1"
-    "github.com/evcorehq/octane-adapters/control"
+    "github.com/evcorehq/octaneadapters/control"
 )
 
 // timeout bounds each request to the API of the CSMS.

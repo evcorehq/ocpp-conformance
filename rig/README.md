@@ -88,7 +88,7 @@ make rig-up RIG_TARGET=engine   # the same for the engine
 
 Some stories of OCPP 2.1 need more than a station and a CSMS. Each target
 runs the program `lab` of
-[octane-adapters](https://github.com/evcorehq/octane-adapters/blob/main/docs/lab.md)
+[octaneadapters](https://github.com/evcorehq/octaneadapters/blob/main/docs/lab.md)
 next to it, at the version in `go.mod`. It plays the other parties:
 
 | Port | What it is |
@@ -122,11 +122,11 @@ default stories need no control adapter and no seed data.
 stories declare, so any of them can run through the rig.
 
 The control adapter comes from
-[octane-adapters](https://github.com/evcorehq/octane-adapters), at the version
+[octaneadapters](https://github.com/evcorehq/octaneadapters), at the version
 in `go.mod`. It serves Octane's control contract (Octane ADR 0021) for the
 stories that need an operator step. It uses only CitrineOS's public APIs: the
 REST API and the GraphQL API. The
-[package documentation](https://github.com/evcorehq/octane-adapters/blob/main/citrineos/doc.go)
+[package documentation](https://github.com/evcorehq/octaneadapters/blob/main/citrineos/doc.go)
 lists the CitrineOS call behind each contract operation.
 
 CitrineOS v2.1.0 has no OCPP 1.6 REST endpoint for ReserveNow,

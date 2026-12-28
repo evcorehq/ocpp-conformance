@@ -17,7 +17,7 @@
 #   RIG_OCPP_REF=refs/pull/12/head make rig-engine
 #
 #   RIG_OCPP_REF            evcorehq/ocpp            (the core)
-#   RIG_OCPP_GATEWAY_REF    evcorehq/ocpp-gateway    (the gateway)
+#   RIG_OCPP_GATEWAY_REF    evcorehq/ocppgateway    (the gateway)
 #   RIG_REFERENCE_CSMS_REF  evcorehq/reference-csms  (the reference CSMS)
 #
 # Test credentials only (ocpp/ocpp and the API token). Never put real credentials in this
@@ -88,7 +88,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -110,7 +110,7 @@ services:
   # (requirement A00.FR.317).
   gateway-tls:
     build:
-      context: "https://github.com/evcorehq/ocpp-gateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_GATEWAY_ID: "rig-gateway-2"
@@ -189,14 +189,14 @@ services:
       - "8100:8100"
 
   # The parties that a CSMS or a station talks to in the stories of OCPP 2.1
-  # (cmd/lab of evcorehq/octane-adapters, at the version in go.mod): the
+  # (cmd/lab of evcorehq/octaneadapters, at the version in go.mod): the
   # provider of contract certificates, its OCSP responder, and a log server.
   # rig/run.sh gives /values.json to Octane.
   lab:
     build:
       context: ../..
       args:
-        PROGRAM: github.com/evcorehq/octane-adapters/cmd/lab
+        PROGRAM: github.com/evcorehq/octaneadapters/cmd/lab
     environment:
       # The CSMS asks the OCSP responder inside the rig network. The stations
       # upload their logs from the host.

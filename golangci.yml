@@ -84,7 +84,7 @@ linters:
             - github.com/evcorehq/ocpp-conformance
             # The control contract: the package that serves it, and the
             # adapter of CitrineOS that the rig builds.
-            - github.com/evcorehq/octane-adapters
+            - github.com/evcorehq/octaneadapters
             # The OCPP 1.6 types: the control contract uses them.
             - github.com/evcorehq/ocpp16types
             # The Administration API of the engine: the engine adapter

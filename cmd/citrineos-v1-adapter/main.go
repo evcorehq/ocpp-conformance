@@ -29,7 +29,7 @@ import (
 	"time"
 
 	"github.com/evcorehq/ocpp-conformance/citrineosv1"
-	"github.com/evcorehq/octane-adapters/control"
+	"github.com/evcorehq/octaneadapters/control"
 )
 
 const (

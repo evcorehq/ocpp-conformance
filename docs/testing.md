@@ -189,8 +189,8 @@ package's number counts only its own tests: test code beside the code.
 
 | Package category | Floor |
 | --- | --- |
-| Primitive libraries (types, messages, OCPP-J, ocppj-ws, ocppcore, ocppapi, testkit) | 90% |
-| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocpp-gateway, reference-csms, ocpp-conformance, octane, virtual-evse) | 70% |
+| Primitive libraries (types, messages, OCPP-J, ocppws, ocppcore, ocppapi, testkit) | 90% |
+| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocppgateway, reference-csms, ocpp-conformance, octane, virtual-evse) | 70% |
 | Binaries (`cmd/*`) | 50% |
 
 An obligations registry (a table with its own test) lists every serialized
@@ -225,7 +225,7 @@ CI runs the same commands. Run `make check` before pushing.
   against a fake token API of the reference CSMS on `httptest`;
   `cmd/engine-adapter/main_functional_test.go` starts the program on a real
   listener and stops it. The control contract and the CitrineOS target have
-  their tests in octane-adapters.
+  their tests in octaneadapters.
 - End-to-end tests: `rig/rig_e2e_test.go`, `rig/core_restart_e2e_test.go`
   and `rig/session_state_e2e_test.go`, run by `make test-e2e`. Each
   test runs `rig/run.sh` for one rig target: it starts the target in

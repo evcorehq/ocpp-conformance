@@ -6,7 +6,7 @@ import (
 	"slices"
 
 	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/octane-adapters/control"
+	"github.com/evcorehq/octaneadapters/control"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )

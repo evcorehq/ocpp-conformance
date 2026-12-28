@@ -34,7 +34,7 @@ import (
 
 	"github.com/evcorehq/ocpp-conformance/engine"
 	"github.com/evcorehq/ocppapi/admin"
-	"github.com/evcorehq/octane-adapters/control"
+	"github.com/evcorehq/octaneadapters/control"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )

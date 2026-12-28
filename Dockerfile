@@ -1,6 +1,6 @@
 # The image of one program, chosen with the build argument PROGRAM: a package of
 # this module, such as ./cmd/engine-adapter, or of a module in go.mod, such as
-# github.com/evcorehq/octane-adapters/cmd/citrineos-adapter.
+# github.com/evcorehq/octaneadapters/cmd/citrineos-adapter.
 #
 # The build stage compiles a static binary; the final image holds only that
 # binary and the CA certificates.
