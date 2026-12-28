@@ -8,6 +8,12 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Documentation
+
+- Each package has a README with its overview, an example and an index.
+  `make readmes` writes them from the Go doc comments, and CI checks them.
+- New examples for `engine` and `citrineosv1`. The module page lists the parts.
+
 ### BREAKING CHANGES
 
 - The package `peers` and the program `cmd/peers` moved to
