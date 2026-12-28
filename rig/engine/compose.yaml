@@ -1,15 +1,14 @@
 # The engine target of the conformance rig: the evcore OCPP engine as an
 # operator runs it.
 #
-#   station (Octane) --ws--> ocpp-gateway --queue--> ocpp (core) --Decider--> reference-csms
-#                                  \______ PostgreSQL 19 ______/                    |
-#                                                                  token table -----'
+#   station (Octane) --ws--> ocpp-gateway --Valkey--> ocpp (core) --Decider--> tcsms
+#                                                          |                    |
+#                                                          '-- PostgreSQL 19 ---'
 #
 # The gateway and the core are two programs (engine ADR 0009). The gateway
-# contract travels over the queue port, whose default backend is
-# PostgreSQL (engine ADR 0011). The core, the gateway and the reference
-# CSMS share one database (engine ADR 0027); the reference CSMS keeps its
-# tables in the schema reference_csms.
+# contract travels over a Valkey server (engine ADR 0043), so the gateway has
+# no database. The core and tcsms share one; tcsms keeps its tables in the
+# schema tcsms.
 #
 # Each program is built from its own repository at a pinned commit. Set
 # the variable to build another ref, for example an open pull request:
@@ -17,8 +16,8 @@
 #   RIG_OCPP_REF=refs/pull/12/head make rig-engine
 #
 #   RIG_OCPP_REF            evcorehq/ocpp            (the core)
-#   RIG_OCPP_GATEWAY_REF    evcorehq/ocppgateway    (the gateway)
-#   RIG_REFERENCE_CSMS_REF  evcorehq/reference-csms  (the reference CSMS)
+#   RIG_OCPP_GATEWAY_REF    evcorehq/ocppgateway     (the gateway)
+#   RIG_TCSMS_REF           evcorehq/tcsms           (the CSMS)
 #
 # Test credentials only (ocpp/ocpp and the API token). Never put real credentials in this
 # file.
@@ -28,7 +27,7 @@
 #         profiles 0 and 1
 #   9443  the same with TLS, security profiles 2 and 3
 #   8080  the API of the core, on this host only: a test reads the Data API
-#   8081  the web pages of the reference CSMS, on this host only: a station
+#   8081  the web pages of tcsms, on this host only: a station
 #         in a story reads the receipt of a payment there
 #   8100  control adapter (Octane control contract, version 1)
 #   8110  the lab: contract certificates, OCSP responder, log server and /values.json
@@ -43,10 +42,12 @@
 name: rig-engine
 
 x-database-url: &database-url "postgres://ocpp:ocpp@database:5432/ocpp?sslmode=disable"
+# The queue between the gateways and the core (engine ADR 0043).
+x-queue-url: &queue-url "redis://queue:6379/0"
 # The token of the core's API (engine ADR 0034). The rig has no TLS there:
 # the port is on this host only.
 x-api-token: &api-token "rig-api-token-for-tests-only-0001"
-# The secret that the reference CSMS and the QR codes of the stations share
+# The secret that tcsms and the QR codes of the stations share
 # (OCPP 2.1 use case C25).
 x-payment-secret: &payment-secret "rig-web-payment-secret-for-tests-only"
 
@@ -64,21 +65,35 @@ services:
       retries: 30
       start_period: 10s
 
+  # The queue between the gateways and the core, as the engine's own Compose
+  # file runs it.
+  queue:
+    image: valkey/valkey:9
+    command: ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
   # The core: runs the migrations of the shared data model, serves the
   # gateway contract over the queue and the APIs for the CSMS. It opens no
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-8fd325baa0c876a60ef4136cc0f587d6916bb223}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-a6ede415c5a6edb9603d04f3afcdca3f31ea2ee5}"
     environment:
       OCPP_DATABASE_URL: *database-url
+      OCPP_QUEUE_URL: *queue-url
       OCPP_API_LISTEN_ADDRESS: ":8080"
       OCPP_API_TOKEN: *api-token
-      # The Deciders of the reference CSMS (gRPC, no TLS in the rig).
-      OCPP_DECIDER_ADDRESS: "reference-csms:8082"
+      # The Deciders of tcsms (gRPC, no TLS in the rig).
+      OCPP_DECIDER_ADDRESS: "tcsms:8082"
       OCPP_LOG_LEVEL: "debug"
     depends_on:
       database:
+        condition: service_healthy
+      queue:
         condition: service_healthy
     ports:
       - "127.0.0.1:8080:8080"
@@ -88,17 +103,13 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-e854bc8d75afc67e005830822ac2336d034e4ba5}"
     environment:
-      OCPP_DATABASE_URL: *database-url
+      OCPP_QUEUE_URL: *queue-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
       OCPP_STATION_LISTEN_ADDRESS: ":9000"
       OCPP_LOG_LEVEL: "debug"
     depends_on:
-      database:
-        condition: service_healthy
-      # The core runs the migrations that create the queue tables, and its
-      # image has a health check.
       core:
         condition: service_healthy
     ports:
@@ -110,9 +121,9 @@ services:
   # (requirement A00.FR.317).
   gateway-tls:
     build:
-      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-618405bbacd8512ad4192687fbd28ee1b985da38}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-e854bc8d75afc67e005830822ac2336d034e4ba5}"
     environment:
-      OCPP_DATABASE_URL: *database-url
+      OCPP_QUEUE_URL: *queue-url
       OCPP_GATEWAY_ID: "rig-gateway-2"
       OCPP_STATION_LISTEN_ADDRESS: ":9443"
       OCPP_TLS_CERT_FILE: "/tls/server.pem"
@@ -123,17 +134,15 @@ services:
     volumes:
       - "../../.cache/rig/tls:/tls:ro"
     depends_on:
-      database:
-        condition: service_healthy
       core:
         condition: service_healthy
     ports:
       - "9443:9443"
 
-  # The reference CSMS: the token table and the Decider the core asks.
-  reference-csms:
+  # The CSMS: the token table and the Decider the core asks.
+  tcsms:
     build:
-      context: "https://github.com/evcorehq/reference-csms.git#${RIG_REFERENCE_CSMS_REF:-03b28bbe2da3f28f351238adc19e4aa48054f36b}"
+      context: "https://github.com/evcorehq/tcsms.git#${RIG_TCSMS_REF:-0a9cac652ab60c70ac2c1f2ea2df69b49d4f33f6}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
@@ -145,10 +154,10 @@ services:
       # station renews its certificate (use case A02).
       OCPP_STATION_CA_CERT_FILE: "/tls/ca.pem"
       OCPP_STATION_CA_KEY_FILE: "/tls/ca.key"
-      # The price of one kWh. The reference CSMS tells the station the total
+      # The price of one kWh. tcsms tells the station the total
       # cost of an OCPP 2.x transaction with it.
       OCPP_PRICE_PER_KWH: "0.25"
-      # The V2G root of ISO 15118: the reference CSMS signs the certificates
+      # The V2G root of ISO 15118: tcsms signs the certificates
       # of an EV and of a station with it, and checks contract certificates.
       OCPP_V2G_CA_CERT_FILE: "/tls/v2g.pem"
       OCPP_V2G_CA_KEY_FILE: "/tls/v2g.key"
@@ -167,15 +176,15 @@ services:
       - "127.0.0.1:8081:8081"
 
   # The control adapter (cmd/engine-adapter in this repository): Octane's
-  # control contract, through the public APIs of the engine and of the
-  # reference CSMS. Neither carries code for tests.
+  # control contract, through the public APIs of the engine and of tcsms.
+  # Neither carries code for tests.
   control-adapter:
     build:
       context: ../..
       args:
         PROGRAM: ./cmd/engine-adapter
     environment:
-      REFERENCE_CSMS_URL: "http://reference-csms:8081"
+      TCSMS_URL: "http://tcsms:8081"
       # The Administration API, which registers the stations.
       ENGINE_API_ADDRESS: "core:8080"
       ENGINE_API_TOKEN: *api-token
@@ -183,7 +192,7 @@ services:
     depends_on:
       core:
         condition: service_healthy
-      reference-csms:
+      tcsms:
         condition: service_started
     ports:
       - "8100:8100"

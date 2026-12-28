@@ -190,7 +190,7 @@ package's number counts only its own tests: test code beside the code.
 | Package category | Floor |
 | --- | --- |
 | Primitive libraries (types, messages, OCPP-J, ocppws, ocppcore, ocppapi, testkit) | 90% |
-| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocppgateway, reference-csms, ocpp-conformance, octane, virtual-evse) | 70% |
+| Engine and tools (ocpp, ocpp16, ocpp201, ocpp21, ocppgateway, tcsms, ocpp-conformance, octane, virtual-evse) | 70% |
 | Binaries (`cmd/*`) | 50% |
 
 An obligations registry (a table with its own test) lists every serialized
@@ -222,7 +222,7 @@ CI runs the same commands. Run `make check` before pushing.
   here talks to a CSMS over HTTP, so its tests use `httptest`. No
   integration tests: this module holds no SQL.
 - Functional tests: `engine/target_functional_test.go` runs the engine target
-  against a fake token API of the reference CSMS on `httptest`;
+  against a fake token API of tcsms on `httptest`;
   `cmd/engine-adapter/main_functional_test.go` starts the program on a real
   listener and stops it. The control contract and the CitrineOS target have
   their tests in octaneadapters.

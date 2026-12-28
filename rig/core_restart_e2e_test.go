@@ -4,6 +4,7 @@ package rig_test
 
 import (
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -40,8 +41,12 @@ const (
 	// operator, a slash and its identity in lower case (engine ADR 0027
 	// and ADR 0040).
 	stationKey = "default/cp01"
-	// databaseService is the compose service of PostgreSQL.
-	databaseService = "database"
+	// queueService is the compose service of the queue.
+	queueService = "queue"
+	// coreMessages is the sorted set of the messages for the core. Each one
+	// starts with its queue key in hexadecimal and a colon (package redis of
+	// ocppqueue).
+	coreMessages = "ocppqueue:{core}:messages"
 	// pollEvery is how often the test checks the gateway listener.
 	pollEvery = 500 * time.Millisecond
 	// dialTimeout bounds one check of the gateway listener.
@@ -135,8 +140,9 @@ var errNoHeldFrame = errors.New(
 	"no frame of the station waited in the queue while the core was down")
 
 // waitForHeldFrame waits until the core has been down downFor, then until
-// a frame that the station sent after stoppedAt waits in the queue. It
-// gives up at maxDownFor with errNoHeldFrame.
+// a frame of the station waits in the queue. The core took every earlier
+// frame out of the queue, so this one came after stoppedAt. It gives up at
+// maxDownFor with errNoHeldFrame.
 func waitForHeldFrame(ctx context.Context, stoppedAt time.Time) error {
 	err := pause(ctx, downFor)
 	if err != nil {
@@ -145,7 +151,7 @@ func waitForHeldFrame(ctx context.Context, stoppedAt time.Time) error {
 
 	deadline := stoppedAt.Add(maxDownFor)
 
-	for heldFrames(ctx, stoppedAt) == noFrames {
+	for heldFrames(ctx) == noFrames {
 		if time.Now().After(deadline) {
 			return errNoHeldFrame
 		}
@@ -159,19 +165,15 @@ func waitForHeldFrame(ctx context.Context, stoppedAt time.Time) error {
 	return nil
 }
 
-// heldFrames counts the messages of the station that the gateway put in
-// the queue for the core since the time since. A failed query counts as
-// none.
-func heldFrames(ctx context.Context, since time.Time) int {
-	query := "SELECT count(*) FROM queue_message WHERE to_core" +
-		" AND station_key = '" + stationKey + "'" +
-		" AND published_at >= '" + since.UTC().Format(time.RFC3339Nano) + "'"
+// heldFrames counts the messages of the station that wait in the queue for
+// the core. A failed command counts as none.
+func heldFrames(ctx context.Context) int {
+	key := hex.EncodeToString([]byte(stationKey))
 
-	//nolint:gosec // every argument is a constant of this file or a time
+	//nolint:gosec // every argument is a constant of this file
 	cmd := exec.CommandContext(ctx, "docker", "compose",
-		"--file", engineCompose, "exec", "-T", databaseService,
-		"psql", "--username", "ocpp", "--dbname", "ocpp",
-		"--tuples-only", "--no-align", "--command", query)
+		"--file", engineCompose, "exec", "-T", queueService,
+		"valkey-cli", "ZLEXCOUNT", coreMessages, "["+key+":", "("+key+";")
 
 	out, err := cmd.Output()
 	if err != nil {

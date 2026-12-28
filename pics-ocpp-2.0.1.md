@@ -7,8 +7,8 @@ Profiles), section 3.2 "Optional feature list for CSMS", and its additional
 questions for a CSMS, in
 [aasanchez/ocpp.md](https://github.com/aasanchez/ocpp.md).
 
-The DUT is the engine with the
-[reference CSMS](https://github.com/evcorehq/reference-csms), because the
+The DUT is the engine with
+[tcsms](https://github.com/evcorehq/tcsms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
 the evidence is our own runs `18f5346c02ac934a`, `18f536f4a51f2a82`,
 `18f536fbf34a654d`, `18f5346e929cba10`, `18f536fa70ef7729` and
@@ -21,7 +21,7 @@ the evidence is our own runs `18f5346c02ac934a`, `18f536f4a51f2a82`,
 | --- | --- |
 | Vendor name | To be decided |
 | DUT | CSMS |
-| OCPP Software version | Core 8fd325b, gateway 618405b, reference CSMS 03b28bb. No release yet |
+| OCPP Software version | Core 8fd325b, gateway 618405b, tcsms 03b28bb. No release yet |
 | Communication technology | Ethernet |
 
 ## Claimed profiles
@@ -106,4 +106,4 @@ measured yet.
 - The performance values.
 - A certificate for the gateway that the test laboratory trusts.
 - A Certificate Authority for the certificates of the stations. The one of
-  the reference CSMS is for tests only.
+  tcsms is for tests only.

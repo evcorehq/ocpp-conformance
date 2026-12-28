@@ -1,6 +1,6 @@
 // Command engine-adapter serves the Octane control contract for the evcore
-// OCPP engine, through the public APIs of the engine and of the reference
-// CSMS (package engine lists which).
+// OCPP engine, through the public APIs of the engine and of tcsms
+// (package engine lists which).
 //
 // It reads its settings from the environment:
 //
@@ -8,13 +8,13 @@
 //     Default ":8100".
 //   - CONTROL_TOKEN: the bearer token that callers must send.
 //     Default empty: no token.
-//   - REFERENCE_CSMS_URL: the HTTP API of the reference CSMS (token API
-//     and operator commands). Default "http://reference-csms:8081".
+//   - TCSMS_URL: the HTTP API of tcsms (token API
+//     and operator commands). Default "http://tcsms:8081".
 //   - ENGINE_API_ADDRESS: the API of the engine's core (gRPC, no TLS), for
 //     the Administration API. Default "core:8080".
 //   - ENGINE_API_TOKEN: the token of that API, the core's OCPP_API_TOKEN.
 //   - WEB_PAYMENT_SECRET: the shared secret of the QR codes of OCPP 2.1,
-//     the reference CSMS's OCPP_WEB_PAYMENT_SECRET. Default empty: the
+//     tcsms's OCPP_WEB_PAYMENT_SECRET. Default empty: the
 //     adapter scans no QR code.
 //
 // It logs one line per request with log/slog, and stops on SIGINT or
@@ -40,8 +40,8 @@ import (
 )
 
 const (
-	defaultEngineAPI     = "core:8080"
-	defaultReferenceCSMS = "http://reference-csms:8081" //nolint:revive // local test network
+	defaultEngineAPI = "core:8080"
+	defaultTCSMS     = "http://tcsms:8081" //nolint:revive // local test network
 
 	// requestTimeout is longer than the engine's own CALL timeout, so a
 	// command request ends with the engine's answer, not with ours.
@@ -132,8 +132,8 @@ func newTarget(
 ) (*engine.Target, error) {
 	target, err := engine.New(engine.Config{
 		Administration: admin.NewAdministrationServiceClient(engineAPI),
-		ReferenceCSMSURL: cmp.Or(
-			getenv("REFERENCE_CSMS_URL"), defaultReferenceCSMS),
+		TCSMSURL: cmp.Or(
+			getenv("TCSMS_URL"), defaultTCSMS),
 		HTTPClient: &http.Client{ //nolint:exhaustruct_v5 // defaults are wanted
 			Timeout: requestTimeout,
 		},

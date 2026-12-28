@@ -26,7 +26,7 @@ const (
 	// answer when [Config] sets none.
 	DefaultCommandWait = 2 * time.Second
 	// DefaultInterval is the interval in seconds of a BootNotification
-	// answer that names none. It is the default of the reference CSMS.
+	// answer that names none. It is the default of tcsms.
 	DefaultInterval = 60
 	// doneBuffer lets the command request finish after SendCommand
 	// returned.
@@ -46,12 +46,12 @@ type Config struct {
 	// Administration is the client of the engine's Administration API,
 	// which registers the stations. Required.
 	Administration admin.AdministrationServiceClient
-	// ReferenceCSMSURL is the base URL of the HTTP API of the reference
-	// CSMS (token API and operator commands), for example
-	// http://reference-csms:8081.
-	ReferenceCSMSURL string
+	// TCSMSURL is the base URL of the HTTP API of tcsms
+	// (token API and operator commands), for example
+	// http://tcsms:8081.
+	TCSMSURL string
 	// WebPaymentSecret is the shared secret of the QR codes: the
-	// OCPP_WEB_PAYMENT_SECRET of the reference CSMS. When it is empty,
+	// OCPP_WEB_PAYMENT_SECRET of tcsms. When it is empty,
 	// ScanQRCode returns [control.ErrNotSupported].
 	WebPaymentSecret string
 	// CommandWait is how long SendCommand waits for an early answer. 0
@@ -73,11 +73,11 @@ var _ control.Target = (*Target)(nil)
 
 // New returns a [Target] for cfg.
 func New(cfg Config) (*Target, error) {
-	base, err := url.Parse(cfg.ReferenceCSMSURL)
+	base, err := url.Parse(cfg.TCSMSURL)
 	if err != nil || base.Scheme == "" || base.Host == "" {
 		return nil, fmt.Errorf(
-			"%w: ReferenceCSMSURL %q is not an absolute URL",
-			ErrConfig, cfg.ReferenceCSMSURL)
+			"%w: TCSMSURL %q is not an absolute URL",
+			ErrConfig, cfg.TCSMSURL)
 	}
 
 	if cfg.Administration == nil {
@@ -104,7 +104,7 @@ func New(cfg Config) (*Target, error) {
 	}, nil
 }
 
-// SetBootNotification sets the answer in the reference CSMS:
+// SetBootNotification sets the answer in tcsms:
 // PUT /stations/{id}/boot-notification. That API needs an interval, so an
 // answer without one gets [DefaultInterval].
 func (t *Target) SetBootNotification(
@@ -130,11 +130,11 @@ func (t *Target) SetBootNotification(
 	return t.send(ctx, http.MethodPut, endpoint, body, storeError)
 }
 
-// SendCommand asks the reference CSMS to send the action to the station:
+// SendCommand asks tcsms to send the action to the station:
 // POST /stations/{id}/commands/{action} with the request payload, which
-// the reference CSMS passes to the Command API of the station's version.
+// tcsms passes to the Command API of the station's version.
 //
-// The reference CSMS answers only once the station has answered the
+// tcsms answers only once the station has answered the
 // CALL, but in a story the station answers only after the control call
 // returns. So SendCommand waits CommandWait for an early answer, such as
 // an unknown action or a station that is not connected, and returns it.
@@ -159,7 +159,7 @@ func (t *Target) SendCommand(
 	)
 }
 
-// The error texts of the reference CSMS command API that SendCommand
+// The error texts of the command API of tcsms that SendCommand
 // tells apart. Its answers carry them as {"error": "..."}.
 const (
 	// csmsNoAction is the 404 for an action the API does not know.
@@ -171,12 +171,12 @@ const (
 	csmsEngineFailed = "engine failed"
 )
 
-// commandError maps an answer of the reference CSMS command API to the
+// commandError maps an answer of the command API of tcsms to the
 // control errors. A CALLERROR (502) or no answer (504) from the station
 // still means the CSMS sent the CALL, so neither is an error here. A 502
 // "engine failed" may mean no CALL went out, so it is a refusal. A 404
 // is "not supported" only for an unknown action: a 404 for an unknown
-// route means a wrong URL or an old reference CSMS, so it must not pass
+// route means a wrong URL or an old tcsms, so it must not pass
 // for a skipped story.
 func commandError(status int, answer []byte) error {
 	reason := errorText(answer)
@@ -186,12 +186,12 @@ func commandError(status int, answer []byte) error {
 		status == http.StatusBadGateway && reason != csmsEngineFailed:
 		return nil
 	case status == http.StatusNotFound && reason == csmsNoAction:
-		return fmt.Errorf("%w: the reference CSMS cannot send this action: %s",
+		return fmt.Errorf("%w: tcsms cannot send this action: %s",
 			control.ErrNotSupported, answer)
 	case status == http.StatusNotFound && reason == csmsNoStation:
 		return fmt.Errorf("%w: %s", control.ErrUnknownStation, answer)
 	case status == http.StatusNotFound:
-		return fmt.Errorf("%w: the reference CSMS has no command API here: %s",
+		return fmt.Errorf("%w: tcsms has no command API here: %s",
 			control.ErrCSMSUnavailable, answer)
 	default:
 		return fmt.Errorf("%w: status %d: %s",
@@ -223,7 +223,7 @@ func storeError(status int, answer []byte) error {
 }
 
 // ProvisionIDToken stores the id token with its status in the token table
-// of the reference CSMS, with its group and its account. The token API
+// of tcsms, with its group and its account. The token API
 // keeps no expiry date: that gets [control.ErrNotSupported], never a silent
 // drop.
 func (t *Target) ProvisionIDToken(

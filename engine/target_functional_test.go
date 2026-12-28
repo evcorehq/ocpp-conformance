@@ -28,8 +28,8 @@ const (
 	errFmt         = "error = %v, want %v"
 )
 
-// tokenAPI records the last request to the token API of the reference
-// CSMS and answers each request with status.
+// tokenAPI records the last request to the token API of tcsms
+// and answers each request with status.
 type tokenAPI struct {
 	status  int
 	method  string
@@ -61,7 +61,7 @@ func newTarget(t *testing.T, api http.Handler) *engine.Target {
 		WebPaymentSecret: "",
 		Administration:   newAdministration(nil),
 		HTTPClient:       srv.Client(),
-		ReferenceCSMSURL: srv.URL + "/",
+		TCSMSURL:         srv.URL + "/",
 		CommandDone:      nil,
 		CommandWait:      engine.DefaultCommandWait,
 	})
@@ -197,7 +197,7 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 			WebPaymentSecret: "",
 			Administration:   newAdministration(nil),
 			HTTPClient:       nil, CommandDone: nil,
-			ReferenceCSMSURL: srv.URL, CommandWait: engine.DefaultCommandWait,
+			TCSMSURL: srv.URL, CommandWait: engine.DefaultCommandWait,
 		})
 	if err != nil {
 		t.Fatal(err)
@@ -211,7 +211,7 @@ func TestProvisionIDTokenUnavailable(t *testing.T) {
 	}
 }
 
-// The reference CSMS needs an interval, so an answer without one gets the
+// tcsms needs an interval, so an answer without one gets the
 // default.
 func TestSetBootNotification(t *testing.T) {
 	t.Parallel()
@@ -255,12 +255,12 @@ func TestSetBootNotification(t *testing.T) {
 func TestNewRefusesARelativeURL(t *testing.T) {
 	t.Parallel()
 
-	for _, raw := range []string{"", "reference-csms:8081", "/tokens"} {
+	for _, raw := range []string{"", "tcsms:8081", "/tokens"} {
 		_, err := engine.New(engine.Config{
 			WebPaymentSecret: "",
 			Administration:   newAdministration(nil),
 			HTTPClient:       nil, CommandDone: nil,
-			ReferenceCSMSURL: raw, CommandWait: engine.DefaultCommandWait,
+			TCSMSURL: raw, CommandWait: engine.DefaultCommandWait,
 		})
 		if !errors.Is(err, engine.ErrConfig) {
 			t.Errorf("New(%q) = %v, want ErrConfig", raw, err)

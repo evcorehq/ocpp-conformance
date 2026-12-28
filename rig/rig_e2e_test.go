@@ -23,7 +23,7 @@ const (
 	// certificate. It checks what octane score says about certificates.
 	targetCertified = "citrineos-v1.5.1"
 	// targetEngine is the rig target of the engine: the gateway, the
-	// core, the reference CSMS and PostgreSQL 19.
+	// core, tcsms and PostgreSQL 19.
 	targetEngine = "engine"
 	runScript    = "run.sh"
 	resultsDir   = "../results"

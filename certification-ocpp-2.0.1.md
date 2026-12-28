@@ -240,7 +240,7 @@ A case passes when all its stories pass in all these runs.
 In TC_A_11 and TC_A_14, CitrineOS accepts the SignCertificateRequest, but
 sends no CertificateSignedRequest within 60 seconds. The rig gives CitrineOS no
 Certificate Authority, so these two are not in the discrepancy log. In the
-engine rig, the reference CSMS signs the certificate.
+engine rig, tcsms signs the certificate.
 
 ## Smart Charging
 

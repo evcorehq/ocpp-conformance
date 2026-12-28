@@ -1,17 +1,17 @@
 // Package engine is the [control.Target] for the evcore OCPP engine: the
-// core (github.com/evcorehq/ocpp) with the reference CSMS
-// (github.com/evcorehq/reference-csms) as its CSMS.
+// core (github.com/evcorehq/ocpp) with tcsms
+// (github.com/evcorehq/tcsms) as its CSMS.
 //
 // The engine carries no code that exists only for tests. Every operation
 // goes through a public API:
 //
-//   - Provision an id token: the token API of the reference CSMS,
+//   - Provision an id token: the token API of tcsms,
 //     PUT /tokens/{id} with the authorization status, the group, which is
-//     the parentIdTag, and the account of the driver (OCPP 2.1). The
-//     reference CSMS answers the engine's Decider calls from that table. The
+//     the parentIdTag, and the account of the driver (OCPP 2.1). tcsms
+//     answers the engine's Decider calls from that table. The
 //     token API stores no expiry date, so a request that sets expiryDate
 //     gets [control.ErrNotSupported].
-//   - Send a command: the operator commands of the reference CSMS,
+//   - Send a command: the operator commands of tcsms,
 //     POST /stations/{id}/commands/{action} with the request payload,
 //     which it passes to the Command API of the station's version. It
 //     answers only with the station's answer, so [Target.SendCommand]
@@ -19,21 +19,21 @@
 //     request finish in the background. An unknown action is
 //     [control.ErrNotSupported]; an unknown station is
 //     [control.ErrUnknownStation]; an unknown route, which means a wrong URL
-//     or an older reference CSMS, is [control.ErrCSMSUnavailable]; and
+//     or an older tcsms, is [control.ErrCSMSUnavailable]; and
 //     "engine failed", where the CALL may never have gone out, is
 //     [control.ErrCSMSRefused].
 //   - Register a station: the Administration API of the engine. A station
 //     that exists gets the new security profile and password.
-//   - Set the BootNotification answer: the reference CSMS,
+//   - Set the BootNotification answer: tcsms,
 //     PUT /stations/{id}/boot-notification with the status and the
 //     interval.
-//   - Limit a transaction and provide charging profiles (OCPP 2.1): the
-//     reference CSMS, PUT /stations/{id}/transaction-limit and
+//   - Limit a transaction and provide charging profiles (OCPP 2.1): tcsms
+//     , PUT /stations/{id}/transaction-limit and
 //     PUT /stations/{id}/charging-profiles.
-//   - Pay at a terminal (OCPP 2.1): the reference CSMS,
+//   - Pay at a terminal (OCPP 2.1): tcsms,
 //     POST /stations/{id}/payments, which answers after the station as a
 //     command does.
-//   - Scan a QR code (OCPP 2.1): the payment page of the reference CSMS. The
+//   - Scan a QR code (OCPP 2.1): the payment page of tcsms. The
 //     Target makes the address as a station does, with the one-time password
 //     of [Config].WebPaymentSecret, and pushes the button of the page.
 package engine
