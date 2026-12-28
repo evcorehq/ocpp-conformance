@@ -57,7 +57,7 @@ import (
 
     "github.com/evcorehq/ocpp-conformance/engine"
     "github.com/evcorehq/ocppapi/admin"
-    "github.com/evcorehq/octane-adapters/control"
+    "github.com/evcorehq/octaneadapters/control"
     "google.golang.org/grpc"
     "google.golang.org/grpc/credentials/insecure"
 )
@@ -150,9 +150,9 @@ then run `make readmes`._
 [Config]: https://pkg.go.dev/github.com/evcorehq/ocpp-conformance/engine#Config
 [DefaultCommandWait]: https://pkg.go.dev/github.com/evcorehq/ocpp-conformance/engine#DefaultCommandWait
 [Target.SendCommand]: https://pkg.go.dev/github.com/evcorehq/ocpp-conformance/engine#Target.SendCommand
-[control.ErrCSMSRefused]: https://pkg.go.dev/github.com/evcorehq/octane-adapters/control#ErrCSMSRefused
-[control.ErrCSMSUnavailable]: https://pkg.go.dev/github.com/evcorehq/octane-adapters/control#ErrCSMSUnavailable
-[control.ErrNotSupported]: https://pkg.go.dev/github.com/evcorehq/octane-adapters/control#ErrNotSupported
-[control.ErrUnknownStation]: https://pkg.go.dev/github.com/evcorehq/octane-adapters/control#ErrUnknownStation
-[control.Target]: https://pkg.go.dev/github.com/evcorehq/octane-adapters/control#Target
+[control.ErrCSMSRefused]: https://pkg.go.dev/github.com/evcorehq/octaneadapters/control#ErrCSMSRefused
+[control.ErrCSMSUnavailable]: https://pkg.go.dev/github.com/evcorehq/octaneadapters/control#ErrCSMSUnavailable
+[control.ErrNotSupported]: https://pkg.go.dev/github.com/evcorehq/octaneadapters/control#ErrNotSupported
+[control.ErrUnknownStation]: https://pkg.go.dev/github.com/evcorehq/octaneadapters/control#ErrUnknownStation
+[control.Target]: https://pkg.go.dev/github.com/evcorehq/octaneadapters/control#Target
 [http.DefaultClient]: https://pkg.go.dev/net/http#DefaultClient

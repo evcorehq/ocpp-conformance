@@ -11,7 +11,7 @@
 #   3. When the target has a control adapter, check that it serves the
 #      control contract (rig/smoke-control.sh) and pass it to Octane with
 #      --control-endpoint, for the operator steps of the stories.
-#      When the target has a lab (cmd/lab of octane-adapters), fetch the values
+#      When the target has a lab (cmd/lab of octaneadapters), fetch the values
 #      of the run from it and pass them to Octane with --values-file.
 #   4. Run the stories in RIG_STORIES against the target, store the
 #      report in results/<target>/<run id>/ and print it.

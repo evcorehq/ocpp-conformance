@@ -20,5 +20,5 @@
 //
 // This root package has no API. The adapter of the current CitrineOS and the
 // package that serves the control contract are in
-// [github.com/evcorehq/octane-adapters].
+// [github.com/evcorehq/octaneadapters].
 package conformance

@@ -12,12 +12,12 @@ gateway, the core, the reference CSMS and PostgreSQL 19.
 | Service | Repository | What it does |
 | --- | --- | --- |
 | `database` | `postgres:19` | The one database of the engine (engine ADR 0027). It also carries the queue between the gateway and the core (engine ADR 0011) |
-| `gateway` | [evcorehq/ocpp-gateway](https://github.com/evcorehq/ocpp-gateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
+| `gateway` | [evcorehq/ocppgateway](https://github.com/evcorehq/ocppgateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
 | `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh) |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
 | `reference-csms` | [evcorehq/reference-csms](https://github.com/evcorehq/reference-csms) | The token table and the Decider that the core asks. Its tables live in the schema `reference_csms`. Its operator API (tokens, commands and payments) listens on port 8081 and its Deciders (gRPC) on port 8082. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
-| `lab` | [evcorehq/octane-adapters](https://github.com/evcorehq/octane-adapters), `cmd/lab` | [The lab](../README.md#the-lab): a contract certificate provider, its OCSP responder, and a log server |
+| `lab` | [evcorehq/octaneadapters](https://github.com/evcorehq/octaneadapters), `cmd/lab` | [The lab](../README.md#the-lab): a contract certificate provider, its OCSP responder, and a log server |
 
 | Port on the host | What it is |
 | --- | --- |
@@ -58,7 +58,7 @@ repository: a branch, a tag, a commit or a pull request.
 | Variable | Repository |
 | --- | --- |
 | `RIG_OCPP_REF` | evcorehq/ocpp |
-| `RIG_OCPP_GATEWAY_REF` | evcorehq/ocpp-gateway |
+| `RIG_OCPP_GATEWAY_REF` | evcorehq/ocppgateway |
 | `RIG_REFERENCE_CSMS_REF` | evcorehq/reference-csms |
 
 ```sh

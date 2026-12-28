@@ -26,7 +26,7 @@ an id token or asking the CSMS to send a command. A control adapter does
 that step through the public API of one CSMS, so no CSMS carries test-only
 code. The adapter of the engine is here. The one of CitrineOS, and the Go
 package behind both, come from
-[octane-adapters](https://github.com/evcorehq/octane-adapters).
+[octaneadapters](https://github.com/evcorehq/octaneadapters).
 
 | It does | It never does |
 | --- | --- |
@@ -108,7 +108,7 @@ modules:
 
 | Module | Why |
 | --- | --- |
-| [github.com/evcorehq/octane-adapters](https://pkg.go.dev/github.com/evcorehq/octane-adapters) | The package that serves the control contract, the adapter of CitrineOS and the lab that the rig builds |
+| [github.com/evcorehq/octaneadapters](https://pkg.go.dev/github.com/evcorehq/octaneadapters) | The package that serves the control contract, the adapter of CitrineOS and the lab that the rig builds |
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract uses them |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |

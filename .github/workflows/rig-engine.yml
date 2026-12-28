@@ -14,7 +14,7 @@ on:
         required: false
         default: ""
       ocpp_gateway_ref:
-        description: "Git ref of evcorehq/ocpp-gateway (empty: the pinned commit)"
+        description: "Git ref of evcorehq/ocppgateway (empty: the pinned commit)"
         required: false
         default: ""
       reference_csms_ref:

@@ -6,7 +6,7 @@
 # that release, without the operator UI, the OCPI server and the data
 # volumes: every run starts from an empty database.
 #
-# The control adapter (cmd/citrineos-adapter of evcorehq/octane-adapters, at
+# The control adapter (cmd/citrineos-adapter of evcorehq/octaneadapters, at
 # the version in go.mod) serves Octane's control contract. It calls the CitrineOS REST API and the
 # GraphQL API of the Hasura engine that ships with CitrineOS. The Hasura
 # metadata comes from the CitrineOS image itself, so no CitrineOS file is
@@ -157,7 +157,7 @@ services:
     build:
       context: ../..
       args:
-        PROGRAM: github.com/evcorehq/octane-adapters/cmd/citrineos-adapter
+        PROGRAM: github.com/evcorehq/octaneadapters/cmd/citrineos-adapter
     environment:
       CITRINEOS_API_URL: "http://citrine:8080"
       CITRINEOS_GRAPHQL_URL: "http://graphql-engine:8080/v1/graphql"
@@ -171,14 +171,14 @@ services:
       - "8100:8100"
 
   # The parties that a CSMS or a station talks to in the stories of OCPP 2.1
-  # (cmd/lab of evcorehq/octane-adapters, at the version in go.mod): the
+  # (cmd/lab of evcorehq/octaneadapters, at the version in go.mod): the
   # provider of contract certificates, its OCSP responder, and a log server.
   # rig/run.sh gives /values.json to Octane.
   lab:
     build:
       context: ../..
       args:
-        PROGRAM: github.com/evcorehq/octane-adapters/cmd/lab
+        PROGRAM: github.com/evcorehq/octaneadapters/cmd/lab
     environment:
       # The CSMS asks the OCSP responder inside the rig network. The stations
       # upload their logs from the host.

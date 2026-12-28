@@ -15,7 +15,7 @@ discrepancy log. It holds nothing else:
   Do not write a story here.
 - The adapters of other CSMSs, and the package `control` that serves the control
   contract, belong to
-  [octane-adapters](https://github.com/evcorehq/octane-adapters).
+  [octaneadapters](https://github.com/evcorehq/octaneadapters).
 - OCPP logic belongs to the engine pieces, such as
   [ocpp16](https://github.com/evcorehq/ocpp16). Do not implement a spec
   rule here.
@@ -110,7 +110,7 @@ adds `make test-e2e` and the rig targets.
   table of the README, with its reason. Logging is `log/slog`. Tests use
   `testing` only: no testify.
 - **One way imports.** Pieces import from the low pieces up to the two
-  programs. No piece imports `ocpp-gateway` or `evcorehq/ocpp`.
+  programs. No piece imports `ocppgateway` or `evcorehq/ocpp`.
 - **Domain code is pure.** Domain packages import only the OCPP primitive
   libraries. They know no SQL, no gRPC, no queue and no websocket. Stores,
   queues and APIs are ports, with adapters in their own sub-packages.
