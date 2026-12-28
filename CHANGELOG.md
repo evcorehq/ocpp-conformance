@@ -8,6 +8,10 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [v0.1.0] - 2026-12-28
+
+The first release. The API can change in any version before v1.0.0.
+
 ### Documentation
 
 - Each package has a README with its overview, its examples if it has any, and an
