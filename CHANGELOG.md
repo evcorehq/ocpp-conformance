@@ -320,3 +320,6 @@ with the section names of Conventional Changelog. The project follows
 - `scripts/annotate-go-diagnostics.sh` also works with bash 3.2, the version of
   macOS. Its tests failed there, so `scripts/release.sh` stopped before the tag.
   ([#44](https://github.com/evcorehq/ocpp-conformance/pull/44))
+- Dependabot looks for new versions on the first day of every other month, at
+  00:00 UTC, and no longer every Monday.
+  ([#49](https://github.com/evcorehq/ocpp-conformance/pull/49))
