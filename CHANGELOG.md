@@ -21,6 +21,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- `scripts/release.sh` stops when the Full tests workflow did not pass for the
+  files that it releases.
 - The workflow Weekly is now Full tests, and Weekly Security is now Security.
 
 ## [v0.1.0] - 2026-12-28
