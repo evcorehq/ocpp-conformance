@@ -37,10 +37,10 @@ const (
 	// for the station's frame to reach the queue. It stays below the 30
 	// seconds after which the gateway closes the socket (engine ADR 0030).
 	maxDownFor = 27 * time.Second
-	// stationKey is the queue key of the story's station CP01: its
-	// operator, a slash and its identity in lower case (engine ADR 0027
-	// and ADR 0040).
-	stationKey = "default/cp01"
+	// stationKey is the queue key of the story's station CP01: the word
+	// station, its operator and its identity in lower case, with a slash
+	// between them (StationKey of the package gateway in ocppapi).
+	stationKey = "station/default/cp01"
 	// queueService is the compose service of the queue.
 	queueService = "queue"
 	// coreMessages is the sorted set of the messages for the core. Each one
