@@ -19,6 +19,10 @@ with the section names of Conventional Changelog. The project follows
 - The engine target of the rig runs ocpp v0.4.0 and ocppgateway v0.2.0, with a
   Valkey server as the queue between them.
 
+### Build System
+
+- The workflow Weekly is now Full tests, and Weekly Security is now Security.
+
 ## [v0.1.0] - 2026-12-28
 
 The first release. The API can change in any version before v1.0.0.
