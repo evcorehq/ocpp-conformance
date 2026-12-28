@@ -1,7 +1,7 @@
 name: Rig engine
 
 # Runs the end-to-end tests (docs/testing.md section 6) against the engine
-# target: the gateway, the core, the reference CSMS and PostgreSQL 19, each
+# target: the gateway, the core, tcsms and PostgreSQL 19, each
 # built from its repository at the commit that rig/engine/compose.yaml
 # pins. It keeps the run report.
 #
@@ -17,8 +17,8 @@ on:
         description: "Git ref of evcorehq/ocppgateway (empty: the pinned commit)"
         required: false
         default: ""
-      reference_csms_ref:
-        description: "Git ref of evcorehq/reference-csms (empty: the pinned commit)"
+      tcsms_ref:
+        description: "Git ref of evcorehq/tcsms (empty: the pinned commit)"
         required: false
         default: ""
       stories:
@@ -81,7 +81,7 @@ jobs:
         env:
           RIG_OCPP_REF: ${{ inputs.ocpp_ref }}
           RIG_OCPP_GATEWAY_REF: ${{ inputs.ocpp_gateway_ref }}
-          RIG_REFERENCE_CSMS_REF: ${{ inputs.reference_csms_ref }}
+          RIG_TCSMS_REF: ${{ inputs.tcsms_ref }}
           RIG_STORIES_INPUT: ${{ inputs.stories }}
           E2E_RUN: ${{ inputs.tests || 'TestEngine' }}
         # RIG_STORIES is set only when the input is not empty: an empty

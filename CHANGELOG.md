@@ -8,6 +8,17 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### BREAKING CHANGES
+
+- `tcsms` replaces `reference-csms`, which is archived. In package `engine`,
+  `Config.TCSMSURL` replaces `Config.ReferenceCSMSURL`. The program
+  `engine-adapter` reads `TCSMS_URL`, and the rig reads `RIG_TCSMS_REF`.
+
+### Features
+
+- The engine target of the rig runs ocpp v0.4.0 and ocppgateway v0.2.0, with a
+  Valkey server as the queue between them.
+
 ## [v0.1.0] - 2026-12-28
 
 The first release. The API can change in any version before v1.0.0.

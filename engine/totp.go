@@ -8,7 +8,7 @@ import (
 )
 
 // The parameters of the one-time password in a QR code. They are the ones of
-// the reference CSMS (component WebPaymentsCtrlr, ValidityTime and Length).
+// tcsms (component WebPaymentsCtrlr, ValidityTime and Length).
 const (
 	totpValiditySeconds = 30
 	totpLength          = 8
@@ -20,7 +20,7 @@ const (
 
 // totp returns the one-time password that a station shows in its QR code at a
 // moment (OCPP 2.1 Part 2, use case C25, the TOTP algorithm of version 1). It
-// is the station's side, so it shares no code with the reference CSMS.
+// is the station's side, so it shares no code with tcsms.
 func totp(secret string, moment time.Time) string {
 	hash := hmac.New(sha256.New, []byte(secret))
 	// A hash never returns an error, and int64 has a fixed size.

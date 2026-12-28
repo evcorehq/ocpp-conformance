@@ -20,7 +20,7 @@ import (
 // timeout bounds each request to the API of the CSMS.
 const timeout = time.Minute
 
-// Serve the control contract for the engine and its reference CSMS. A program
+// Serve the control contract for the engine and tcsms. A program
 // passes the Target to control.Run. Without WebPaymentSecret it cannot scan a
 // QR code, so the contract answers 501 there.
 func ExampleNew() {
@@ -41,7 +41,7 @@ func ExampleNew() {
 		HTTPClient:       client,
 		CommandDone:      nil,
 		Administration:   admin.NewAdministrationServiceClient(conn),
-		ReferenceCSMSURL: "http://localhost:8081",
+		TCSMSURL:         "http://localhost:8081",
 		WebPaymentSecret: "",
 		CommandWait:      engine.DefaultCommandWait,
 	})

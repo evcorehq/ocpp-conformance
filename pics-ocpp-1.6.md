@@ -6,8 +6,8 @@ Advanced Security. It follows Appendix A of
 [OCPP 1.6 Test Procedure & Test Plans](https://github.com/aasanchez/ocpp.md/blob/main/certification/test-plans-ocpp-16.md#appendix-a-protocol-implementation-conformance-statement)
 (v2.4.1).
 
-The DUT is the engine with the
-[reference CSMS](https://github.com/evcorehq/reference-csms), because the
+The DUT is the engine with
+[tcsms](https://github.com/evcorehq/tcsms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
 the evidence is our own run 18f4795d636bb9d2,
 [certification.md](certification.md).
@@ -19,7 +19,7 @@ the evidence is our own run 18f4795d636bb9d2,
 | Vendor name | To be decided |
 | DUT | CSMS |
 | Product subtype | N.A. |
-| OCPP Software version | Core 97603cc, gateway b20f22d, reference CSMS fa9c484. No release yet |
+| OCPP Software version | Core 97603cc, gateway b20f22d, tcsms fa9c484. No release yet |
 | Support for milliseconds in OCPP messages | Yes |
 | Communication technology | Ethernet |
 
@@ -91,7 +91,7 @@ The gateway needs an RSA and an ECDSA certificate for them.
 
 | Id | Question | Answer |
 | --- | --- | --- |
-| AQ-10 | Can the CSMS first respond to a BootNotification with status Pending or Rejected? | No with the reference CSMS, which always answers Accepted. The engine can: it sends the answer that its CSMS gives |
+| AQ-10 | Can the CSMS first respond to a BootNotification with status Pending or Rejected? | No with tcsms, which always answers Accepted. The engine can: it sends the answer that its CSMS gives |
 
 ## Limits
 
@@ -114,4 +114,4 @@ The other limits of the source belong to a Charging Station.
 - The performance values.
 - A certificate for the gateway that the test laboratory trusts.
 - A Certificate Authority for the certificates of the stations. The one of
-  the reference CSMS is for tests only.
+  tcsms is for tests only.

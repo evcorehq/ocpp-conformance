@@ -23,7 +23,7 @@ const noLimit = 0
 // orderForm finds the address that the button of the payment page posts to.
 var orderForm = regexp.MustCompile(`action="(/pay/[0-9A-Za-z]+)"`)
 
-// LimitTransaction sets the limit in the reference CSMS:
+// LimitTransaction sets the limit in tcsms:
 // PUT /stations/{id}/transaction-limit.
 func (t *Target) LimitTransaction(
 	ctx context.Context,
@@ -34,7 +34,7 @@ func (t *Target) LimitTransaction(
 		t.station(stationID, "transaction-limit"), limit, storeError)
 }
 
-// ProvideChargingProfiles turns the charging profiles of the reference CSMS on
+// ProvideChargingProfiles turns the charging profiles of tcsms on
 // or off: PUT /stations/{id}/charging-profiles.
 func (t *Target) ProvideChargingProfiles(
 	ctx context.Context,
@@ -46,7 +46,7 @@ func (t *Target) ProvideChargingProfiles(
 		fmt.Appendf(nil, `{"provide":%t}`, provide), storeError)
 }
 
-// Pay pays at the terminal route of the reference CSMS:
+// Pay pays at the terminal route of tcsms:
 // POST /stations/{id}/payments. That route answers after the station, so Pay
 // waits as [Target.SendCommand] does.
 func (t *Target) Pay(

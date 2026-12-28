@@ -177,7 +177,7 @@ The engine results come from run
 - TC_083 is conditional: it applies to a Central System that supports more
   than one security profile. The engine does, so the case applies.
 - TC_053: the story does not check the `parentIdTag` of Authorize.conf. The
-  field is optional (section 7.8), and the reference CSMS does not store
+  field is optional (section 7.8), and tcsms does not store
   one.
 - TC_064: section 4.3 says an unknown vendorId SHALL get `UnknownVendorId`,
   and the story checks that. CitrineOS v2.1.0 answers `Rejected`

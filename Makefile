@@ -150,7 +150,7 @@ RIG_TARGET ?= citrineos-v2.1.0
 rig-citrineos: ## Run the rig stories against CitrineOS v2.1.0 and store the report in results/. make test-e2e runs the same and checks the report.
 	@rig/run.sh citrineos-v2.1.0
 
-rig-engine: ## Run the rig stories against the engine (gateway, core, reference CSMS) and store the report in results/.
+rig-engine: ## Run the rig stories against the engine (gateway, core, tcsms) and store the report in results/.
 	@rig/run.sh engine
 
 rig-up: ## Start the RIG_TARGET target (default citrineos-v2.1.0) and leave it running.

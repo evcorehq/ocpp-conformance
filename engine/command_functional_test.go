@@ -81,8 +81,8 @@ func newCommandTarget(
 		CommandDone: func(station, action string, err error) {
 			done <- outcome{station: station, action: action, err: err}
 		},
-		ReferenceCSMSURL: srv.URL,
-		CommandWait:      shortWait,
+		TCSMSURL:    srv.URL,
+		CommandWait: shortWait,
 	})
 	if err != nil {
 		t.Fatal(err)

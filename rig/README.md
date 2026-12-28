@@ -8,7 +8,7 @@ OCPP-J wire, and stores the run report in `results/<target>/`.
 | Target | Folder | State |
 | --- | --- | --- |
 | CitrineOS v2.1.0 | [citrineos-v2.1.0/](citrineos-v2.1.0/) | Runs |
-| The engine: gateway, core, reference CSMS and PostgreSQL 19 | [engine/](engine/) | Runs |
+| The engine: gateway, core, tcsms, PostgreSQL 19 and Valkey | [engine/](engine/) | Runs |
 
 Each target has one compose file. The CitrineOS images are the ones that
 [evcorehq/CitrineOS-Server](https://github.com/evcorehq/CitrineOS-Server)

@@ -82,7 +82,7 @@ func TestRunBadSettings(t *testing.T) {
 
 	logger := slog.New(slog.DiscardHandler)
 	bad := []map[string]string{
-		{"REFERENCE_CSMS_URL": "reference-csms:8081"},
+		{"TCSMS_URL": "tcsms:8081"},
 		{"CONTROL_LISTEN_ADDRESS": "127.0.0.1:-1"},
 	}
 

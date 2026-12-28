@@ -5,44 +5,42 @@ import "github.com/evcorehq/ocpp-conformance/engine"
 ```
 
 Package engine is the [control.Target] for the evcore OCPP engine: the core
-(github.com/evcorehq/ocpp) with the reference CSMS
-(github.com/evcorehq/reference-csms) as its CSMS.
+(github.com/evcorehq/ocpp) with tcsms (github.com/evcorehq/tcsms) as its CSMS.
 
 The engine carries no code that exists only for tests. Every operation goes
 through a public API:
 
-- Provision an id token: the token API of the reference CSMS, PUT /tokens/{id}
-  with the authorization status, the group, which is the parentIdTag, and the
-  account of the driver (OCPP 2.1). The reference CSMS answers the engine's
-  Decider calls from that table. The token API stores no expiry date, so a
-  request that sets expiryDate gets [control.ErrNotSupported].
-- Send a command: the operator commands of the reference CSMS, POST
+- Provision an id token: the token API of tcsms, PUT /tokens/{id} with the
+  authorization status, the group, which is the parentIdTag, and the account of
+  the driver (OCPP 2.1). tcsms answers the engine's Decider calls from that
+  table. The token API stores no expiry date, so a request that sets expiryDate
+  gets [control.ErrNotSupported].
+- Send a command: the operator commands of tcsms, POST
   /stations/{id}/commands/{action} with the request payload, which it passes to
   the Command API of the station's version. It answers only with the station's
   answer, so [Target.SendCommand] waits a short time for an early refusal and
   otherwise lets the request finish in the background. An unknown action is
   [control.ErrNotSupported]; an unknown station is [control.ErrUnknownStation];
-  an unknown route, which means a wrong URL or an older reference CSMS, is
+  an unknown route, which means a wrong URL or an older tcsms, is
   [control.ErrCSMSUnavailable]; and "engine failed", where the CALL may never
   have gone out, is [control.ErrCSMSRefused].
 - Register a station: the Administration API of the engine. A station that
   exists gets the new security profile and password.
-- Set the BootNotification answer: the reference CSMS, PUT
-  /stations/{id}/boot-notification with the status and the interval.
-- Limit a transaction and provide charging profiles (OCPP 2.1): the reference
-  CSMS, PUT /stations/{id}/transaction-limit and PUT
-  /stations/{id}/charging-profiles.
-- Pay at a terminal (OCPP 2.1): the reference CSMS, POST
-  /stations/{id}/payments, which answers after the station as a command does.
-- Scan a QR code (OCPP 2.1): the payment page of the reference CSMS. The Target
-  makes the address as a station does, with the one-time password of
+- Set the BootNotification answer: tcsms, PUT /stations/{id}/boot-notification
+  with the status and the interval.
+- Limit a transaction and provide charging profiles (OCPP 2.1): tcsms , PUT
+  /stations/{id}/transaction-limit and PUT /stations/{id}/charging-profiles.
+- Pay at a terminal (OCPP 2.1): tcsms, POST /stations/{id}/payments, which
+  answers after the station as a command does.
+- Scan a QR code (OCPP 2.1): the payment page of tcsms. The Target makes the
+  address as a station does, with the one-time password of
   [Config].WebPaymentSecret, and pushes the button of the page.
 
 ## Example
 
-Serve the control contract for the engine and its reference CSMS. A program
-passes the Target to control.Run. Without WebPaymentSecret it cannot scan a QR
-code, so the contract answers 501 there.
+Serve the control contract for the engine and tcsms. A program passes the Target
+to control.Run. Without WebPaymentSecret it cannot scan a QR code, so the
+contract answers 501 there.
 
 ```go
 package main
@@ -65,7 +63,7 @@ import (
 // timeout bounds each request to the API of the CSMS.
 const timeout = time.Minute
 
-// Serve the control contract for the engine and its reference CSMS. A program
+// Serve the control contract for the engine and tcsms. A program
 // passes the Target to control.Run. Without WebPaymentSecret it cannot scan a
 // QR code, so the contract answers 501 there.
 func main() {
@@ -86,7 +84,7 @@ func main() {
         HTTPClient:       client,
         CommandDone:      nil,
         Administration:   admin.NewAdministrationServiceClient(conn),
-        ReferenceCSMSURL: "http://localhost:8081",
+        TCSMSURL:         "http://localhost:8081",
         WebPaymentSecret: "",
         CommandWait:      engine.DefaultCommandWait,
     })
@@ -126,8 +124,8 @@ Output:
 | `HTTPClient` | `*http.Client` | HTTPClient sends the requests. Its Timeout bounds a command too. nil means [http.DefaultClient]. |
 | `CommandDone` | `func(stationID, action string, err error)` | CommandDone, when not nil, gets the outcome of each command whose request outlived SendCommand (see [Target.SendCommand]). |
 | `Administration` | `admin.AdministrationServiceClient` | Administration is the client of the engine's Administration API, which registers the stations. Required. |
-| `ReferenceCSMSURL` | `string` | ReferenceCSMSURL is the base URL of the HTTP API of the reference CSMS (token API and operator commands), for example <http://reference-csms:8081>. |
-| `WebPaymentSecret` | `string` | WebPaymentSecret is the shared secret of the QR codes: the OCPP_WEB_PAYMENT_SECRET of the reference CSMS. When it is empty, ScanQRCode returns [control.ErrNotSupported]. |
+| `TCSMSURL` | `string` | TCSMSURL is the base URL of the HTTP API of tcsms (token API and operator commands), for example <http://tcsms:8081>. |
+| `WebPaymentSecret` | `string` | WebPaymentSecret is the shared secret of the QR codes: the OCPP_WEB_PAYMENT_SECRET of tcsms. When it is empty, ScanQRCode returns [control.ErrNotSupported]. |
 | `CommandWait` | `time.Duration` | CommandWait is how long SendCommand waits for an early answer. 0 means [DefaultCommandWait]. |
 
 ## Reference

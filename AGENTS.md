@@ -89,7 +89,7 @@ adds `make test-e2e` and the rig targets.
 | `make lint-readmes` | Check that those READMEs are up to date |
 | `make format` | Format the code |
 | `make rig-citrineos` | The rig stories against CitrineOS v2.1.0, without the report check of `make test-e2e` |
-| `make rig-engine` | The rig stories against the engine (gateway, core, reference CSMS, PostgreSQL 19), without the report check |
+| `make rig-engine` | The rig stories against the engine (gateway, core, tcsms, PostgreSQL 19), without the report check |
 | `make rig-up`, `make rig-down` | Start the `RIG_TARGET` target (default `citrineos-v2.1.0`, or `engine`) and leave it running; stop it and remove its data |
 | `make api-diff` | Exported API changes compared with `origin/main` |
 | `make release-check` | Exported API changes since the latest release, and the suggested next version |

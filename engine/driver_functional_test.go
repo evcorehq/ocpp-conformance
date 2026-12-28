@@ -79,7 +79,7 @@ func newDriverTarget(
 	target, err := engine.New(engine.Config{
 		Administration:   newAdministration(nil),
 		HTTPClient:       srv.Client(),
-		ReferenceCSMSURL: srv.URL,
+		TCSMSURL:         srv.URL,
 		WebPaymentSecret: secret,
 		CommandDone:      nil,
 		CommandWait:      engine.DefaultCommandWait,
@@ -247,7 +247,7 @@ func TestScanQRCodeUnavailable(t *testing.T) {
 
 	target, err := engine.New(engine.Config{
 		Administration: newAdministration(nil), HTTPClient: nil,
-		CommandDone: nil, ReferenceCSMSURL: srv.URL,
+		CommandDone: nil, TCSMSURL: srv.URL,
 		WebPaymentSecret: paymentSecret, CommandWait: engine.DefaultCommandWait,
 	})
 	if err != nil {

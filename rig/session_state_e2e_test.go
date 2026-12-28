@@ -54,7 +54,7 @@ type transactions struct {
 }
 
 // TestEngineKeepsSessionState checks that the core keeps no state of its
-// own: after a full session with the reference CSMS, a core that starts
+// own: after a full session with tcsms, a core that starts
 // anew reads the Charge Point and its stopped transactions from PostgreSQL.
 // It does not run in parallel: t.Setenv forbids it, and the rig targets
 // listen on the same host ports.

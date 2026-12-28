@@ -8,7 +8,7 @@
 # Usage: rig/make-certificates.sh <directory>
 #
 #   ca.pem       the root certificate, for the stations and the CSMS
-#   ca.key       its private key, for the reference CSMS: it signs the new
+#   ca.key       its private key, for tcsms: it signs the new
 #                certificate when a station renews its certificate
 #   server.pem   both server certificates, for the CSMS
 #   server.key   the private keys of both, for the CSMS

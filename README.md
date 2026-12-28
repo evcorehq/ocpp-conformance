@@ -47,7 +47,7 @@ package behind both, come from
 | [pics-ocpp-2.1.md](pics-ocpp-2.1.md) | The draft PICS for OCPP 2.1, with all six profiles |
 | [discrepancies.md](discrepancies.md) | The discrepancy log, and the rule that tells a simple discrepancy from a complex one |
 | [rig/](rig/README.md) | The rig: one compose file per target, and the script that runs Octane stories against a target |
-| [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of the reference CSMS |
+| [engine/](engine/doc.go) | The engine target of the control contract, through the public APIs of the engine and of tcsms |
 | [cmd/engine-adapter/](cmd/engine-adapter/main.go) | The control adapter program for the engine; the rig runs it next to the engine |
 | [citrineosv1/](citrineosv1/doc.go) | The control target for CitrineOS v1.5.1, the version with an official certificate. It writes to the test database of the rig |
 | [cmd/citrineos-v1-adapter/](cmd/citrineos-v1-adapter/main.go) | The control adapter program for that version |
