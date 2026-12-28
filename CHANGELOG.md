@@ -21,6 +21,11 @@ The first release. The API can change in any version before v1.0.0.
 
 ### BREAKING CHANGES
 
+- The exported functions of `engine` and `citrineosv1` take the types of
+  `github.com/evcorehq/octaneadapters`, the new name of
+  `github.com/evcorehq/octane-adapters`. Change your imports too. The rig builds
+  the gateway from `evcorehq/ocppgateway`, the new name of
+  `evcorehq/ocpp-gateway`.
 - The package `peers` and the program `cmd/peers` moved to
   [octane-adapters](https://github.com/evcorehq/octane-adapters) as `lab` and
   `cmd/lab`.
@@ -312,10 +317,6 @@ The first release. The API can change in any version before v1.0.0.
 - CI runs the short checks in one job. The Weekly workflow runs on Sundays and on
   `release/` branches, not on each merge to `main`. The Dependency Review
   workflow is removed; `govulncheck` still checks each pull request.
-- The control contract, the CitrineOS adapter and the lab come from the module
-  `github.com/evcorehq/octaneadapters`, the new name of
-  `github.com/evcorehq/octane-adapters`. The rig builds the gateway from
-  `evcorehq/ocppgateway`, the new name of `evcorehq/ocpp-gateway`.
 - `rig/octane.yml` drops `transactionId`: no story at the pinned Octane
   commit declares it.
 - Add bats tests of the release scripts (`scripts/*.bats`, from the shared
