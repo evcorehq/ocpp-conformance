@@ -11,17 +11,19 @@
 //     answers the engine's Decider calls from that table. The
 //     token API stores no expiry date, so a request that sets expiryDate
 //     gets [control.ErrNotSupported].
-//   - Send a command: the operator commands of tcsms,
-//     POST /stations/{id}/commands/{action} with the request payload,
-//     which it passes to the Command API of the station's version. It
-//     answers only with the station's answer, so [Target.SendCommand]
-//     waits a short time for an early refusal and otherwise lets the
-//     request finish in the background. An unknown action is
-//     [control.ErrNotSupported]; an unknown station is
-//     [control.ErrUnknownStation]; an unknown route, which means a wrong URL
-//     or an older tcsms, is [control.ErrCSMSUnavailable]; and
-//     "engine failed", where the CALL may never have gone out, is
-//     [control.ErrCSMSRefused].
+//   - Send a command: the operator commands of tcsms, POST
+//     /stations/{id}/commands/{action} with the request payload of OCPP 2.1,
+//     for a station of every version. The Target changes a request of OCPP 1.6
+//     to that form, and the engine puts it back in the words of OCPP 1.6. An
+//     ExtendedTriggerMessage for a message that TriggerMessage can ask for is
+//     [control.ErrNotSupported], because the engine sends TriggerMessage then.
+//     tcsms answers only with the station's answer, so [Target.SendCommand]
+//     waits a short time for an early refusal and otherwise lets the request
+//     finish in the background. An unknown action is
+//     [control.ErrNotSupported]; a station that is not connected is
+//     [control.ErrCSMSRefused]; an unknown route, which means a wrong URL or
+//     an older tcsms, is [control.ErrCSMSUnavailable]; and "engine failed",
+//     where the CALL may never have gone out, is [control.ErrCSMSRefused].
 //   - Register a station: the Administration API of the engine. A station
 //     that exists gets the new security profile and password.
 //   - Set the BootNotification answer: tcsms,

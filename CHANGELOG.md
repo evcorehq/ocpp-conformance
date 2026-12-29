@@ -13,6 +13,11 @@ with the section names of Conventional Changelog. The project follows
 - `tcsms` replaces `reference-csms`, which is archived. In package `engine`,
   `Config.TCSMSURL` replaces `Config.ReferenceCSMSURL`. The program
   `engine-adapter` reads `TCSMS_URL`, and the rig reads `RIG_TCSMS_REF`.
+- `engine.Target.SendCommand` needs a tcsms with the shared Command API. It
+  changes a request of OCPP 1.6 to the form of OCPP 2.1, which tcsms takes for a
+  station of every version. The engine puts it back in the words of OCPP 1.6. A
+  station that the engine does not know is `control.ErrCSMSRefused`, as one that
+  is not connected.
 
 ### Features
 

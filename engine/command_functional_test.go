@@ -198,9 +198,9 @@ func TestSendCommandEarlyErrors(t *testing.T) {
 			status: http.StatusNotFound,
 		},
 		{
-			want:   control.ErrUnknownStation,
-			body:   `{"error":"no such station"}`,
-			status: http.StatusNotFound,
+			want:   control.ErrCSMSRefused,
+			body:   `{"error":"OCPP 1.6 has no SetVariables"}`,
+			status: http.StatusConflict,
 		},
 		{
 			want:   control.ErrCSMSUnavailable,

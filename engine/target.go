@@ -131,8 +131,9 @@ func (t *Target) SetBootNotification(
 }
 
 // SendCommand asks tcsms to send the action to the station:
-// POST /stations/{id}/commands/{action} with the request payload, which
-// tcsms passes to the Command API of the station's version.
+// POST /stations/{id}/commands/{action} with the request in the form of OCPP
+// 2.1, which tcsms takes for a station of every version. A request of OCPP 1.6
+// changes to that form first, and the engine changes it back.
 //
 // tcsms answers only once the station has answered the
 // CALL, but in a story the station answers only after the control call
@@ -146,15 +147,20 @@ func (t *Target) SendCommand(
 	stationID, action string,
 	payload json.RawMessage,
 ) error {
+	name, body, err := shared(action, payload)
+	if err != nil {
+		return err
+	}
+
 	endpoint := t.base + "/stations/" + url.PathEscape(stationID) +
-		"/commands/" + url.PathEscape(action)
+		"/commands/" + url.PathEscape(name)
 
 	return t.inBackground(
 		ctx,
 		stationID,
 		action,
 		func(ctx context.Context) error {
-			return t.send(ctx, http.MethodPost, endpoint, payload, commandError)
+			return t.send(ctx, http.MethodPost, endpoint, body, commandError)
 		},
 	)
 }
@@ -164,8 +170,6 @@ func (t *Target) SendCommand(
 const (
 	// csmsNoAction is the 404 for an action the API does not know.
 	csmsNoAction = "no such action"
-	// csmsNoStation is the 404 for a station that the engine does not know.
-	csmsNoStation = "no such station"
 	// csmsEngineFailed is the 502 for an engine error other than the
 	// station's CALLERROR; the CALL may never have been sent.
 	csmsEngineFailed = "engine failed"
@@ -188,8 +192,6 @@ func commandError(status int, answer []byte) error {
 	case status == http.StatusNotFound && reason == csmsNoAction:
 		return fmt.Errorf("%w: tcsms cannot send this action: %s",
 			control.ErrNotSupported, answer)
-	case status == http.StatusNotFound && reason == csmsNoStation:
-		return fmt.Errorf("%w: %s", control.ErrUnknownStation, answer)
 	case status == http.StatusNotFound:
 		return fmt.Errorf("%w: tcsms has no command API here: %s",
 			control.ErrCSMSUnavailable, answer)
