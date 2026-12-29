@@ -14,7 +14,9 @@
 //   - Send a command: the operator commands of tcsms, POST
 //     /stations/{id}/commands/{action} with the request payload of OCPP 2.1,
 //     for a station of every version. The Target changes a request of OCPP 1.6
-//     to that form, and the engine puts it back in the words of OCPP 1.6. An
+//     to that form, and the engine puts it back in the words of OCPP 1.6. A
+//     command that only OCPP 1.6 has, for example GetConfiguration, keeps the
+//     payload of OCPP 1.6. An
 //     ExtendedTriggerMessage for a message that TriggerMessage can ask for is
 //     [control.ErrNotSupported], because the engine sends TriggerMessage then.
 //     tcsms answers only with the station's answer, so [Target.SendCommand]

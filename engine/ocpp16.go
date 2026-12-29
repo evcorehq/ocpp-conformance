@@ -156,6 +156,11 @@ func shared(
 // decode returns the JSON object in payload, with its numbers as they are
 // written.
 func decode(payload json.RawMessage) (object, bool) {
+	// The decoder reads only the first value and ignores what follows it.
+	if !json.Valid(payload) {
+		return nil, false
+	}
+
 	var request object
 
 	decoder := json.NewDecoder(bytes.NewReader(payload))
