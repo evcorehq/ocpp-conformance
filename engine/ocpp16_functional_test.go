@@ -182,7 +182,8 @@ func commands16() []commandCase {
 }
 
 // unchanged are requests that go to tcsms as they are: the ones of OCPP 2.x,
-// and the ones that both versions write in the same way.
+// the ones that both versions write in the same way, and text that is not one
+// JSON object, which tcsms refuses.
 func unchanged() map[string][]string {
 	return map[string][]string{
 		"ClearCache": {noFields},
@@ -209,6 +210,10 @@ func unchanged() map[string][]string {
 			noFields, `{"chargingProfileCriteria":{"evseId":1}}`,
 		},
 		actionTrigger: {`{"requestedMessage":"Heartbeat"}`},
+		"RemoteStopTransaction": {
+			`{"transactionId":4182}garbage`,
+			`{"transactionId":4182}{"transactionId":4183}`,
+		},
 		actionUpdate: {
 			`{"requestId":3,"firmware":{"location":"ftp://f"}}`,
 		},
