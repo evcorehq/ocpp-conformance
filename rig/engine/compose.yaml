@@ -81,7 +81,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-a6ede415c5a6edb9603d04f3afcdca3f31ea2ee5}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-d2d6aa3758cc3ba76100fb9bdcbe49e8e8ac3ed4}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_QUEUE_URL: *queue-url
@@ -142,7 +142,7 @@ services:
   # The CSMS: the token table and the Decider the core asks.
   tcsms:
     build:
-      context: "https://github.com/evcorehq/tcsms.git#${RIG_TCSMS_REF:-0a9cac652ab60c70ac2c1f2ea2df69b49d4f33f6}"
+      context: "https://github.com/evcorehq/tcsms.git#${RIG_TCSMS_REF:-034f4bb58caa7f97f535b14cdb4b2fa38b464e12}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_OPERATOR_API_LISTEN_ADDRESS: ":8081"
