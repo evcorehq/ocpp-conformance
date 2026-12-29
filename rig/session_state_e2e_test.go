@@ -22,7 +22,7 @@ const (
 		"scenarios/v16/transaction_stop_accepted.story"
 	// stationData is the REST path of the Data API for the station of the
 	// stories, on the core of the engine target.
-	stationData = "http://localhost:8080/v1/stations/CP01/ocpp16"
+	stationData = "http://localhost:8080/v1/stations/CP01"
 	// apiToken is the token of the core's API in rig/engine/compose.yaml.
 	apiToken = "rig-api-token-for-tests-only-0001" //nolint:gosec // test only
 	// coreStart bounds the wait for a core that starts.
@@ -37,19 +37,21 @@ var errStatus = errors.New("unexpected status")
 // chargePoint is the part of the Data API answer for a Charge Point that
 // the test reads.
 type chargePoint struct {
-	ChargePoint struct {
+	OCPP16 struct {
 		RegistrationStatus string            `json:"registrationStatus"`
 		BootNotification   json.RawMessage   `json:"bootNotification"`
 		Connectors         []json.RawMessage `json:"connectors"`
-	} `json:"chargePoint"`
+	} `json:"ocpp16"`
 }
 
 // transactions is the part of the Data API answer for the transactions of
 // a Charge Point that the test reads.
 type transactions struct {
 	Transactions []struct {
-		TransactionID   int             `json:"transactionId"`
-		StopTransaction json.RawMessage `json:"stopTransaction"`
+		OCPP16 struct {
+			TransactionID   int             `json:"transactionId"`
+			StopTransaction json.RawMessage `json:"stopTransaction"`
+		} `json:"ocpp16"`
 	} `json:"transactions"`
 }
 
@@ -74,10 +76,10 @@ func TestEngineKeepsSessionState(t *testing.T) {
 
 	var station chargePoint
 
-	readData(t, stationData, &station)
+	readData(t, stationData+"/state", &station)
 
-	got := station.ChargePoint
-	if got.RegistrationStatus != "REGISTRATION_STATUS_ACCEPTED" ||
+	got := station.OCPP16
+	if got.RegistrationStatus != "Accepted" ||
 		got.BootNotification == nil || len(got.Connectors) == 0 {
 		t.Errorf("Charge Point = %+v, want it booted, with connectors", got)
 	}
@@ -91,8 +93,11 @@ func TestEngineKeepsSessionState(t *testing.T) {
 	}
 
 	for _, one := range saved.Transactions {
-		if string(one.StopTransaction) == "null" {
-			t.Errorf("transaction %d is not stopped", one.TransactionID)
+		stop := one.OCPP16.StopTransaction
+		if len(stop) == 0 || string(stop) == "null" {
+			t.Errorf(
+				"transaction %d is not stopped", one.OCPP16.TransactionID,
+			)
 		}
 	}
 }
