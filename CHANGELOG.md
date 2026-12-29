@@ -21,8 +21,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
-- The engine target of the rig runs ocpp v0.4.0 and ocppgateway v0.2.0, with a
-  Valkey server as the queue between them.
+- The engine target of the rig runs the ocpp and the tcsms with the shared API,
+  and ocppgateway v0.2.0, with a Valkey server as the queue between them.
 
 ### Build System
 
