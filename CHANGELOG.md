@@ -32,6 +32,8 @@ with the section names of Conventional Changelog. The project follows
 - `make test-fuzz` fails when a package does not compile. Before, it left out the
   fuzz targets of that package and passed.
 - CI also shows the compile errors of `go vet` at their line in the pull request.
+- `rig/octane.commit` and the results name the new commit ids of Octane, whose
+  history was rewritten. The Octane code is the same.
 
 ## [v0.1.0] - 2026-12-28
 
@@ -231,7 +233,7 @@ The first release. The API can change in any version before v1.0.0.
   no longer partial. The new status "no endpoint" marks a case that
   CitrineOS v2.1.0 cannot run.
 - The engine target pins the gateway at 679b125, the core at 160f377, the
-  reference CSMS at 1697d94 and Octane at 246626e. `rig-citrineos.yml`
+  reference CSMS at 1697d94 and Octane at da0e07c. `rig-citrineos.yml`
   takes the input `stories`.
 - `results/citrineos-v2.1.0`: run 18f35d6e808fbf66 (local, with wire
   traces) of the engine run's 36 stories at the pinned Octane commit. 33
@@ -247,7 +249,7 @@ The first release. The API can change in any version before v1.0.0.
   and an empty GetConfiguration `key` list. The Engine column of
   `certification.md` is set.
 - `rig-engine.yml` takes the inputs `stories` and `tests`. `rig/octane.commit`
-  moves to dcbc78b, where each story result carries its wire trace.
+  moves to 60c7625, where each story result carries its wire trace.
 - `discrepancies.md`: D-002 (CitrineOS v2.1.0 answers every 1.6 schema
   fault with FormationViolation) and D-003 (it answers HTTP 401 to a
   station that reconnects at once), both simple.
