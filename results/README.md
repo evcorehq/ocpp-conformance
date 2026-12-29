@@ -10,7 +10,7 @@ a grade from A to E. ADR 0034 in Octane has the formula. The score is no
 certification.
 
 These are the scores of 27 December 2026, with formula version 1 and Octane
-35d65a1. Each comes from three runs. A story passes only when it passed in all
+fd4c489. Each comes from three runs. A story passes only when it passed in all
 three.
 
 | Target | OCPP version | Score | Grade | Could reach | Range |

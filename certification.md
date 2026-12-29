@@ -191,7 +191,7 @@ The engine results come from run
 - Run `18f35d6e808fbf66`
   ([results/citrineos-v2.1.0/18f35d6e808fbf66/](results/citrineos-v2.1.0/18f35d6e808fbf66/))
   ran the 36 stories of the engine run `18f35d75fc4cf83f` at the pinned
-  Octane commit dcbc78b, with wire traces. 33 passed.
+  Octane commit 60c7625, with wire traces. 33 passed.
   `datatransfer_vendor_unknown` failed (D-001),
   `connector_reservation_faulted` failed (no operator step, see TC_051) and
   `connector_cancelreservation_accepted` was skipped. Every other story of
@@ -200,27 +200,27 @@ The engine results come from run
 - Run `18f4564aa0d18996`
   ([results/citrineos-v2.1.0/18f4564aa0d18996/](results/citrineos-v2.1.0/18f4564aa0d18996/))
   ran the 62 stories of the engine run `18f455dd03461d84` at Octane commit
-  246626e: 47 passed, 5 failed (D-001 and four local list stories, which
+  da0e07c: 47 passed, 5 failed (D-001 and four local list stories, which
   CitrineOS refused to send because of the values they used) and 10 were
   skipped (reservations).
 - Run `18f45a6f991901e6`
   ([results/citrineos-v2.1.0/18f45a6f991901e6/](results/citrineos-v2.1.0/18f45a6f991901e6/))
-  ran all 74 stories at Octane commit f92edfd, also with security profiles
+  ran all 74 stories at Octane commit edcab15, also with security profiles
   1 and 2: 53 passed, 6 failed (D-001 and D-004 to D-007) and 15 were
   skipped (no endpoint). The local list stories pass now.
 - Run `18f4776554cd8280`
   ([results/citrineos-v2.1.0/18f4776554cd8280/](results/citrineos-v2.1.0/18f4776554cd8280/))
-  ran all 79 stories at Octane commit 21b2004: the five Smart Charging
+  ran all 79 stories at Octane commit ecd3371: the five Smart Charging
   stories pass, and the other 74 have the same status as in run
   `18f45a6f991901e6`.
 - Run `18f4789e9f95be02`
   ([results/citrineos-v2.1.0/18f4789e9f95be02/](results/citrineos-v2.1.0/18f4789e9f95be02/))
   ran the same 79 stories and `station_clientcertificate_accepted` at Octane
-  commit 0e36ef0: the new story fails (D-005), and the other 79 have the
+  commit 17af668: the new story fails (D-005), and the other 79 have the
   same status as in run `18f4776554cd8280`.
 - Run `18f4793b537596dd`
   ([results/citrineos-v2.1.0/18f4793b537596dd/](results/citrineos-v2.1.0/18f4793b537596dd/))
-  ran all 82 stories at Octane commit aea864d: the two renewal stories are
+  ran all 82 stories at Octane commit 9cd1dae: the two renewal stories are
   skipped (no endpoint), and the other 80 have the same status as in run
   `18f4789e9f95be02`.
 - TC_019_1: CitrineOS sends GetConfiguration with `"key": []`, the engine
