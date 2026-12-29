@@ -62,7 +62,7 @@ func (t *Target) RegisterStation(
 
 	_, err = t.admin.SetSecurityProfile(ctx, &admin.SetSecurityProfileRequest{
 		StationId:       stationID,
-		SecurityProfile: profile,
+		SecurityProfile: &profile,
 	})
 
 	return administrationError("set security profile", err)
