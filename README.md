@@ -52,6 +52,7 @@ package behind both, come from
 | [citrineosv1/](citrineosv1/doc.go) | The control target for CitrineOS v1.5.1, the version with an official certificate. It writes to the test database of the rig |
 | [cmd/citrineos-v1-adapter/](cmd/citrineos-v1-adapter/main.go) | The control adapter program for that version |
 | [cmd/latency/](cmd/latency/main.go) | A proxy that gives stations the latency of a mobile network; the rig runs it before CitrineOS v1.5.1 |
+| [strict/](docs/strict.md) | The strictness suite: one Go test for each rule of the spec, against the real core and gateway. The maintainer signs the stable ones |
 | [results/](results/) | Recorded Octane run reports, one folder per target |
 
 The engine passes every OCPP 1.6 certification case of a Central System
@@ -108,10 +109,11 @@ modules:
 
 | Module | Why |
 | --- | --- |
+| [github.com/coder/websocket](https://pkg.go.dev/github.com/coder/websocket) | The websocket of the station in the strictness suite. The gateway of the engine uses it too |
 | [github.com/evcorehq/octaneadapters](https://pkg.go.dev/github.com/evcorehq/octaneadapters) | The package that serves the control contract, the adapter of CitrineOS and the lab that the rig builds |
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract uses them |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
-| [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API |
+| [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API, and the server of the CSMS in the strictness suite |
 
 ## Documentation
 

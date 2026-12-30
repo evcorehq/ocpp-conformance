@@ -82,6 +82,7 @@ adds `make test-e2e` and the rig targets.
 | `make test-bench` | Benchmarks, saved to `reports/bench.txt` |
 | `make test-scripts` | The bats tests of the shell scripts (`scripts/*.bats`). Needs bats 1.13.0 |
 | `make test-e2e` | The end-to-end tests (`*_e2e_test.go`, `-tags=e2e`): Octane stories against each rig target, in Docker. `E2E_RUN` picks one test |
+| `make test-strict` | The strictness suite: single rules of the spec against the real core and gateway, in Docker ([docs/strict.md](docs/strict.md)). `MODULE_DIR` adds a changed library |
 | `make lint` | golangci-lint, go vet (also with `GOARCH=386`) and the test-levels check. It fails on any finding |
 | `make lint-levels` | The test-levels check alone (docs/testing.md section 4) |
 | `make lint-md` | markdownlint on every Markdown file. It fails on any finding |
@@ -96,6 +97,10 @@ adds `make test-e2e` and the rig targets.
 
 ## Rules
 
+- **Stable rules are locked.** Never edit, skip, rename or delete a file that
+  `strict/stable.lock` names, and never change the lock. When a stable rule
+  fails, correct the engine. If the rule looks wrong, stop and show the
+  maintainer the text of the spec ([docs/strict.md](docs/strict.md)).
 - **Tests follow [docs/testing.md](docs/testing.md).** Each test file has
   one level, set by its name and build constraint; a change adds the tests
   its section 3 asks for.

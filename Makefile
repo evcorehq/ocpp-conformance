@@ -98,6 +98,27 @@ test-e2e: ## End-to-end tests only (*_e2e_test.go, -tags=e2e): Octane stories ag
 	@echo -e "\n--- \033[1;32mEnd-to-end tests\033[0m ---"
 	@go test -mod=readonly -count=1 -tags=e2e -timeout $(E2E_TIMEOUT) -run '$(E2E_RUN)' -v ./rig/...
 
+# The folders of ocpp, ocppgateway and ocpp.md for make test-strict, and a
+# changed module to test with them, for example MODULE_DIR=../ocpp201.
+OCPP_DIR ?= ../ocpp
+GATEWAY_DIR ?= ../ocppgateway
+SPEC_DIR ?= ../ocpp.md
+MODULE_DIR ?=
+
+test-strict: ## The strictness suite against ocpp and ocppgateway in the folders next to this one. MODULE_DIR adds a changed library. Needs Docker.
+	@mkdir -p bin/strict
+	@scripts/strict-engine.sh bin/strict $(OCPP_DIR) $(GATEWAY_DIR) $(MODULE_DIR)
+	@STRICT_CORE=$(CURDIR)/bin/strict/core STRICT_GATEWAY=$(CURDIR)/bin/strict/gateway \
+		STRICT_SPEC=$(abspath $(SPEC_DIR)) $(MAKE) --no-print-directory strict-rules
+
+# go test writes JSON, so that strict.sh can see a rule that did not run.
+strict-rules:
+	@echo -e "\n--- \033[1;32mStrictness\033[0m ---"
+	@mkdir -p reports
+	@go test -mod=readonly -count=1 -tags=e2e -json ./strict > reports/strict.json; status=$$?; \
+	jq -rj 'select(.Action == "output") | .Output | select(test("^(=== |\\s*--- PASS)|fails on a wrong CSMS") | not)' reports/strict.json; \
+	scripts/strict.sh report reports/strict.json || exit 1; exit $$status
+
 test-scripts: ## Run the bats tests of the shell scripts (scripts/*.bats). Needs bats.
 	@echo -e "\n--- \033[1;32mScript tests\033[0m ---"
 	@bats scripts
@@ -132,7 +153,7 @@ lint: ## Run golangci-lint (it includes staticcheck), go vet and the test-levels
 	status=$$?; cat reports/golangci-lint.txt; exit $$status
 	@go vet ./...
 	@GOOS=linux GOARCH=386 go vet ./...
-	@go vet -tags=e2e ./rig/...
+	@go vet -tags=e2e ./rig/... ./strict
 	@$(TESTLEVELS) .
 
 lint-levels: ## Check that each test file belongs to one test level (docs/testing.md section 4).
@@ -178,4 +199,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts test-e2e api-diff release-check lint lint-levels lint-readmes lint-md format readmes pkgsite rig-citrineos rig-engine rig-up rig-down
+.PHONY: help build test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts test-e2e test-strict strict-rules api-diff release-check lint lint-levels lint-readmes lint-md format readmes pkgsite rig-citrineos rig-engine rig-up rig-down

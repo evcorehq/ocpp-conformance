@@ -246,6 +246,10 @@ CI runs the same commands. Run `make check` before pushing.
   folder has the `e2e` build tag. CI runs each target in its own
   workflow: `rig-citrineos.yml` and `rig-engine.yml`. `make rig-citrineos`
   and `make rig-engine` run the same script without the report check.
+- Strictness suite: `strict/`, run by `make test-strict` and by `strict.yml`. It
+  checks single rules of the spec against the real core and gateway. A file in
+  `strict/stable.lock` changes only with the signature of the maintainer
+  ([strict.md](strict.md)).
 - Fuzz targets: none yet. Owed: the control contract decodes API input
   (`control` request bodies); the change that next touches that decoding
   adds its fuzz target.

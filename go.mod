@@ -3,6 +3,7 @@ module github.com/evcorehq/ocpp-conformance
 go 1.26.0
 
 require (
+	github.com/coder/websocket v1.8.17
 	github.com/evcorehq/ocpp16types v1.2.0
 	github.com/evcorehq/ocppapi v0.10.0
 	github.com/evcorehq/octaneadapters v0.4.0

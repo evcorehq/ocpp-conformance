@@ -21,6 +21,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The strictness suite in `strict/` proves 52 rules of OCPP 1.6, 2.0.1 and 2.1
+  against the real core and gateway. The maintainer locks a file of rules with a
+  signature. The workflow `strict.yml` runs the suite for every repository of the
+  engine. `docs/strict.md` and ADR 0001 explain it.
 - The engine target of the rig runs ocpp v0.10.0, the tcsms with the shared API,
   and ocppgateway v0.3.0, with a Valkey server as the queue between them.
 
