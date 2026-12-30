@@ -34,6 +34,8 @@ with the section names of Conventional Changelog. The project follows
 - CI also shows the compile errors of `go vet` at their line in the pull request.
 - `rig/octane.commit` and the results name the new commit ids of Octane, whose
   history was rewritten. The Octane code is the same.
+- CI shows the last diagnostic of a tool also when its output has no line break
+  at the end.
 
 ## [v0.1.0] - 2026-12-28
 
