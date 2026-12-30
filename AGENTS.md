@@ -98,8 +98,9 @@ adds `make test-e2e` and the rig targets.
 ## Rules
 
 - **Stable rules are locked.** Never edit, skip, rename or delete a file that
-  `strict/stable.lock` names, and never change the lock. When a stable rule
-  fails, correct the engine. If the rule looks wrong, stop and show the
+  `strict/stable.lock` names, never change the lock, and never run
+  `scripts/strict.sh sign` or `remove`. When a stable rule fails, correct the
+  engine. If the rule looks wrong, stop and show the
   maintainer the text of the spec ([docs/strict.md](docs/strict.md)).
 - **Tests follow [docs/testing.md](docs/testing.md).** Each test file has
   one level, set by its name and build constraint; a change adds the tests

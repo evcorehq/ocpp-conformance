@@ -22,6 +22,9 @@ const (
 	apiToken = "strict-api-token-for-tests-only-0001" //nolint:gosec // test only
 	// startTime bounds the start of a container or a program.
 	startTime = time.Minute
+	// apiTime bounds one request to the API. A command waits for the
+	// commands before it, and for a station that does not answer.
+	apiTime   = 2 * time.Minute
 	pollEvery = 100 * time.Millisecond
 	dialTime  = time.Second
 )
@@ -217,6 +220,9 @@ func freeAddress() string {
 
 // api sends one request to the API of the core.
 func api(ctx context.Context, path, body string) error {
+	ctx, cancel := context.WithTimeout(ctx, apiTime)
+	defer cancel()
+
 	request, err := http.NewRequestWithContext(
 		ctx, http.MethodPost, "http://"+apiAddress+path,
 		strings.NewReader(body),

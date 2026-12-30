@@ -111,13 +111,9 @@ test-strict: ## The strictness suite against ocpp and ocppgateway in the folders
 	@STRICT_CORE=$(CURDIR)/bin/strict/core STRICT_GATEWAY=$(CURDIR)/bin/strict/gateway \
 		STRICT_SPEC=$(abspath $(SPEC_DIR)) $(MAKE) --no-print-directory strict-rules
 
-# go test writes JSON, so that strict.sh can see a rule that did not run.
 strict-rules:
 	@echo -e "\n--- \033[1;32mStrictness\033[0m ---"
-	@mkdir -p reports
-	@go test -mod=readonly -count=1 -tags=e2e -json ./strict > reports/strict.json; status=$$?; \
-	jq -rj 'select(.Action == "output") | .Output | select(test("^(=== |\\s*--- PASS)|fails on a wrong CSMS") | not)' reports/strict.json; \
-	scripts/strict.sh report reports/strict.json || exit 1; exit $$status
+	@scripts/strict.sh run
 
 test-scripts: ## Run the bats tests of the shell scripts (scripts/*.bats). Needs bats.
 	@echo -e "\n--- \033[1;32mScript tests\033[0m ---"

@@ -21,9 +21,14 @@ of the maintainer, and GitHub lets no author approve their own pull request.
 `strict/` holds end-to-end tests of single rules, apart from Octane. They run on
 the pull requests of every repository of the engine, with the changed module.
 
-A file becomes stable when the maintainer signs its hash. The signature uses an
-SSH key that needs a passphrase each time and that serves nothing else. CI reads
-the public key from the GitHub account of the maintainer.
+A file becomes stable when the maintainer signs its hash with their GPG key, the
+one of their commits and release tags. The script makes the GPG agent forget the
+passphrase first, so each signature asks for it. CI reads the public key from the
+GitHub account of the maintainer.
+
+A second key, only for the lock, would also stop a program that calls `gpg`
+while the agent has the passphrase. It costs one more key to keep, and the
+signature is a visible act in any case.
 
 [strict.md](../strict.md) has the procedure.
 

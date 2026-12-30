@@ -3,6 +3,7 @@
 package strict_test
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 )
@@ -137,14 +138,13 @@ func TestUnknownVendor(t *testing.T) {
 			"the specific vendorId it SHALL return a status ‘UnknownVendor’ " +
 			"and the data element SHALL not be present.",
 		check: func(p *probe) {
-			got := decode[struct {
-				Status string  `json:"status"`
-				Data   *string `json:"data"`
-			}](p, accepted(p).result("DataTransfer",
-				`{"vendorId":"com.example.nobody","data":"x"}`))
+			answer := accepted(p).result("DataTransfer",
+				`{"vendorId":"com.example.nobody","data":"x"}`)
+			got := decode[map[string]json.RawMessage](p, answer)
 
-			if got.Status != "UnknownVendorId" || got.Data != nil {
-				p.fatalf("got %+v, want UnknownVendorId and no data", got)
+			_, data := got["data"]
+			if string(got["status"]) != `"UnknownVendorId"` || data {
+				p.fatalf("got %s, want UnknownVendorId and no data", answer)
 			}
 		},
 		fault: replace("UnknownVendorId", "Accepted"),

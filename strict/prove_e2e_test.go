@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 )
 
@@ -91,6 +92,8 @@ type probe struct {
 	version string
 	fault   fault
 	failure string
+	// acted is true once the fault changed the conversation.
+	acted atomic.Bool
 }
 
 // stopped is the panic that ends a check at its first failure.
@@ -118,10 +121,17 @@ func (p *probe) run(check func(*probe)) string {
 }
 
 // prove runs each rule twice: against the engine, where it must pass, and
-// against its fault, where it must fail.
+// against its fault, where it must fail. It logs how many rules it proved, and
+// scripts/strict.sh fails when a rule of a stable file is missing.
 func prove(t *testing.T, rules ...rule) {
 	t.Helper()
 	t.Parallel()
+
+	var proved atomic.Int64
+
+	t.Cleanup(func() {
+		t.Logf("strict: %d of %d rules proved", proved.Load(), len(rules))
+	})
 
 	for _, one := range rules {
 		t.Run(one.version+" "+one.source, func(t *testing.T) {
@@ -146,6 +156,12 @@ func prove(t *testing.T, rules ...rule) {
 					one.source)
 			}
 
+			if !faulty.acted.Load() {
+				t.Fatalf("the check of %s failed before its fault: %s",
+					one.source, faulty.failure)
+			}
+
+			proved.Add(1)
 			t.Logf("fails on a wrong CSMS: %s", faulty.failure)
 		})
 	}
