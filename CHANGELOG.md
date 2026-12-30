@@ -21,7 +21,7 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
-- The strictness suite in `strict/` proves 52 rules of OCPP 1.6, 2.0.1 and 2.1
+- The strictness suite in `strict/` proves 67 rules of OCPP 1.6, 2.0.1 and 2.1
   against the real core and gateway. The maintainer locks a file of rules with
   their GPG signature. The workflow `strict.yml` runs the suite for every
   repository of the engine. `docs/strict.md` and ADR 0001 explain it.

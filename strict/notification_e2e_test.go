@@ -4,6 +4,7 @@ package strict_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
@@ -148,5 +149,51 @@ func TestUnknownVendor(t *testing.T) {
 			}
 		},
 		fault: replace("UnknownVendorId", "Accepted"),
+	})
+}
+
+// TestRepeatedHeartbeatTellsTime sends one Heartbeat twice, as a station does
+// that lost the first answer.
+func TestRepeatedHeartbeatTellsTime(t *testing.T) {
+	const (
+		text = "The HeartbeatResponse message SHALL contain the current " +
+			"time of the CSMS."
+		pause = 2 * time.Second
+	)
+
+	check := func(p *probe) {
+		one := accepted(p)
+
+		var times [2]time.Time
+
+		for index := range times {
+			one.send(`[2,"again","Heartbeat",{}]`)
+
+			times[index] = decode[struct{ CurrentTime time.Time }](
+				p, one.want("answer to Heartbeat").payload,
+			).CurrentTime
+
+			time.Sleep(pause)
+		}
+
+		if later := times[1].Sub(times[0]); later < pause/2 {
+			p.fatalf("the second answer is only %v later", later)
+		}
+	}
+
+	stale := fault{receive: func(text string) []string {
+		if strings.HasPrefix(text, `[3,"again"`) {
+			text = `[3,"again",{"currentTime":"2026-01-01T00:00:00Z"}]`
+		}
+
+		return []string{text}
+	}}
+
+	prove(t, rule{
+		version: ocpp201, source: "G02.FR.03, repeated", text: text,
+		check: check, fault: stale,
+	}, rule{
+		version: ocpp21, source: "G02.FR.03, repeated", text: text,
+		check: check, fault: stale,
 	})
 }

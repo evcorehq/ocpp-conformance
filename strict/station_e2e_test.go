@@ -27,6 +27,8 @@ const (
 	callType   = 2
 	resultType = 3
 	errorType  = 4
+	// resultErrorType is the answer to a wrong CALLRESULT, since OCPP 2.1.
+	resultErrorType = 5
 )
 
 // identities numbers the stations, so that no two checks share one.
@@ -38,7 +40,7 @@ type frame struct {
 	kind    int
 	id      string
 	action  string // of a CALL
-	code    string // of a CALLERROR
+	code    string // of a CALLERROR or CALLRESULTERROR
 	payload json.RawMessage
 }
 
@@ -258,7 +260,7 @@ func parse(p *probe, text string) frame {
 	case callType:
 		got.action = decode[string](p, parts[2])
 		got.payload = parts[len(parts)-1]
-	case errorType:
+	case errorType, resultErrorType:
 		got.code = decode[string](p, parts[2])
 	default:
 		got.payload = parts[2]
