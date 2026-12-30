@@ -158,6 +158,16 @@ commit() {
   [[ "${output}" == *"is older"* ]]
 }
 
+@test "verify runs no command from the revision of the lock" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  commit
+  sed -i.bak 's/^revision .*/revision 9+BASH_VERSINFO[$(touch${IFS}ran)0]/' \
+    strict/stable.lock
+  run scripts/strict.sh verify HEAD
+  [ "${status}" -eq 1 ]
+  [ ! -f strict/ran ]
+}
+
 @test "verify fails when a stable rule uses a file that is not stable" {
   sed -i.bak '/^const answer/d' strict/station_e2e_test.go
   printf '//go:build e2e\n\npackage strict_test\n\nconst answer = 1\n' \
@@ -312,4 +322,11 @@ EOF
   run scripts/strict.sh run
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"broken"* ]]
+}
+
+@test "run shows why a file does not compile" {
+  sed -i.bak 's/_ = answer/_ = missing/' strict/boot_e2e_test.go
+  run scripts/strict.sh run
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"undefined: missing"* ]]
 }

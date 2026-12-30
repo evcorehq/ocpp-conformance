@@ -38,8 +38,10 @@ locked_files() {
   awk '/^[0-9a-f]+  / { print $2 }' "${1:-${LOCK}}"
 }
 
+# Only a number, because bash runs a command in the text of an arithmetic.
 revision() {
-  awk '$1 == "revision" { print $2 }' "$1"
+  awk '$1 == "revision" && $2 ~ /^[0-9]+$/ { number = $2; exit }
+    END { print number + 0 }' "$1"
 }
 
 public_keys() {
@@ -149,7 +151,7 @@ go_test() {
   local out="$1" status=0
   shift
   go test -mod=readonly -count=1 -tags=e2e -json "$@" > "${out}" || status=$?
-  jq -rj 'select(.Action == "output") | .Output | select(
+  jq -rj 'select(.Action | endswith("output")) | .Output | select(
     test("^(=== |\\s*--- PASS)|fails on a wrong CSMS|rules proved") | not)' \
     "${out}"
   return "${status}"
