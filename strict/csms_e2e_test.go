@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"time"
 
 	decider16 "github.com/evcorehq/ocppapi/ocpp16/decider"
 	types16 "github.com/evcorehq/ocppapi/ocpp16/types"
@@ -25,6 +26,9 @@ const (
 	// goodToken and blockedToken are the identifiers that the CSMS knows.
 	goodToken    = "GOOD"
 	blockedToken = "BLOCKED"
+	// slowToken is good too, but the CSMS needs slowTime for it.
+	slowToken = "SLOW"
+	slowTime  = 3 * time.Second
 )
 
 type (
@@ -184,6 +188,10 @@ func (csms21) TransactionEvent(
 		return &decider21.TransactionEventResponse{
 			Response: &messages21.TransactionEventResponse{},
 		}, nil
+	}
+
+	if token.GetIdToken() == slowToken {
+		time.Sleep(slowTime)
 	}
 
 	info := &types21.IdTokenInfoType{Status: ok}
