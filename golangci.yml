@@ -92,6 +92,9 @@ linters:
             - github.com/evcorehq/ocppapi
             # The client of that API.
             - google.golang.org/grpc
+            # The websocket of the raw station of the strictness suite, which
+            # the gateway of the engine uses too.
+            - github.com/coder/websocket
             # The rig runs Octane and CitrineOS as programs and imports no
             # Go package from them. Add an entry, with its reason, in the
             # commit that first imports it.
