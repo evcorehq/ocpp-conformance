@@ -4,28 +4,30 @@
 # signed them. docs/strict.md explains the lock.
 #
 #   strict.sh verify [<base ref>]  check the signature and every hash
+#   strict.sh run                  run the stable rules, then the candidates
 #   strict.sh report <file>        check that every stable rule ran and passed,
 #                                  in the output of go test -json
 #   strict.sh sign [<file> ...]    add files, renew every hash and sign
 #   strict.sh remove <file> ...    take files out of the lock and sign
 #
-# The key of the maintainer comes from their GitHub account. An agent that
-# writes to this repository cannot add a key there. STRICT_KEYS names a file
-# with public keys instead, for the tests of this script.
+# The signature is one of GPG. The public keys of the maintainer come from their
+# GitHub account. STRICT_KEYS names a file with public keys instead, for the
+# tests of this script. STRICT_DIR names another strict/ folder, so that CI can
+# check a pull request with the script of main.
 
 set -euo pipefail
 
 readonly MAINTAINER="aasanchez"
-readonly KEY_NAME="ocpp-strict"
-readonly NAMESPACE="ocpp-strict"
 readonly LOCK="stable.lock"
 # The files that judge every rule. They are locked with the first stable file.
-readonly JUDGES=(prove_e2e_test.go spec.commit station_e2e_test.go)
+readonly JUDGES=(
+  ../scripts/strict.sh prove_e2e_test.go spec.commit station_e2e_test.go
+)
 # The files that start the engine and the CSMS. They follow the settings and
 # the API of the engine, so they are not locked.
 readonly STARTERS=(csms_e2e_test.go engine_e2e_test.go)
 
-cd "$(dirname "${BASH_SOURCE[0]}")/../strict"
+cd "${STRICT_DIR:-$(dirname "${BASH_SOURCE[0]}")/../strict}"
 
 fail() {
   echo "strict: $*" >&2
@@ -44,21 +46,23 @@ public_keys() {
   if [[ -n "${STRICT_KEYS:-}" ]]; then
     cat "${STRICT_KEYS}"
   else
-    gh api "users/${MAINTAINER}/ssh_signing_keys" \
-      --jq ".[] | select(.title == \"${KEY_NAME}\") | .key"
+    curl -fsSL "https://github.com/${MAINTAINER}.gpg"
   fi
 }
 
 check_signature() {
-  local signers keys
-  signers="$(mktemp)"
-  keys="$(public_keys)" || fail "cannot read the keys of ${MAINTAINER}"
-  [[ -n "${keys}" ]] ||
-    fail "the account ${MAINTAINER} has no signing key named ${KEY_NAME}"
-  awk -v name="${MAINTAINER}" '{ print name, $0 }' <<<"${keys}" > "${signers}"
+  local home status
   [[ -f "${LOCK}.sig" ]] || fail "${LOCK} has no signature"
-  ssh-keygen -Y verify -f "${signers}" -I "${MAINTAINER}" -n "${NAMESPACE}" \
-    -s "${LOCK}.sig" < "${LOCK}" > /dev/null 2>&1 ||
+  # An empty keyring, so that only the keys of the maintainer count.
+  home="$(mktemp -d /tmp/strict.XXXXXX)"
+  public_keys > "${home}/keys" || fail "cannot read the keys of ${MAINTAINER}"
+  gpg --homedir "${home}" --batch --quiet --import "${home}/keys" 2> /dev/null ||
+    fail "the account ${MAINTAINER} has no GPG key"
+  status="$(gpg --homedir "${home}" --batch --status-fd 1 \
+    --verify "${LOCK}.sig" "${LOCK}" 2> /dev/null)" || status=""
+  rm -rf "${home}"
+  # A key that expired after the signature is good. A revoked key is not.
+  grep -qE '^\[GNUPG:\] (GOODSIG|EXPKEYSIG) ' <<<"${status}" ||
     fail "${LOCK} is not signed by the maintainer. Only ${MAINTAINER} can change it"
 }
 
@@ -107,56 +111,118 @@ verify() {
   echo "strict: $(locked_files | wc -l | tr -d ' ') files are as signed"
 }
 
+# has_passed <test> <report> checks that the test passed, that none of its rules
+# failed or was skipped, and that prove() counted all of them.
+has_passed() {
+  jq -es --arg name "$1" '
+    [.[] | select(.Test == $name or
+      ((.Test // "") | startswith($name + "/")))] |
+    ([.[].Action] | any(. == "pass") and all(. != "fail" and . != "skip")) and
+    any(.[]; .Test == $name and
+      ((.Output // "") | test("strict: ([1-9][0-9]*) of \\1 rules proved")))
+  ' "$2" > /dev/null
+}
+
 report() {
-  local file name bad=0
+  local file name names bad=0
   [[ -s "$1" ]] || fail "no report $1"
   [[ -f "${LOCK}" ]] || return 0
 
   while read -r file; do
-    while read -r name; do
-      jq -es --arg name "${name}" '
-        [.[] | select(.Test == $name or
-          ((.Test // "") | startswith($name + "/"))) | .Action] |
-        any(. == "pass") and all(. != "fail" and . != "skip")
-      ' "$1" > /dev/null || {
+    names="$(sed -nE 's/^func (Test[A-Za-z0-9_]+)\(t .*/\1/p' "${file}")" ||
+      fail "cannot read ${file}"
+    for name in ${names}; do
+      has_passed "${name}" "$1" || {
         echo "strict: ${name} (${file}) did not pass" >&2
         bad=1
       }
-    done < <(sed -nE 's/^func (Test[A-Za-z0-9_]+)\(t .*/\1/p' "${file}")
+    done
   done < <(locked_files | grep '\.go$')
 
   ((bad == 0)) || fail "a stable rule failed, was skipped or did not run"
   echo "strict: every stable rule ran and passed"
 }
 
-# write_lock <file ...> writes the lock with these files and signs it.
-write_lock() {
-  local key="${STRICT_KEY:-${HOME}/.ssh/${KEY_NAME}}" next=1
+# go_test <report> <file ...> runs the tests of these files. go test writes
+# JSON, so that report can see a rule that did not run.
+go_test() {
+  local out="$1" status=0
+  shift
+  go test -mod=readonly -count=1 -tags=e2e -json "$@" > "${out}" || status=$?
+  jq -rj 'select(.Action == "output") | .Output | select(
+    test("^(=== |\\s*--- PASS)|fails on a wrong CSMS|rules proved") | not)' \
+    "${out}"
+  return "${status}"
+}
 
-  [[ -f "${key}" ]] || fail "no key ${key}. docs/strict.md says how to make it"
-  # Without a passphrase, every program on this computer could sign.
-  ! ssh-keygen -y -P "" -f "${key}" > /dev/null 2>&1 ||
-    fail "the key ${key} has no passphrase"
+# run keeps the stable rules apart from the candidates, so that the code of a
+# candidate cannot change how a stable rule runs.
+run() {
+  local file stable=() open=() helpers=("${STARTERS[@]}") status=0
+  mkdir -p ../reports
+
+  if [[ -f "${LOCK}" ]]; then
+    while read -r file; do
+      [[ -f "${file}" ]] || fail "strict/${file} is gone"
+      stable+=("${file}")
+    done < <(locked_files | grep '\.go$')
+    go_test ../reports/strict-stable.json "${stable[@]}" "${STARTERS[@]}" ||
+      status=$?
+    report ../reports/strict-stable.json
+  fi
+
+  for file in "${JUDGES[@]}"; do
+    [[ "${file}" != *.go ]] || helpers+=("${file}")
+  done
+  for file in *_test.go; do
+    [[ " ${helpers[*]} ${stable[*]-} " == *" ${file} "* ]] || open+=("${file}")
+  done
+  if ((${#open[@]} > 0)); then
+    go_test ../reports/strict-candidates.json "${open[@]}" "${helpers[@]}" ||
+      status=$?
+  fi
+  return "${status}"
+}
+
+# forget makes the GPG agent ask for the passphrase again.
+forget() {
+  gpgconf --reload gpg-agent
+}
+
+# write_lock signs a lock with the hashes from its standard input.
+write_lock() {
+  local key next=1 options=()
+  key="${STRICT_KEY:-$(git config user.signingkey || true)}"
+  [[ -z "${key}" ]] || options=(--local-user "${key}")
   [[ ! -f "${LOCK}" ]] || next=$(($(revision "${LOCK}") + 1))
 
   {
     echo "# The stable files of the strictness suite, with their SHA-256."
     echo "# Only the maintainer can sign a change: see docs/strict.md."
     echo "revision ${next}"
-    printf '%s\n' "$@" | sort -u | xargs shasum -a 256
+    cat
   } > "${LOCK}.new"
 
-  rm -f "${LOCK}.new.sig"
-  # The passphrase comes from the terminal: no key agent and no askpass.
-  env -u SSH_AUTH_SOCK SSH_ASKPASS_REQUIRE="${STRICT_ASKPASS:-never}" \
-    ssh-keygen -Y sign -f "${key}" -n "${NAMESPACE}" "${LOCK}.new" || {
-    rm -f "${LOCK}.new"
-    fail "not signed"
-  }
+  # The agent keeps the passphrase after a release tag. Nobody may sign the
+  # lock with that, and the passphrase given here serves this lock only.
+  trap 'forget; rm -f "${LOCK}.new" "${LOCK}.new.sig"' EXIT
+  forget
+  # Without a passphrase, every program on this computer could sign.
+  ! gpg --batch --yes --quiet --pinentry-mode error \
+    ${options[@]+"${options[@]}"} --output "${LOCK}.new.sig" \
+    --detach-sign "${LOCK}.new" 2> /dev/null ||
+    fail "the GPG key signs without a passphrase"
+
+  if [[ -t 2 ]]; then
+    GPG_TTY="$(tty <&2 || true)"
+    export GPG_TTY
+  fi
+  gpg --yes --quiet --armor ${options[@]+"${options[@]}"} \
+    --output "${LOCK}.new.sig" --detach-sign "${LOCK}.new" || fail "not signed"
 
   mv "${LOCK}.new" "${LOCK}"
   mv "${LOCK}.new.sig" "${LOCK}.sig"
-  echo "strict: signed revision ${next} with $# files. Commit ${LOCK} and ${LOCK}.sig"
+  echo "strict: signed revision ${next}. Commit ${LOCK} and ${LOCK}.sig"
 }
 
 sign() {
@@ -176,20 +242,22 @@ sign() {
     git --no-pager diff origin/main -- "${files[@]}"
   fi
 
-  # shellcheck disable=SC2207 # the names have no spaces
-  files=($(printf '%s\n' "${files[@]}" | sort -u))
-  write_lock "${files[@]}"
+  printf '%s\n' "${files[@]}" | sort -u | xargs shasum -a 256 | write_lock
 }
 
+# remove keeps the signed hashes of the other files. A new hash would accept a
+# change that nobody read.
 remove() {
-  local file files=()
+  local hash file rest=""
   (($# > 0)) || fail "name a file"
+  [[ -f "${LOCK}" ]] || fail "no file is stable yet"
+  check_signature
 
-  while read -r file; do
-    [[ " ${*##*/} " == *" ${file} "* ]] || files+=("${file}")
-  done < <(locked_files)
+  while read -r hash file; do
+    [[ " ${*##*/} " == *" ${file} "* ]] || rest+="${hash}  ${file}"$'\n'
+  done < <(grep -E '^[0-9a-f]{64}  ' "${LOCK}")
 
-  write_lock "${files[@]}"
+  printf '%s' "${rest}" | write_lock
 }
 
 command="${1:-}"
@@ -197,11 +265,12 @@ command="${1:-}"
 
 case "${command}" in
   verify) verify "$@" ;;
+  run) run ;;
   report)
     [[ "$1" == /* ]] || set -- "${OLDPWD}/$1"
     report "$1"
     ;;
   sign) sign "$@" ;;
   remove) remove "$@" ;;
-  *) fail "usage: strict.sh verify | report | sign | remove" ;;
+  *) fail "usage: strict.sh verify | run | report | sign | remove" ;;
 esac

@@ -28,9 +28,10 @@ This holds for people and for coding agents.
 A candidate runs and must pass too. Only its text is open.
 
 The files that judge the rules are locked with the first stable file:
-`prove_e2e_test.go`, `station_e2e_test.go` and `spec.commit`. The files that
-start the programs are open, because they follow the settings and the API of
-the engine: `engine_e2e_test.go` and `csms_e2e_test.go`.
+`prove_e2e_test.go`, `station_e2e_test.go`, `spec.commit` and
+`scripts/strict.sh`. The files that start the programs are open, because they
+follow the settings and the API of the engine: `engine_e2e_test.go` and
+`csms_e2e_test.go`.
 
 ## Run it
 
@@ -68,28 +69,24 @@ the fault. So a check that sees nothing cannot stay.
 
 ## Make a file stable
 
-Only the maintainer does this, on their own computer.
+Only the maintainer does this, on their own computer, with the GPG key that
+signs their commits and release tags. CI reads the public key from
+<https://github.com/aasanchez.gpg>.
 
-Once, make a key that is for this lock only. Give it a passphrase, and do not
-store it in a keychain or a key agent:
-
-```sh
-ssh-keygen -t ed25519 -C ocpp-strict -f ~/.ssh/ocpp-strict
-```
-
-Add `~/.ssh/ocpp-strict.pub` to the GitHub account `aasanchez`, at
-<https://github.com/settings/ssh/new>, with the title `ocpp-strict` and the key
-type "Signing Key". CI reads the key from there.
-
-Then, for each file, on a branch:
+For each file, on a branch:
 
 ```sh
 scripts/strict.sh sign strict/boot_e2e_test.go
 ```
 
-The script shows what changed in the files that are already stable, renews
-every hash and asks for the passphrase. Commit `stable.lock` and
-`stable.lock.sig` with the change.
+The script shows what changed in the files that are already stable, renews every
+hash and signs. It uses `user.signingkey` of Git, or the default key of GPG.
+Commit `stable.lock` and `stable.lock.sig` with the change.
+
+GPG asks for the passphrase each time. The script makes the GPG agent forget it
+before and after the signature, so a release tag of a moment ago does not open
+the lock. If your pinentry offers to save the passphrase in the keychain, do not
+accept: every program could then sign.
 
 To accept a change to a stable file, read the diff, then run
 `scripts/strict.sh sign` with no file. To take a file out of the lock, run
@@ -105,11 +102,20 @@ The workflow [strict.yml](../.github/workflows/strict.yml) fails when:
 - a stable rule failed, was skipped or did not run;
 - a candidate rule failed.
 
+The checks run with the `strict.sh` of `main`, so a pull request cannot change
+its own judge. The stable rules run apart from the candidates: only stable files
+and the two files that start the programs are in that run.
+
 A library change can break the Go API that `ocpp` uses. The engine then does
 not build, and the workflow gives a warning in place of a result. The suite runs
 on the pull request of `ocpp` that takes the change.
 
 ## What the lock does not stop
 
-An account with administrator rights can remove the workflow or the required
-check. The lock makes that a visible act. It does not make it impossible.
+- An account with administrator rights can remove the workflow or the required
+  check, and a pull request to this repository can edit `strict.yml`.
+- A program on the computer of the maintainer can sign by itself while the GPG
+  agent has the passphrase for something else, such as a release tag, when it
+  calls `gpg` and not the script.
+
+The lock makes these visible acts. It does not make them impossible.

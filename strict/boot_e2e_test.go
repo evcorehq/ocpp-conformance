@@ -57,10 +57,9 @@ func leftAlone(p *probe) {
 		p.fatalf("boot: got status %s, want Rejected", got)
 	}
 
-	done := one.command("ClearCache", "{}")
+	err := <-one.command("ClearCache", "{}")
 	one.quiet("the CSMS starts no message to a rejected station")
 
-	err := <-done
 	if err == nil {
 		p.fatalf("the command to a rejected station reports success")
 	}

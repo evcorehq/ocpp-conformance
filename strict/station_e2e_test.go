@@ -76,10 +76,12 @@ func connect(p *probe, prefix string) *station {
 func dial(p *probe, id, subprotocol string) (*station, int, error) {
 	if p.fault.path != nil {
 		id = p.fault.path(p)
+		p.acted.Store(true)
 	}
 
 	if p.fault.offer != "" {
 		subprotocol = p.fault.offer
+		p.acted.Store(true)
 	}
 
 	ctx, cancel := context.WithTimeout(p.t.Context(), answerTime)
@@ -121,6 +123,9 @@ func (s *station) read() {
 		texts := []string{string(data)}
 		if s.probe.fault.receive != nil {
 			texts = s.probe.fault.receive(string(data))
+			if len(texts) != 1 || texts[0] != string(data) {
+				s.probe.acted.Store(true)
+			}
 		}
 
 		for _, text := range texts {
@@ -141,6 +146,7 @@ func (s *station) send(text string) {
 
 	if s.probe.fault.reply != nil {
 		if answer := s.probe.fault.reply(text); answer != "" {
+			s.probe.acted.Store(true)
 			s.frames <- answer
 		}
 	}

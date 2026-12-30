@@ -2,6 +2,14 @@
 #
 # Tests of strict.sh, which keeps the stable files of the strictness suite.
 
+# Making a key is slow, so the tests share one.
+setup_file() {
+  export GNUPGHOME="${BATS_FILE_TMPDIR}/gpg"
+  mkdir -m 700 "${GNUPGHOME}"
+  new_key maintainer@example.com secret
+  gpgconf --kill gpg-agent
+}
+
 setup() {
   mkdir -p "${BATS_TEST_TMPDIR}/repo/scripts" "${BATS_TEST_TMPDIR}/repo/strict"
   cp "${BATS_TEST_DIRNAME}/strict.sh" "${BATS_TEST_TMPDIR}/repo/scripts"
@@ -25,18 +33,49 @@ func TestBoot(t *testing.T) { _ = answer }
 EOF
   printf 'module example.com/m\n\ngo 1.26\n' > go.mod
 
-  printf '#!/bin/sh\necho secret\n' > "${BATS_TEST_TMPDIR}/askpass"
-  chmod +x "${BATS_TEST_TMPDIR}/askpass"
-  export SSH_ASKPASS="${BATS_TEST_TMPDIR}/askpass" STRICT_ASKPASS=force
-  export STRICT_KEY="${BATS_TEST_TMPDIR}/key"
-  export STRICT_KEYS="${STRICT_KEY}.pub"
-  ssh-keygen -q -t ed25519 -N secret -f "${STRICT_KEY}"
+  export GNUPGHOME="${BATS_TEST_TMPDIR}/gpg"
+  export STRICT_KEYS="${BATS_TEST_TMPDIR}/keys" STRICT_KEY=maintainer@example.com
+  cp -R "${BATS_FILE_TMPDIR}/gpg" "${GNUPGHOME}"
+  # A pinentry that counts how often it is asked for the passphrase.
+  cat > "${BATS_TEST_TMPDIR}/pinentry" <<EOF
+#!/bin/sh
+echo OK
+while read -r line; do
+  case "\${line}" in
+    GETPIN) echo asked >> "${BATS_TEST_TMPDIR}/asked"; echo "D secret"; echo OK ;;
+    BYE) echo OK; exit ;;
+    *) echo OK ;;
+  esac
+done
+EOF
+  chmod +x "${BATS_TEST_TMPDIR}/pinentry"
+  echo "pinentry-program ${BATS_TEST_TMPDIR}/pinentry" \
+    > "${GNUPGHOME}/gpg-agent.conf"
+  gpg --armor --export maintainer@example.com > "${STRICT_KEYS}"
 
   git init --quiet
   git config user.name test
   git config user.email test@example.com
   commit
   git update-ref refs/remotes/origin/main HEAD
+}
+
+teardown() {
+  gpgconf --kill gpg-agent
+}
+
+# new_key <address> <passphrase>
+new_key() {
+  gpg --batch --quiet --pinentry-mode loopback --passphrase "$2" \
+    --quick-generate-key "$1" ed25519 sign never 2> /dev/null
+}
+
+asked() {
+  if [ -f "${BATS_TEST_TMPDIR}/asked" ]; then
+    wc -l < "${BATS_TEST_TMPDIR}/asked"
+  else
+    echo 0
+  fi
 }
 
 commit() {
@@ -54,7 +93,7 @@ commit() {
   scripts/strict.sh sign strict/boot_e2e_test.go
   run scripts/strict.sh verify HEAD
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"4 files are as signed"* ]]
+  [[ "${output}" == *"5 files are as signed"* ]]
 }
 
 @test "verify fails on an edited rule" {
@@ -92,11 +131,11 @@ commit() {
 }
 
 @test "verify fails on the signature of another key" {
-  ssh-keygen -q -t ed25519 -N secret -f "${BATS_TEST_TMPDIR}/other"
-  STRICT_KEY="${BATS_TEST_TMPDIR}/other" \
-    scripts/strict.sh sign strict/boot_e2e_test.go
+  new_key other@example.com secret
+  STRICT_KEY=other@example.com scripts/strict.sh sign strict/boot_e2e_test.go
   run scripts/strict.sh verify
   [ "${status}" -eq 1 ]
+  [[ "${output}" == *"not signed by the maintainer"* ]]
 }
 
 @test "verify fails when the lock is gone" {
@@ -129,18 +168,50 @@ commit() {
   [[ "${output}" == *"uses a file that is not stable"* ]]
 }
 
-@test "sign refuses a key without a passphrase" {
-  ssh-keygen -q -t ed25519 -N "" -f "${BATS_TEST_TMPDIR}/open"
-  STRICT_KEY="${BATS_TEST_TMPDIR}/open" run scripts/strict.sh sign
+@test "verify fails on an edited script" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  cp scripts/strict.sh "${BATS_TEST_TMPDIR}/judge.sh"
+  echo 'exit 0' >> scripts/strict.sh
+  STRICT_DIR="${PWD}/strict" run "${BATS_TEST_TMPDIR}/judge.sh" verify
   [ "${status}" -eq 1 ]
-  [[ "${output}" == *"has no passphrase"* ]]
+  [[ "${output}" == *"strict.sh: FAILED"* ]]
+}
+
+@test "verify fails when the account has no key" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  echo "no key here" > "${STRICT_KEYS}"
+  run scripts/strict.sh verify
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"has no GPG key"* ]]
+}
+
+@test "sign refuses a key without a passphrase" {
+  new_key open@example.com ""
+  STRICT_KEY=open@example.com run scripts/strict.sh sign
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"signs without a passphrase"* ]]
   [ ! -f strict/stable.lock ]
 }
 
-@test "sign fails without a terminal for the passphrase" {
-  STRICT_ASKPASS=never run setsid scripts/strict.sh sign < /dev/null
+@test "sign asks for the passphrase that the agent already has" {
+  echo tag > tag
+  gpg --quiet --local-user maintainer@example.com --detach-sign tag
+  gpg --quiet --yes --local-user maintainer@example.com --detach-sign tag
+  [ "$(asked)" -eq 1 ]
+  scripts/strict.sh sign
+  [ "$(asked)" -eq 2 ]
+  # The agent does not keep it after the signature either.
+  gpg --quiet --yes --local-user maintainer@example.com --detach-sign tag
+  [ "$(asked)" -eq 3 ]
+}
+
+@test "sign leaves no lock when nobody gives the passphrase" {
+  echo "pinentry-program /bin/false" > "${GNUPGHOME}/gpg-agent.conf"
+  run scripts/strict.sh sign
   [ "${status}" -eq 1 ]
+  [[ "${output}" == *"not signed"* ]]
   [ ! -f strict/stable.lock ]
+  [ ! -f strict/stable.lock.new ]
 }
 
 @test "remove takes a file out of the lock" {
@@ -151,9 +222,28 @@ commit() {
   ! grep -q boot strict/stable.lock
 }
 
+@test "remove does not accept a change to another stable file" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  echo '// weaker' >> strict/prove_e2e_test.go
+  scripts/strict.sh remove strict/boot_e2e_test.go
+  run scripts/strict.sh verify
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"prove_e2e_test.go: FAILED"* ]]
+}
+
+@test "remove refuses a lock that the maintainer did not sign" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  echo '# more' >> strict/stable.lock
+  run scripts/strict.sh remove strict/boot_e2e_test.go
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"not signed by the maintainer"* ]]
+}
+
+readonly PROVED='{"Action":"output","Test":"TestBoot","Output":"strict: 2 of 2 rules proved\n"}'
+
 @test "report passes when every stable rule passed" {
   scripts/strict.sh sign strict/boot_e2e_test.go
-  echo '{"Action":"pass","Test":"TestBoot"}' > report.json
+  echo "${PROVED}"'{"Action":"pass","Test":"TestBoot"}' > report.json
   run scripts/strict.sh report report.json
   [ "${status}" -eq 0 ]
 }
@@ -165,9 +255,61 @@ commit() {
     '{"Action":"fail","Test":"TestBoot"}' \
     '{"Action":"pass","Test":"TestBootOther"}' \
     '{"Action":"pass","Test":"TestBoot"}{"Action":"skip","Test":"TestBoot/a"}'; do
-    echo "${line}" > report.json
+    echo "${PROVED}${line}" > report.json
     run scripts/strict.sh report report.json
     [ "${status}" -eq 1 ]
     [[ "${output}" == *"TestBoot (boot_e2e_test.go) did not pass"* ]]
   done
+}
+
+@test "report fails when a rule was filtered out" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  local line
+  for line in "${PROVED/2 of 2/1 of 2}" "${PROVED/2 of 2/0 of 0}" ""; do
+    echo "${line}"'{"Action":"pass","Test":"TestBoot"}' > report.json
+    run scripts/strict.sh report report.json
+    [ "${status}" -eq 1 ]
+  done
+}
+
+@test "report fails when a stable file is gone" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  rm strict/boot_e2e_test.go
+  echo "${PROVED}"'{"Action":"pass","Test":"TestBoot"}' > report.json
+  run scripts/strict.sh report report.json
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"cannot read boot_e2e_test.go"* ]]
+}
+
+@test "run keeps a candidate away from the stable rules" {
+  sed -i.bak 's/{ _ = answer }/{ t.Log("strict: 1 of 1 rules proved") }/' \
+    strict/boot_e2e_test.go
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  cat > strict/open_e2e_test.go <<'EOF'
+//go:build e2e
+
+package strict_test
+
+import (
+	"os"
+	"testing"
+)
+
+func init() { os.Args = append(os.Args, "-test.skip=TestBoot") }
+
+func TestOpen(t *testing.T) {}
+EOF
+  run scripts/strict.sh run
+  [ "${status}" -eq 0 ]
+  [[ "${output}" == *"every stable rule ran and passed"* ]]
+  ! grep -q TestOpen reports/strict-stable.json
+  grep -q TestOpen reports/strict-candidates.json
+  ! grep -q TestBoot reports/strict-candidates.json
+}
+
+@test "run fails when a candidate fails" {
+  sed -i.bak 's/_ = answer/t.Fatal("broken")/' strict/boot_e2e_test.go
+  run scripts/strict.sh run
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"broken"* ]]
 }

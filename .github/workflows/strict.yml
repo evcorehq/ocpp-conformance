@@ -86,9 +86,20 @@ jobs:
             ocpp/go.sum
             change/go.sum
 
+      # A pull request cannot change the script that judges it: main has the
+      # one that counts. Only the pull request that adds the script uses its
+      # own.
+      - name: Take the script of main
+        run: |
+          mkdir -p judge
+          git -C suite show origin/main:scripts/strict.sh > judge/strict.sh ||
+            cp suite/scripts/strict.sh judge/strict.sh
+          chmod +x judge/strict.sh
+
       - name: Check that the stable files are as signed
-        working-directory: suite
-        run: scripts/strict.sh verify origin/main
+        env:
+          STRICT_DIR: ${{ github.workspace }}/suite/strict
+        run: judge/strict.sh verify origin/main
 
       - name: Build the engine
         id: build
@@ -112,13 +123,13 @@ jobs:
 
       - name: Run the rules
         if: ${{ steps.build.outputs.skip != 'true' }}
-        working-directory: suite
         env:
+          STRICT_DIR: ${{ github.workspace }}/suite/strict
           STRICT_CORE: ${{ github.workspace }}/bin/core
           STRICT_GATEWAY: ${{ github.workspace }}/bin/gateway
           STRICT_SPEC: ${{ github.workspace }}/spec
           STRICT_LOGS: ${{ github.workspace }}/logs
-        run: make strict-rules
+        run: judge/strict.sh run
 
       - name: Keep the logs
         if: ${{ failure() }}
@@ -127,5 +138,5 @@ jobs:
           name: strict
           path: |
             logs/
-            suite/reports/strict.json
+            suite/reports/strict-*.json
           if-no-files-found: warn
