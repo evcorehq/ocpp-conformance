@@ -7,6 +7,11 @@ import "testing"
 // triggered boots a station that gets Pending, and lets the CSMS ask for a
 // Heartbeat. The station answers the command with the status.
 func triggered(p *probe, status string) *station {
+	return triggeredWith(p, `{"status":"`+status+`"}`)
+}
+
+// triggeredWith is triggered with the whole answer of the station.
+func triggeredWith(p *probe, answer string) *station {
 	one := connect(p, "pending")
 
 	if got := one.boot(); got != "Pending" {
@@ -20,7 +25,7 @@ func triggered(p *probe, status string) *station {
 		p.fatalf("got %s, want a TriggerMessage", request.text)
 	}
 
-	one.answer(request, `{"status":"`+status+`"}`)
+	one.answer(request, answer)
 
 	return one
 }
@@ -39,6 +44,28 @@ func notTriggeredIsRefused(p *probe) {
 // would not.
 func refusedTriggerIsNoTrigger(p *probe) {
 	triggered(p, "Rejected").refused("Heartbeat", "{}", securityError)
+}
+
+// triggerCountsOnce sends the message that the CSMS asked for, and then again.
+func triggerCountsOnce(p *probe) {
+	one := triggered(p, "Accepted")
+	one.result("Heartbeat", "{}")
+	one.refused("Heartbeat", "{}", securityError)
+}
+
+// invalidAnswerIsNoTrigger sends the message after an answer that the schema
+// does not allow. The station then never said that it accepts the trigger.
+func invalidAnswerIsNoTrigger(answer string) func(*probe) {
+	return func(p *probe) {
+		one := triggeredWith(p, answer)
+
+		// OCPP 2.1 tells the station that its answer is wrong.
+		if p.version == ocpp21 {
+			one.want("CALLRESULTERROR")
+		}
+
+		one.refused("Heartbeat", "{}", securityError)
+	}
 }
 
 // TestTriggerWhilePending checks which messages of a pending station get an
@@ -77,6 +104,19 @@ func TestTriggerWhilePending(t *testing.T) {
 		}, rule{
 			version: version, source: source + ", refused trigger", text: no,
 			check: refusedTriggerIsNoTrigger, fault: wrong,
+		}, rule{
+			version: version, source: source + ", second message", text: no,
+			check: triggerCountsOnce, fault: wrong,
+		}, rule{
+			version: version, source: source + ", answer without status",
+			text:  no,
+			check: invalidAnswerIsNoTrigger(`{"STATUS":"Accepted"}`),
+			fault: wrong,
+		}, rule{
+			version: version, source: source + ", answer with unknown field",
+			text:  no,
+			check: invalidAnswerIsNoTrigger(`{"status":"Accepted","foo":1}`),
+			fault: wrong,
 		})
 	}
 

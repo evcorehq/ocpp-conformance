@@ -83,7 +83,7 @@ services:
   # WebSocket.
   core:
     build:
-      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-9176e6b00bb3e7aaf1c7df34a381a889e9e85033}"
+      context: "https://github.com/evcorehq/ocpp.git#${RIG_OCPP_REF:-720940f59816d5276f6aef914af8f577a8bd6340}"
     environment:
       OCPP_DATABASE_URL: *database-url
       OCPP_QUEUE_URL: *queue-url
@@ -105,7 +105,7 @@ services:
   # container (engine ADR 0028).
   gateway:
     build:
-      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-7baf177ac16c3b9124b92513d0e615ec5c2d5e20}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-ef93fdde22139b1c40bd33d51a5b9759bb6fac80}"
     environment:
       OCPP_QUEUE_URL: *queue-url
       OCPP_GATEWAY_ID: "rig-gateway-1"
@@ -123,7 +123,7 @@ services:
   # (requirement A00.FR.317).
   gateway-tls:
     build:
-      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-7baf177ac16c3b9124b92513d0e615ec5c2d5e20}"
+      context: "https://github.com/evcorehq/ocppgateway.git#${RIG_OCPP_GATEWAY_REF:-ef93fdde22139b1c40bd33d51a5b9759bb6fac80}"
     environment:
       OCPP_QUEUE_URL: *queue-url
       OCPP_GATEWAY_ID: "rig-gateway-2"
