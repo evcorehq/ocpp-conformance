@@ -65,12 +65,13 @@ quiet_openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes \
   -keyout v2g.key -out v2g.pem
 
 # The commonName is the host name of the CSMS, and organizationName is
-# set (requirements A00.FR.509 and A00.FR.510).
+# set (requirements A00.FR.509 and A00.FR.510). A station in a container reaches
+# the host as host.docker.internal.
 cat >server.ext <<'EXTENSIONS'
 basicConstraints=critical,CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
-subjectAltName=DNS:localhost,IP:127.0.0.1
+subjectAltName=DNS:localhost,DNS:host.docker.internal,IP:127.0.0.1
 EXTENSIONS
 
 # The commonName is the serial number of the station, and the
