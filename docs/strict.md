@@ -37,7 +37,8 @@ These files are locked with the first stable file:
   rule can seem to pass. So a new setting of the engine, or a change of its API,
   needs a signature too.
 
-`go.mod` is open for new versions, but it must not replace a module.
+`go.mod` is open for new versions, but it must not replace a module. The script
+reads no `go.work` file, which could take a module from another folder.
 
 ## Run it
 
