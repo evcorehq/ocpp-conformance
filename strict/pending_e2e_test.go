@@ -7,11 +7,14 @@ import "testing"
 // triggered boots a station that gets Pending, and lets the CSMS ask for a
 // Heartbeat. The station answers the command with the status.
 func triggered(p *probe, status string) *station {
-	return triggeredWith(p, `{"status":"`+status+`"}`)
+	one, _ := triggeredWith(p, `{"status":"`+status+`"}`)
+
+	return one
 }
 
-// triggeredWith is triggered with the whole answer of the station.
-func triggeredWith(p *probe, answer string) *station {
+// triggeredWith is triggered with the whole answer of the station. It also
+// returns the request that the station answered.
+func triggeredWith(p *probe, answer string) (*station, frame) {
 	one := connect(p, "pending")
 
 	if got := one.boot(); got != "Pending" {
@@ -27,7 +30,7 @@ func triggeredWith(p *probe, answer string) *station {
 
 	one.answer(request, answer)
 
-	return one
+	return one, request
 }
 
 // triggeredIsAnswered sends the message that the CSMS asked for.
@@ -57,11 +60,15 @@ func triggerCountsOnce(p *probe) {
 // does not allow. The station then never said that it accepts the trigger.
 func invalidAnswerIsNoTrigger(answer string) func(*probe) {
 	return func(p *probe) {
-		one := triggeredWith(p, answer)
+		one, request := triggeredWith(p, answer)
 
 		// OCPP 2.1 tells the station that its answer is wrong.
 		if p.version == ocpp21 {
-			one.want("CALLRESULTERROR")
+			got := one.want("CALLRESULTERROR")
+			if got.kind != resultErrorType || got.id != request.id {
+				p.fatalf("got %s, want the CALLRESULTERROR of %s",
+					got.text, request.id)
+			}
 		}
 
 		one.refused("Heartbeat", "{}", securityError)
