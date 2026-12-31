@@ -173,6 +173,10 @@ func TestRepeatedHeartbeatTellsTime(t *testing.T) {
 				p, one.want("answer to Heartbeat").payload,
 			).CurrentTime
 
+			if away := time.Since(times[index]).Abs(); away > clockError {
+				p.fatalf("the time of answer %d is %v away", index+1, away)
+			}
+
 			time.Sleep(pause)
 		}
 
@@ -181,19 +185,28 @@ func TestRepeatedHeartbeatTellsTime(t *testing.T) {
 		}
 	}
 
-	stale := fault{receive: func(text string) []string {
-		if strings.HasPrefix(text, `[3,"again"`) {
-			text = `[3,"again",{"currentTime":"2026-01-01T00:00:00Z"}]`
-		}
+	// A CSMS that keeps its first answer and sends it again.
+	stale := func() fault {
+		var first string
 
-		return []string{text}
-	}}
+		return fault{receive: func(text string) []string {
+			if strings.HasPrefix(text, `[3,"again"`) {
+				if first == "" {
+					first = text
+				}
+
+				text = first
+			}
+
+			return []string{text}
+		}}
+	}
 
 	prove(t, rule{
 		version: ocpp201, source: "G02.FR.03, repeated", text: text,
-		check: check, fault: stale,
+		check: check, fault: stale(),
 	}, rule{
 		version: ocpp21, source: "G02.FR.03, repeated", text: text,
-		check: check, fault: stale,
+		check: check, fault: stale(),
 	})
 }
