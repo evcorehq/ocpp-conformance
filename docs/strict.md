@@ -27,11 +27,17 @@ This holds for people and for coding agents.
 
 A candidate runs and must pass too. Only its text is open.
 
-The files that judge the rules are locked with the first stable file:
-`prove_e2e_test.go`, `station_e2e_test.go`, `spec.commit` and
-`scripts/strict.sh`. The files that start the programs are open, because they
-follow the settings and the API of the engine: `engine_e2e_test.go` and
-`csms_e2e_test.go`.
+These files are locked with the first stable file:
+
+- The files that judge the rules: `prove_e2e_test.go`, `station_e2e_test.go`,
+  `spec.commit` and `scripts/strict.sh`.
+- The files that build and start the programs: `engine_e2e_test.go`,
+  `csms_e2e_test.go`, `certificates_e2e_test.go` and
+  `scripts/strict-engine.sh`. With another start, every
+  rule can seem to pass. So a new setting of the engine, or a change of its API,
+  needs a signature too.
+
+`go.mod` is open for new versions, but it must not replace a module.
 
 ## Run it
 
@@ -62,8 +68,10 @@ Each rule runs twice. The check must pass against the engine and fail against
 the fault. So a check that sees nothing cannot stay.
 
 - Quote a rule that the spec states. Do not test a rule that it only implies.
-- Use the helpers of the file itself, of the two judge files and of the two
-  files that start the programs. A stable file cannot use a candidate file.
+- Name the requirement in `source`, such as `B02.FR.09`. The text must then be in
+  the row of that requirement.
+- Use the helpers of the file itself and of the locked files. A stable file
+  cannot use a candidate file.
 - Read the line "fails on a wrong CSMS" with `go test -v`: it must name the
   reason that the rule is about.
 
@@ -103,8 +111,8 @@ The workflow [strict.yml](../.github/workflows/strict.yml) fails when:
 - a candidate rule failed.
 
 The checks run with the `strict.sh` of `main`, so a pull request cannot change
-its own judge. The stable rules run apart from the candidates: only stable files
-and the two files that start the programs are in that run.
+its own judge. The stable rules run apart from the candidates: only locked files
+are in that run.
 
 A library change can break the Go API that `ocpp` uses. The engine then does
 not build, and the workflow gives a warning in place of a result. The suite runs

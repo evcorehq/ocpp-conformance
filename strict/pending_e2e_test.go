@@ -32,13 +32,7 @@ func triggeredIsAnswered(p *probe) {
 
 // notTriggeredIsRefused sends another message than the CSMS asked for.
 func notTriggeredIsRefused(p *probe) {
-	other := `{"timestamp":"` + now() + `","connectorStatus":"Available",` +
-		`"evseId":1,"connectorId":1}`
-	if p.version == ocpp16 {
-		other = `{"connectorId":1,"errorCode":"NoError","status":"Available"}`
-	}
-
-	triggered(p, "Accepted").refused("StatusNotification", other, securityError)
+	triggered(p, "Accepted").refused("StatusNotification", available(p), securityError)
 }
 
 // refusedTriggerIsNoTrigger sends the message after the station said that it
@@ -86,7 +80,24 @@ func TestTriggerWhilePending(t *testing.T) {
 		})
 	}
 
+	for _, version := range []string{ocpp201, ocpp21} {
+		rules = append(rules, rule{
+			version: version, source: "B02.FR.09, report", text: answer,
+			check: reportIsAnswered, fault: refused,
+		})
+	}
+
 	prove(t, rules...)
+}
+
+// reportIsAnswered sends the report that the CSMS asked a pending station for.
+func reportIsAnswered(p *probe) {
+	one := connect(p, "pending")
+	one.boot()
+	one.command("GetBaseReport", `{"requestId":7,"reportBase":"FullInventory"}`)
+	one.answer(one.want("GetBaseReport"), statusAccepted)
+	one.result("NotifyReport",
+		`{"requestId":7,"seqNo":0,"generatedAt":"`+now()+`"}`)
 }
 
 // TestNoCallBeforeAccepted16 checks the answer to a Charge Point of OCPP 1.6

@@ -10,6 +10,8 @@
 #   ca.pem       the root certificate, for the stations and the CSMS
 #   ca.key       its private key, for tcsms: it signs the new
 #                certificate when a station renews its certificate
+#   crl.pem      the certificate revocation list of the root: it is empty. A CSMS
+#                needs one to check the station certificates (A00.FR.407)
 #   server.pem   both server certificates, for the CSMS
 #   server.key   the private keys of both, for the CSMS
 #   chain.pem    an RSA server certificate, and the intermediate CA that signed
@@ -118,15 +120,23 @@ database=index.txt
 new_certs_dir=.
 rand_serial=yes
 default_md=sha256
+default_crl_days=7
+crlnumber=crlnumber
+crl_extensions=crl
 policy=any
 [any]
 organizationName=supplied
 commonName=supplied
+[crl]
+authorityKeyIdentifier=keyid:always
 CONFIGURATION
 : >index.txt
+echo 01 >crlnumber
 quiet_openssl ca -batch -config ca.cnf -cert ca.pem -keyfile ca.key -notext \
   -startdate 20200101000000Z -enddate 20200201000000Z \
   -extfile station.ext -in station.csr -out station-expired.pem
+# The database now holds the expired certificate, which nobody revoked.
+quiet_openssl ca -config ca.cnf -cert ca.pem -keyfile ca.key -gencrl -out crl.pem
 quiet_openssl req -new -key station.key \
   -subj "/O=${organization}/CN=RIG-SN-0002" -out station-other.csr
 quiet_openssl x509 -req -sha256 -days "${days}" -in station-other.csr \
@@ -147,6 +157,6 @@ sign chain-ecdsa server.ext localhost -newkey ec \
 cat subca.pem >>chain.pem
 cat subca.pem >>chain-ecdsa.pem
 
-rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem ca.cnf index.txt* \
+rm -f ./*.csr ./*.ext {rsa,ecdsa}.{pem,key} subca.pem ca.cnf index.txt* crlnumber* \
   [0-9A-F]*.pem
 chmod 644 ./*.pem ./*.key

@@ -6,6 +6,10 @@ name: Rig engine
 # pins. It keeps the run report.
 #
 # It runs by hand, once a week, and on pull requests that change the rig.
+#
+# The weekly run takes main of ocpp and ocppgateway, not the pinned commits, and
+# all stories of each OCPP version: also the ones with a client certificate.
+# Start it by hand with "all" before a release of the engine.
 on:
   workflow_dispatch:
     inputs:
@@ -29,6 +33,11 @@ on:
         description: "Regular expression of the end-to-end tests to run"
         required: false
         default: "TestEngine"
+      all:
+        description: "Run all stories, one job for each OCPP version"
+        type: boolean
+        required: false
+        default: false
   schedule:
     - cron: "0 6 * * 1"
   pull_request:
@@ -54,9 +63,13 @@ concurrency:
 
 jobs:
   run:
-    name: Octane stories against the engine
+    name: Octane stories against the engine ${{ matrix.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON((github.event_name == 'schedule' || inputs.all) && '["1.6", "2.0.1", "2.1"]' || '[""]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -79,11 +92,12 @@ jobs:
       # An empty ref keeps the commit that compose.yaml pins.
       - name: Run the end-to-end tests
         env:
-          RIG_OCPP_REF: ${{ inputs.ocpp_ref }}
-          RIG_OCPP_GATEWAY_REF: ${{ inputs.ocpp_gateway_ref }}
+          RIG_OCPP_REF: ${{ github.event_name == 'schedule' && 'main' || inputs.ocpp_ref }}
+          RIG_OCPP_GATEWAY_REF: ${{ github.event_name == 'schedule' && 'main' || inputs.ocpp_gateway_ref }}
           RIG_TCSMS_REF: ${{ inputs.tcsms_ref }}
-          RIG_STORIES_INPUT: ${{ inputs.stories }}
-          E2E_RUN: ${{ inputs.tests || 'TestEngine' }}
+          RIG_STORIES_INPUT: ${{ matrix.version && 'scenarios' || inputs.stories }}
+          RIG_OCPP_VERSION: ${{ matrix.version }}
+          E2E_RUN: ${{ matrix.version && 'TestEngineStoriesPass' || inputs.tests || 'TestEngine' }}
         # RIG_STORIES is set only when the input is not empty: an empty
         # value would replace the rig default with no story.
         run: |
@@ -96,7 +110,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rig-engine
+          name: rig-engine${{ matrix.version && format('-{0}', matrix.version) }}
           path: |
             results/engine/
             .cache/rig/engine/logs/

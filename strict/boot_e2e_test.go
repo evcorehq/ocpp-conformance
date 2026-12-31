@@ -21,7 +21,18 @@ func refusedUntilAccepted(prefix, status string) func(*probe) {
 		}
 
 		one.refused("Heartbeat", "{}", securityError)
+		one.refused("StatusNotification", available(p), securityError)
 	}
+}
+
+// available is a StatusNotification of the version of the probe.
+func available(p *probe) string {
+	if p.version == ocpp16 {
+		return `{"connectorId":1,"errorCode":"NoError","status":"Available"}`
+	}
+
+	return `{"timestamp":"` + now() + `","connectorStatus":"Available",` +
+		`"evseId":1,"connectorId":1}`
 }
 
 // TestNoCallBeforeAccepted checks the answer to a station that is not
@@ -92,5 +103,45 @@ func TestNoCallToRejectedStation(t *testing.T) {
 	}, rule{
 		version: ocpp21, source: "B03.FR.03", text: text,
 		check: leftAlone, fault: pushy,
+	})
+}
+
+// keepsQueuedCall boots a station that gets Rejected while a command waits for
+// the answer to the one before.
+func keepsQueuedCall(p *probe) {
+	one := connect(p, "rejected")
+	one.command("ClearCache", "{}")
+	one.command("ClearCache", "{}")
+	first := one.want("first CALL")
+	one.quiet("the first CALL has no answer yet")
+
+	if got := one.boot(); got != "Rejected" {
+		p.fatalf("boot: got status %s, want Rejected", got)
+	}
+
+	one.answer(first, statusAccepted)
+	one.quiet("the CSMS starts no message to a rejected station")
+}
+
+// TestNoQueuedCallToRejectedStation checks a command from before the boot.
+func TestNoQueuedCallToRejectedStation(t *testing.T) {
+	const text = "When the CSMS has Rejected the BootNotificationRequest " +
+		"from the Charging Station. | The CSMS SHALL NOT initiate any " +
+		"messages."
+
+	late := fault{reply: func(sent string) string {
+		if strings.HasPrefix(sent, "[3,") {
+			return `[2,"late","ClearCache",{}]`
+		}
+
+		return ""
+	}}
+
+	prove(t, rule{
+		version: ocpp201, source: "B03.FR.03, queued CALL", text: text,
+		check: keepsQueuedCall, fault: late,
+	}, rule{
+		version: ocpp21, source: "B03.FR.03, queued CALL", text: text,
+		check: keepsQueuedCall, fault: late,
 	})
 }

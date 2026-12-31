@@ -53,6 +53,12 @@ type fault struct {
 	path func(p *probe) string
 	// offer replaces the subprotocol that the station offers.
 	offer string
+	// door changes how the station connects, so that the engine takes a
+	// connection that the rule wants refused, or refuses one that it must
+	// take. The number counts the connections of the check from 1.
+	door func(p *probe, number int, from door) door
+	// open hides from the station that the engine closed the connection.
+	open bool
 }
 
 // replace is the fault that writes one text in place of another.
@@ -92,6 +98,8 @@ type probe struct {
 	version string
 	fault   fault
 	failure string
+	// dials counts the connections of the check.
+	dials int
 	// acted is true once the fault changed the conversation.
 	acted atomic.Bool
 }
@@ -106,8 +114,8 @@ func (p *probe) fatalf(format string, args ...any) {
 	panic(stopped{})
 }
 
-// run returns why the check failed, or an empty text.
-func (p *probe) run(check func(*probe)) string {
+// run runs the check. The field failure then says why it failed, or is empty.
+func (p *probe) run(check func(*probe)) {
 	defer func() {
 		cause := recover()
 		if _, ok := cause.(stopped); cause != nil && !ok {
@@ -116,8 +124,6 @@ func (p *probe) run(check func(*probe)) string {
 	}()
 
 	check(p)
-
-	return p.failure
 }
 
 // prove runs each rule twice: against the engine, where it must pass, and
@@ -174,7 +180,26 @@ var (
 	spaces = regexp.MustCompile(`\s+`)
 )
 
-// quoted checks that the text of the rule is in the spec, word for word.
+// requirement finds the id of a requirement, such as B02.FR.09, in a source.
+var requirement = regexp.MustCompile(`(?:[A-Z][0-9]{2}\.)?FR\.[0-9]{2,3}`)
+
+// place returns the part of the spec that the source names: the rows of the
+// requirement tables with its id, or the whole spec for a source without one.
+func place(spec, source string) string {
+	id := requirement.FindString(source)
+	if id == "" {
+		return spec
+	}
+
+	row := regexp.MustCompile(
+		`(?m)^\| *` + regexp.QuoteMeta(id) + `\b.*$`,
+	)
+
+	return strings.Join(row.FindAllString(spec, -1), "\n")
+}
+
+// quoted checks that the text of the rule is in the spec, word for word, and in
+// the requirement that the source names.
 func quoted(t *testing.T, one rule) {
 	t.Helper()
 
@@ -194,7 +219,9 @@ func quoted(t *testing.T, one rule) {
 		return strings.TrimSpace(spaces.ReplaceAllString(text, " "))
 	}
 
-	if !strings.Contains(plain(string(spec)), plain(one.text)) {
+	if !strings.Contains(
+		plain(place(string(spec), one.source)), plain(one.text),
+	) {
 		t.Fatalf("%s is not in %s: %q", one.source, path, one.text)
 	}
 }

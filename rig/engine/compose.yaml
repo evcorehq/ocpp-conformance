@@ -132,6 +132,9 @@ services:
       OCPP_TLS_KEY_FILE: "/tls/server.key"
       # The CA of the station certificates (security profile 3).
       OCPP_STATION_CA_FILE: "/tls/ca.pem"
+      # The gateway refuses a revoked certificate (A00.FR.407), so it needs the
+      # revocation list of that CA.
+      OCPP_STATION_CRL_FILE: "/tls/crl.pem"
       OCPP_LOG_LEVEL: "debug"
     volumes:
       - "../../.cache/rig/tls:/tls:ro"

@@ -23,15 +23,29 @@ with the section names of Conventional Changelog. The project follows
 
 - The server certificate of the rig also has the name `host.docker.internal`, so
   a station in a container can connect with security profiles 2 and 3.
-- The strictness suite in `strict/` proves 67 rules of OCPP 1.6, 2.0.1 and 2.1
-  against the real core and gateway. The maintainer locks a file of rules with
-  their GPG signature. The workflow `strict.yml` runs the suite for every
-  repository of the engine. `docs/strict.md` and ADR 0001 explain it.
+- The strictness suite in `strict/` proves 99 rules of OCPP 1.6, 2.0.1 and 2.1
+  against the real core and two gateways, one of them with TLS. The maintainer
+  locks a file of rules with their GPG signature. The workflow `strict.yml` runs
+  the suite for every repository of the engine. `docs/strict.md` and ADR 0001
+  explain it.
+- The lock of the suite also holds the files that build and start the engine, and
+  refuses a `replace` in `go.mod`. The text of a rule must be in the requirement
+  that its source names.
+- The workflow `Rig engine` runs all stories against `main` of the engine once a
+  week, and by hand with `all`.
+- The rig makes a certificate revocation list, which the gateway needs for
+  security profile 3.
 - The engine target of the rig runs ocpp v0.10.0, the tcsms with the shared API,
   and ocppgateway v0.3.0, with a Valkey server as the queue between them.
 
+### Bug Fixes
+
+- TC_Q_111, TC_Q_112 and TC_Q_125 count for the certificate Bidirectional Power
+  Transfer, not for Smart Charging (errata 2026-09, item 5.4).
+
 ### Documentation
 
+- `discrepancies.md` has D-027 to D-029.
 - `CONTRIBUTING.md` says when the module path needs the major version, such as
   `/v2`.
 

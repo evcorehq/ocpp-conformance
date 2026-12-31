@@ -29,9 +29,9 @@ the evidence is our own runs `18f5346c02ac934a`, `18f536f4a51f2a82`,
 | --- | --- | --- |
 | Core | Yes | All 114 mandatory cases pass, and the 119 conditional cases too |
 | Advanced Security | Yes | All 5 mandatory cases pass |
-| Smart Charging | Yes | All 27 mandatory and 10 conditional cases pass |
+| Smart Charging | Yes | All 24 mandatory and 10 conditional cases pass |
 | ISO 15118 Support | Yes | All 44 mandatory cases pass, and the conditional case too |
-| Bidirectional Power Transfer | Yes | All 5 mandatory and 6 conditional cases pass |
+| Bidirectional Power Transfer | Yes | All 8 mandatory and 6 conditional cases pass |
 | DER Control | Yes | Both mandatory cases pass |
 
 ## Optional features

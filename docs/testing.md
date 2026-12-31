@@ -246,6 +246,8 @@ CI runs the same commands. Run `make check` before pushing.
   folder has the `e2e` build tag. CI runs each target in its own
   workflow: `rig-citrineos.yml` and `rig-engine.yml`. `make rig-citrineos`
   and `make rig-engine` run the same script without the report check.
+  Once a week, `rig-engine.yml` runs all stories against `main` of the engine,
+  with every security profile. Start it with `all` before each release.
 - Strictness suite: `strict/`, run by `make test-strict` and by `strict.yml`. It
   checks single rules of the spec against the real core and gateway. A file in
   `strict/stable.lock` changes only with the signature of the maintainer

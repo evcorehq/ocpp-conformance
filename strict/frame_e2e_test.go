@@ -51,26 +51,41 @@ func TestAnswerHasIDOfCall(t *testing.T) {
 	})
 }
 
-// sendsOneCallAtATime asks for two commands at once and holds the answer to
-// the first one back.
+// sendsOneCallAtATime asks for two more commands, one with another Action, and
+// holds the answer to the first one back.
 func sendsOneCallAtATime(p *probe) {
 	one := accepted(p)
-	commands := []<-chan error{
-		one.command("ClearCache", "{}"), one.command("ClearCache", "{}"),
+	commands := []<-chan error{one.command("ClearCache", "{}")}
+	last := one.want("first CALL")
+
+	commands = append(commands, one.command("ClearCache", "{}"),
+		one.command("GetLocalListVersion", "{}"))
+
+	for range commands[1:] {
+		one.quiet("the CALL " + last.id + " has no answer yet")
+		one.answerWell(last)
+		last = one.want("next CALL")
 	}
 
-	first := one.want("first CALL")
-	one.quiet("the CALL " + first.id + " has no answer yet")
-	one.answer(first, statusAccepted)
-
-	second := one.want("second CALL")
-	one.answer(second, statusAccepted)
+	one.answerWell(last)
 
 	for _, done := range commands {
 		err := <-done
 		if err != nil {
 			p.fatalf("command: %v", err)
 		}
+	}
+}
+
+// answerWell answers a ClearCache or a GetLocalListVersion.
+func (s *station) answerWell(request frame) {
+	switch {
+	case request.action == "ClearCache":
+		s.answer(request, statusAccepted)
+	case s.probe.version == ocpp16:
+		s.answer(request, `{"listVersion":1}`)
+	default:
+		s.answer(request, `{"versionNumber":1}`)
 	}
 }
 
@@ -110,14 +125,41 @@ func TestNoAnswerToSend(t *testing.T) {
 				`"pending":0,"basetime":"` + now() +
 				`","data":[{"t":0,"v":"1"}]}]`)
 			one.quiet("a SEND message gets no answer")
+			one.send(`[6,"send-2","NotifyPeriodicEventStream",{}]`)
+			one.quiet("a wrong SEND message gets no answer")
 			one.result("Heartbeat", "{}")
 		},
 		fault: fault{reply: func(sent string) string {
-			if sent[1] == '6' {
-				return `[3,"send-1",{}]`
+			if strings.HasPrefix(sent, `[6,"send-2"`) {
+				return `[4,"send-2","FormatViolation","",{}]`
 			}
 
 			return ""
 		}},
+	})
+}
+
+// TestUnreadableMessageID checks the id of the answer to a CALL whose own id
+// nobody can read.
+func TestUnreadableMessageID(t *testing.T) {
+	const text = `When also the MessageId cannot be read, the CALLERROR SHALL ` +
+		`contain "-1" as MessageId.`
+
+	check := func(p *probe) {
+		one := accepted(p)
+		one.send(`[2,{},"Heartbeat",{}]`)
+
+		got := one.want("answer to a CALL without a readable id")
+		if got.kind != errorType || got.id != "-1" {
+			p.fatalf("got %s, want a CALLERROR with the id -1", got.text)
+		}
+	}
+
+	prove(t, rule{
+		version: ocpp201, source: "Part 4 section 4.2.3", text: text,
+		check: check, fault: replace(`"-1"`, `""`),
+	}, rule{
+		version: ocpp21, source: "Part 4 section 4.2.3", text: text,
+		check: check, fault: replace(`"-1"`, `""`),
 	})
 }

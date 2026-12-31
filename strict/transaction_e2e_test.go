@@ -63,6 +63,15 @@ func TestStopOfLostTransaction(t *testing.T) {
 				`{"transactionId":-1,"meterStop":10,"timestamp":"`+now()+`"}`)
 		},
 		fault: fault{receive: refuseAnswer},
+	}, rule{
+		version: ocpp16, source: "section 4.8, MeterValues of -1",
+		text: "The Central System SHALL respond as if these messages refer " +
+			"to a valid transactionId, so that the Charge Point is not " +
+			"blocked by this.",
+		check: answers("MeterValues", `{"connectorId":1,"transactionId":-1,`+
+			`"meterValue":[{"timestamp":"`+now()+
+			`","sampledValue":[{"value":"1"}]}]}`),
+		fault: fault{receive: refuseAnswer},
 	})
 }
 
@@ -116,5 +125,34 @@ func TestTransactionEvent(t *testing.T) {
 	}, rule{
 		version: ocpp21, source: "E01.FR.12", text: status,
 		check: good, fault: replace(`"idTokenInfo"`, `"info"`),
+	})
+}
+
+// everyEventIsAnswered sends the three events of one transaction.
+func everyEventIsAnswered(p *probe) {
+	one := accepted(p)
+	id := identity("transaction")
+
+	for number, kind := range []string{"Started", "Updated", "Ended"} {
+		one.result("TransactionEvent", fmt.Sprintf(
+			`{"eventType":"%s","timestamp":"%s","triggerReason":"Trigger",`+
+				`"seqNo":%d,"transactionInfo":{"transactionId":"%s"}}`,
+			kind, now(), number, id))
+	}
+}
+
+// TestEveryTransactionEventGetsAnswer checks the answer to each eventType.
+func TestEveryTransactionEventGetsAnswer(t *testing.T) {
+	const text = "When CSMS receives a TransactionEventRequest | CSMS SHALL " +
+		"respond with TransactionEventResponse."
+
+	refused := fault{receive: refuseAnswer}
+
+	prove(t, rule{
+		version: ocpp201, source: "J02.FR.19", text: text,
+		check: everyEventIsAnswered, fault: refused,
+	}, rule{
+		version: ocpp21, source: "J02.FR.19", text: text,
+		check: everyEventIsAnswered, fault: refused,
 	})
 }
