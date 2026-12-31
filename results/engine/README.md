@@ -47,6 +47,21 @@ pull request with `git add -f`.
 | [18f5346e929cba10](18f5346e929cba10/) | gateway 618405b (two nodes, one with TLS), core 8fd325b, reference CSMS 03b28bb | fd4c489 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites. Run 1 of 3 for the [score](../README.md) | 92 passed | [CI run 52162196235](https://github.com/evcorehq/ocpp-conformance/actions/runs/52162196235) |
 | [18f536fa70ef7729](18f536fa70ef7729/) | gateway 618405b (two nodes, one with TLS), core 8fd325b, reference CSMS 03b28bb | fd4c489 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites. Run 2 of 3 for the [score](../README.md); `octane.json` only | 92 passed | [CI run 52167911342](https://github.com/evcorehq/ocpp-conformance/actions/runs/52167911342) |
 | [18f536fd002c1a7d](18f536fd002c1a7d/) | gateway 618405b (two nodes, one with TLS), core 8fd325b, reference CSMS 03b28bb | fd4c489 (`rig/octane.commit`) | the stories that only OCPP 2.1 has, and the prerequisites. Run 3 of 3 for the [score](../README.md); `octane.json` only | 92 passed | [CI run 52167915538](https://github.com/evcorehq/ocpp-conformance/actions/runs/52167915538) |
+| [18f65f383dc545e5](18f65f383dc545e5/) | gateway 7baf177 (two nodes, one with TLS), core 9176e6b, tcsms 73c45bc | fd4c489 (`rig/octane.commit`) | all stories of OCPP 1.6: 82 | 82 passed | [CI run 52987316007](https://github.com/evcorehq/ocpp-conformance/actions/runs/52987316007) |
+| [18f65f3174740155](18f65f3174740155/) | gateway 7baf177 (two nodes, one with TLS), core 9176e6b, tcsms 73c45bc | fd4c489 (`rig/octane.commit`) | all stories of OCPP 2.0.1: 227 | 227 passed | [CI run 52987316007](https://github.com/evcorehq/ocpp-conformance/actions/runs/52987316007) |
+| [18f65f28efed531d](18f65f28efed531d/) | gateway 7baf177 (two nodes, one with TLS), core 9176e6b, tcsms 73c45bc | fd4c489 (`rig/octane.commit`) | all stories of OCPP 2.1, with the runs of the ones of OCPP 2.0.1 in OCPP 2.1: 307 | 307 passed | [CI run 52987316007](https://github.com/evcorehq/ocpp-conformance/actions/runs/52987316007) |
+
+## Runs 18f65f383dc545e5, 18f65f3174740155 and 18f65f28efed531d
+
+The `Rig engine` workflow ran them by hand with the input `all`: one job for
+each OCPP version. They are the first runs after the fixes of 31 December 2026:
+the core takes a boot without the optional serialNumber (D-028), the gateway
+checks a certificate revocation list, and the setpoint of the operation mode
+ExternalSetpoint is allowed (D-027). The three draft PICS name these programs.
+
+`octane compare` of 18f65f383dc545e5 against the CitrineOS run
+18f4793b537596dd reports the same stories as run 18f4795d636bb9d2 below. Against
+that run, no message of the engine is different but the free values.
 
 ## Runs 18f4a9b64bfea4a1, 18f4a9a846d0ebb2, 18f4ab58fdddde72 and 18f4ab4c2d6df062
 
@@ -57,9 +72,9 @@ job. Together they have 593 stories, and cover the 72 cases of
 [certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md) and the 314 of
 [certification-ocpp-2.1.md](../../certification-ocpp-2.1.md). Octane c037236
 differs from cf3dd30 in no story but the id of
-`chargingprofile_transaction_accepted`. The programs are the ones that the
-draft PICS of [OCPP 2.0.1](../../pics-ocpp-2.0.1.md) and
-[OCPP 2.1](../../pics-ocpp-2.1.md) name.
+`chargingprofile_transaction_accepted`. The first draft PICS of
+[OCPP 2.0.1](../../pics-ocpp-2.0.1.md) and [OCPP 2.1](../../pics-ocpp-2.1.md)
+named these programs.
 
 ## Runs 18f4a372a8af121c and 18f4a564505939b5
 
@@ -101,8 +116,8 @@ run passed `TestEngineKeepsSocketWhileCoreRestarts` and
 The `Rig engine` workflow ran it by hand, with the `stories` input set to
 all 82 story paths. The two new ones renew the certificate of a station: the
 reference CSMS signs it with the root certificate of the rig. The programs
-are the ones that the [draft PICS](../../pics-ocpp-1.6.md) names. The same CI
-run passed `TestEngineKeepsSocketWhileCoreRestarts` and
+are the ones that the first [draft PICS](../../pics-ocpp-1.6.md) named. The same
+CI run passed `TestEngineKeepsSocketWhileCoreRestarts` and
 `TestEngineKeepsSessionState`.
 
 `octane compare` against the CitrineOS run 18f4793b537596dd reports the lines of

@@ -61,7 +61,7 @@ transaction ids and intervals). Where CitrineOS has no passing record, the
 story, written from the spec, decides alone.
 
 The engine results come from run
-[18f4795d636bb9d2](results/engine/README.md), compared with
+[18f65f383dc545e5](results/engine/README.md), compared with
 `octane compare` against the CitrineOS run 18f4793b537596dd.
 
 ## Core

@@ -47,6 +47,8 @@ with the section names of Conventional Changelog. The project follows
 ### Documentation
 
 - `discrepancies.md` has D-027 to D-029.
+- The three draft PICS and the certification maps name the engine of 31 December
+  2026 and its runs. It passes every case.
 - `CONTRIBUTING.md` says when the module path needs the major version, such as
   `/v2`.
 

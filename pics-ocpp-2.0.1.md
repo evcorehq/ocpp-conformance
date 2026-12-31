@@ -10,9 +10,7 @@ questions for a CSMS, in
 The DUT is the engine with
 [tcsms](https://github.com/evcorehq/tcsms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own runs `18f5346c02ac934a`, `18f536f4a51f2a82`,
-`18f536fbf34a654d`, `18f5346e929cba10`, `18f536fa70ef7729` and
-`18f536fd002c1a7d`, in
+the evidence is our own run `18f65f3174740155`, in
 [certification-ocpp-2.0.1.md](certification-ocpp-2.0.1.md).
 
 ## General information
@@ -21,7 +19,7 @@ the evidence is our own runs `18f5346c02ac934a`, `18f536f4a51f2a82`,
 | --- | --- |
 | Vendor name | To be decided |
 | DUT | CSMS |
-| OCPP Software version | Core 8fd325b, gateway 618405b, tcsms 03b28bb. No release yet |
+| OCPP Software version | Core 9176e6b, gateway 7baf177, tcsms 73c45bc. No release yet |
 | Communication technology | Ethernet |
 
 ## Claimed profiles

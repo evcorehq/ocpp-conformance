@@ -34,13 +34,11 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 A case that two profiles need counts once in the last row. TC_K_10 is conditional
 for Smart Charging and mandatory for ISO 15118 Support.
 
-The engine results come from runs `18f5346c02ac934a`,
-`18f536f4a51f2a82`, `18f536fbf34a654d`, `18f5346e929cba10`,
-`18f536fa70ef7729` and `18f536fd002c1a7d`.
+The engine results come from run `18f65f28efed531d`.
 The CitrineOS results come from runs `18f53715550310b7`,
 `18f53710a2505a85`, `18f53716f5d81a61`, `18f53446773d63d0`,
 `18f5356c04751f34` and `18f53568a98d2903`.
-A case passes when all its stories pass in all these runs.
+A case passes when all its stories pass in all runs of its column.
 
 ## Core
 

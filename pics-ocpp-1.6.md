@@ -9,7 +9,7 @@ Advanced Security. It follows Appendix A of
 The DUT is the engine with
 [tcsms](https://github.com/evcorehq/tcsms), because the
 engine asks a CSMS for each business answer. No test laboratory has run it:
-the evidence is our own run 18f4795d636bb9d2,
+the evidence is our own run 18f65f383dc545e5,
 [certification.md](certification.md).
 
 ## General information
@@ -19,7 +19,7 @@ the evidence is our own run 18f4795d636bb9d2,
 | Vendor name | To be decided |
 | DUT | CSMS |
 | Product subtype | N.A. |
-| OCPP Software version | Core 97603cc, gateway b20f22d, tcsms fa9c484. No release yet |
+| OCPP Software version | Core 9176e6b, gateway 7baf177, tcsms 73c45bc. No release yet |
 | Support for milliseconds in OCPP messages | Yes |
 | Communication technology | Ethernet |
 
