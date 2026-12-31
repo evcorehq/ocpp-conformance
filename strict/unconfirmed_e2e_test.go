@@ -4,6 +4,7 @@ package strict_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -42,7 +43,8 @@ func TestSendAtAnyTime(t *testing.T) {
 			"before sending it.",
 		check: func(p *probe) {
 			one := accepted(p)
-			one.send(`[2,"slow","TransactionEvent",` + event(slowToken) + `]`)
+			release := one.hold()
+			one.send(`[2,"held","TransactionEvent",` + event(heldToken) + `]`)
 
 			for number := range many {
 				one.send(fmt.Sprintf(
@@ -51,11 +53,22 @@ func TestSendAtAnyTime(t *testing.T) {
 						`"data":[{"t":0,"v":"1"}]}]`, number, now()))
 			}
 
+			release()
+
 			got := one.want("answer to the CALL before the SEND messages")
-			if got.kind != resultType || got.id != "slow" {
-				p.fatalf("got %s, want the CALLRESULT of slow", got.text)
+			if got.kind != resultType || got.id != "held" {
+				p.fatalf("got %s, want the CALLRESULT of held", got.text)
 			}
+
+			// Nothing else came, and the connection is still open.
+			one.result("Heartbeat", "{}")
 		},
-		fault: fault{receive: refuseAnswer},
+		fault: fault{reply: func(sent string) string {
+			if strings.HasPrefix(sent, `[6,"stream-99"`) {
+				return `[4,"stream-99","GenericError","",{}]`
+			}
+
+			return ""
+		}},
 	})
 }

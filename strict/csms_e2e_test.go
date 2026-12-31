@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net"
 	"strings"
+	"sync"
 	"time"
 
 	decider16 "github.com/evcorehq/ocppapi/ocpp16/decider"
@@ -26,9 +27,10 @@ const (
 	// goodToken and blockedToken are the identifiers that the CSMS knows.
 	goodToken    = "GOOD"
 	blockedToken = "BLOCKED"
-	// slowToken is good too, but the CSMS needs slowTime for it.
-	slowToken = "SLOW"
-	slowTime  = 3 * time.Second
+	// heldToken is good too, but the CSMS waits with its answer: see hold.
+	heldToken = "HELD"
+	// holdTime bounds that wait. The engine gives the CSMS 10 seconds.
+	holdTime = 8 * time.Second
 )
 
 type (
@@ -45,6 +47,18 @@ type (
 		decider21.UnimplementedDeciderServiceServer
 	}
 )
+
+// held has a channel for each station whose answer the CSMS holds back.
+var held sync.Map
+
+// hold makes the CSMS wait with its answer to heldToken until the station
+// calls the function that it returns.
+func (s *station) hold() func() {
+	release := make(chan struct{})
+	held.Store(s.id, release)
+
+	return func() { close(release) }
+}
 
 // serveCSMS starts the CSMS of the tests and returns its address.
 func serveCSMS() (string, error) {
@@ -190,8 +204,13 @@ func (csms21) TransactionEvent(
 		}, nil
 	}
 
-	if token.GetIdToken() == slowToken {
-		time.Sleep(slowTime)
+	if token.GetIdToken() == heldToken {
+		if release, ok := held.Load(request.GetStationId()); ok {
+			select {
+			case <-release.(chan struct{}):
+			case <-time.After(holdTime):
+			}
+		}
 	}
 
 	info := &types21.IdTokenInfoType{Status: ok}
