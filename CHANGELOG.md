@@ -41,8 +41,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Bug Fixes
 
-- TC_Q_111, TC_Q_112 and TC_Q_125 count for the certificate Bidirectional Power
-  Transfer, not for Smart Charging (errata 2026-09, item 5.4).
+- Three cases of OCPP 2.1 count for the certificate Bidirectional Power Transfer,
+  not for Smart Charging (errata 2026-09, item 5.4).
 
 ### Documentation
 

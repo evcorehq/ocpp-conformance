@@ -17,6 +17,9 @@
 
 set -euo pipefail
 
+# A workspace could take a module from another folder, as a replace does.
+export GOWORK=off
+
 readonly MAINTAINER="aasanchez"
 readonly LOCK="stable.lock"
 # The files that judge every rule, and the ones that build and start the engine

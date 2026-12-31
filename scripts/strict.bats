@@ -135,6 +135,12 @@ commit() {
   [[ "${output}" == *"must not replace a module"* ]]
 }
 
+@test "verify reads no workspace" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  printf 'go 1.26\n\nuse ./missing\n' > go.work
+  scripts/strict.sh verify
+}
+
 @test "verify fails on a deleted rule" {
   scripts/strict.sh sign strict/boot_e2e_test.go
   rm strict/boot_e2e_test.go
