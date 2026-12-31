@@ -4,6 +4,8 @@ package strict_test
 
 import (
 	"context"
+	"crypto/tls"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -73,9 +75,37 @@ func connect(p *probe, prefix string) *station {
 	return one
 }
 
+// door is how a station connects: without TLS and without a password when it is
+// empty.
+type door struct {
+	// config is the TLS configuration. With it, the station goes to the
+	// gateway that speaks TLS.
+	config *tls.Config
+	// password goes into the Authorization header.
+	password string
+}
+
 // dial opens a websocket for the identity. It returns the HTTP status of a
 // refused connection.
 func dial(p *probe, id, subprotocol string) (*station, int, error) {
+	return dialAt(p, id, subprotocol, door{})
+}
+
+// dialAt is dial for a station that connects in another way.
+func dialAt(
+	p *probe, id, subprotocol string, at door,
+) (*station, int, error) {
+	p.dials++
+
+	if p.fault.door != nil {
+		changed := p.fault.door(p, p.dials, at)
+		if changed != at {
+			p.acted.Store(true)
+		}
+
+		at = changed
+	}
+
 	if p.fault.path != nil {
 		id = p.fault.path(p)
 		p.acted.Store(true)
@@ -89,10 +119,24 @@ func dial(p *probe, id, subprotocol string) (*station, int, error) {
 	ctx, cancel := context.WithTimeout(p.t.Context(), answerTime)
 	defer cancel()
 
-	socket, response, err := websocket.Dial(
-		ctx, "ws://"+stationAddress+"/"+id,
-		&websocket.DialOptions{Subprotocols: []string{subprotocol}},
-	)
+	options := &websocket.DialOptions{
+		Subprotocols: []string{subprotocol}, HTTPHeader: http.Header{},
+	}
+	address := "ws://" + stationAddress + "/" + id
+
+	if at.password != "" {
+		options.HTTPHeader.Set("Authorization", "Basic "+
+			base64.StdEncoding.EncodeToString([]byte(id+":"+at.password)))
+	}
+
+	if at.config != nil {
+		address = "wss://" + secureAddress + "/" + id
+		options.HTTPClient = &http.Client{
+			Transport: &http.Transport{TLSClientConfig: at.config},
+		}
+	}
+
+	socket, response, err := websocket.Dial(ctx, address, options)
 	if err != nil {
 		if response != nil {
 			return nil, response.StatusCode, fmt.Errorf("dial: %w", err)
@@ -114,11 +158,17 @@ func dial(p *probe, id, subprotocol string) (*station, int, error) {
 
 // read passes on what the engine sends, changed by the fault.
 func (s *station) read() {
-	defer close(s.closed)
-
 	for {
 		_, data, err := s.socket.Read(context.Background())
 		if err != nil {
+			if s.probe.fault.open {
+				s.probe.acted.Store(true)
+
+				return
+			}
+
+			close(s.closed)
+
 			return
 		}
 
@@ -182,6 +232,15 @@ func (s *station) quiet(why string) {
 	got, err := s.next(quietTime)
 	if err == nil {
 		s.probe.fatalf("%s, but the station got %s", why, got.text)
+	}
+}
+
+// ended ends the check when the engine leaves the connection open.
+func (s *station) ended() {
+	select {
+	case <-s.closed:
+	case <-time.After(answerTime):
+		s.probe.fatalf("the connection is still open after %v", answerTime)
 	}
 }
 

@@ -15,7 +15,7 @@ PostgreSQL 19 and a Valkey queue.
 | `database` | `postgres:19` | The database of the core and of `tcsms` (engine ADR 0027). The gateway has none |
 | `queue` | `valkey/valkey:9` | The queue between the gateways and the core (engine ADR 0043) |
 | `gateway` | [evcorehq/ocppgateway](https://github.com/evcorehq/ocppgateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
-| `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh) |
+| `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh). It refuses a station certificate that the revocation list of that script holds |
 | `core` | [evcorehq/ocpp](https://github.com/evcorehq/ocpp) | The core program: runs the migrations, serves the gateway contract and the APIs for the CSMS. It opens no WebSocket |
 | `tcsms` | [evcorehq/tcsms](https://github.com/evcorehq/tcsms) | The token table and the Decider that the core asks. Its tables live in the schema `tcsms`. Its operator API (tokens, commands and payments) listens on port 8081 and its Deciders (gRPC) on port 8082. The core's `OCPP_DECIDER_ADDRESS` points at it |
 | `control-adapter` | This repository, `cmd/engine-adapter` | Octane's control contract (Octane ADR 0021), version 1, on port 8100 |
@@ -66,6 +66,14 @@ repository: a branch, a tag, a commit or a pull request.
 ```sh
 make rig-engine                                    # the pinned commits
 RIG_OCPP_GATEWAY_REF=refs/pull/9/head make rig-engine  # an open pull request
+```
+
+The pins are a release. So once a week, and before each release of the engine,
+the workflow `Rig engine` runs all stories against `main`, one job for each OCPP
+version. To start that by hand:
+
+```sh
+gh workflow run rig-engine.yml -f all=true -f ocpp_ref=main -f ocpp_gateway_ref=main
 ```
 
 To move a pin, change the commit in `compose.yaml`, run `make rig-engine`

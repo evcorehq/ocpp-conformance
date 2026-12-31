@@ -5,7 +5,6 @@ package strict_test
 import (
 	"net/http"
 	"testing"
-	"time"
 )
 
 // unknownIsNotFound connects a station that nobody registered.
@@ -59,11 +58,7 @@ func otherProtocolIsClosed(p *probe) {
 		p.fatalf("the engine agrees to %q", got)
 	}
 
-	select {
-	case <-one.closed:
-	case <-time.After(answerTime):
-		p.fatalf("the connection is still open after %v", answerTime)
-	}
+	one.ended()
 }
 
 // TestOtherSubprotocolIsClosed checks what happens when the engine speaks no

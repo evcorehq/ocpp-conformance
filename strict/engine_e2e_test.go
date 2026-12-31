@@ -32,7 +32,9 @@ const (
 // The addresses of the engine under test, set once by TestMain.
 var (
 	stationAddress string
-	apiAddress     string
+	// secureAddress is the one of a second gateway, which speaks TLS.
+	secureAddress string
+	apiAddress    string
 )
 
 var (
@@ -55,8 +57,8 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// runWithEngine starts PostgreSQL, the queue, the CSMS, the core and the
-// gateway, runs the tests and stops everything.
+// runWithEngine starts PostgreSQL, the queue, the CSMS, the core and two
+// gateways, one of them with TLS, runs the tests and stops everything.
 func runWithEngine(m *testing.M) (int, error) {
 	core, gateway := os.Getenv("STRICT_CORE"), os.Getenv("STRICT_GATEWAY")
 	if core == "" || gateway == "" || os.Getenv("STRICT_SPEC") == "" {
@@ -111,6 +113,29 @@ func runWithEngine(m *testing.M) (int, error) {
 		return 0, err
 	}
 
+	folder, err := os.MkdirTemp("", "strict")
+	if err != nil {
+		return 0, fmt.Errorf("folder of the certificates: %w", err)
+	}
+
+	defer func() { _ = os.RemoveAll(folder) }()
+
+	secure, err := writeTLS(folder)
+	if err != nil {
+		return 0, err
+	}
+
+	secureAddress = freeAddress()
+
+	stop, err = program(ctx, gateway, secureAddress, append(secure, queueURL,
+		"OCPP_STATION_LISTEN_ADDRESS="+secureAddress,
+		"OCPP_GATEWAY_ID=strict-tls")...)
+	defer stop()
+
+	if err != nil {
+		return 0, err
+	}
+
 	return m.Run(), nil
 }
 
@@ -159,7 +184,11 @@ func program(
 	log := io.Discard
 
 	if folder := os.Getenv("STRICT_LOGS"); folder != "" {
-		file, err := os.Create(filepath.Join(folder, filepath.Base(path)+".log"))
+		_, port, _ := net.SplitHostPort(address)
+
+		file, err := os.Create(
+			filepath.Join(folder, filepath.Base(path)+"-"+port+".log"),
+		)
 		if err != nil {
 			return func() {}, fmt.Errorf("log: %w", err)
 		}
@@ -252,9 +281,21 @@ func api(ctx context.Context, path, body string) error {
 	return nil
 }
 
-// register adds a station to the registry of the engine.
+// register adds a station without a security profile to the registry of the
+// engine.
 func register(p *probe, id string) {
-	err := api(p.t.Context(), "/v1/stations", `{"stationId":"`+id+`"}`)
+	registerWith(p, id, "")
+}
+
+// registerWith adds a station with more fields, such as `"securityProfile":3`.
+func registerWith(p *probe, id, fields string) {
+	if fields != "" {
+		fields = "," + fields
+	}
+
+	err := api(
+		p.t.Context(), "/v1/stations", `{"stationId":"`+id+`"`+fields+`}`,
+	)
 	if err != nil {
 		p.fatalf("register %s: %v", id, err)
 	}

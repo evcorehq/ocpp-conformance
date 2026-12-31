@@ -4217,27 +4217,6 @@
           "stories": [
             "chargingprofile_dynamic_pulled"
           ]
-        },
-        {
-          "id": "TC_Q_111",
-          "mandatory": true,
-          "stories": [
-            "v2x_externalsetpoint_accepted"
-          ]
-        },
-        {
-          "id": "TC_Q_112",
-          "mandatory": true,
-          "stories": [
-            "v2x_externallimits_accepted"
-          ]
-        },
-        {
-          "id": "TC_Q_125",
-          "mandatory": true,
-          "stories": [
-            "v2x_idle_evsesleep"
-          ]
         }
       ]
     },
@@ -4616,6 +4595,20 @@
           ]
         },
         {
+          "id": "TC_Q_111",
+          "mandatory": true,
+          "stories": [
+            "v2x_externalsetpoint_accepted"
+          ]
+        },
+        {
+          "id": "TC_Q_112",
+          "mandatory": true,
+          "stories": [
+            "v2x_externallimits_accepted"
+          ]
+        },
+        {
           "id": "TC_Q_117",
           "mandatory": false,
           "stories": [
@@ -4641,6 +4634,13 @@
           "mandatory": true,
           "stories": [
             "v2x_localloadbalancing_accepted"
+          ]
+        },
+        {
+          "id": "TC_Q_125",
+          "mandatory": true,
+          "stories": [
+            "v2x_idle_evsesleep"
           ]
         }
       ]

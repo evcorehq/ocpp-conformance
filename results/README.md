@@ -48,9 +48,9 @@ score` means all of them.
 | --- | --- | --- | --- |
 | Core | 37 of 51 | 104 of 104 | 110 of 114 |
 | Advanced Security | 1 of 3 | 4 of 4 | 5 of 5 |
-| Smart Charging | 5 of 5 | 4 of 21 | 4 of 27 |
+| Smart Charging | 5 of 5 | 4 of 21 | 4 of 24 |
 | ISO 15118 Support | - | 17 of 36 | 17 of 44 |
-| Bidirectional Power Transfer | - | - | 0 of 5 |
+| Bidirectional Power Transfer | - | - | 0 of 8 |
 | DER Control | - | - | 0 of 2 |
 
 The engine passes every mandatory case.

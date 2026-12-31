@@ -25,9 +25,9 @@ A story whose id ends in `@2.1` is one that runs in OCPP 2.0.1 and in OCPP
 | --- | --- | --- | --- |
 | Core | 114 | 119 | 233 |
 | Advanced Security | 5 | 0 | 5 |
-| Smart Charging | 27 | 10 | 37 |
+| Smart Charging | 24 | 10 | 34 |
 | ISO 15118 Support | 44 | 1 | 45 |
-| Bidirectional Power Transfer | 5 | 6 | 11 |
+| Bidirectional Power Transfer | 8 | 6 | 14 |
 | DER Control | 2 | 0 | 2 |
 | All | 178 | 136 | 314 |
 
@@ -328,9 +328,6 @@ A case passes when all its stories pass in all these runs.
 | TC_K_109 | C | `chargingprofile_externalconstraints_id` | discrepancy | passes |
 | TC_K_118 | C | `prioritycharging_remote_activated` | no endpoint | passes |
 | TC_K_121 | M | `chargingprofile_dynamic_pulled` | discrepancy | passes |
-| TC_Q_111 | M | `v2x_externalsetpoint_accepted` | discrepancy | passes |
-| TC_Q_112 | M | `v2x_externallimits_accepted` | discrepancy | passes |
-| TC_Q_125 | M | `v2x_idle_evsesleep` | no endpoint | passes |
 
 ## ISO 15118 Support
 
@@ -396,10 +393,13 @@ profile needs them, and here TC_K_10 is mandatory.
 | TC_Q_108 | C | `v2x_centralsetpoint_accepted` | no endpoint | passes |
 | TC_Q_109 | M | `v2x_dynamicprofile_pushed` | discrepancy | passes |
 | TC_Q_110 | M | `v2x_dynamicprofile_pulled` | discrepancy | passes |
+| TC_Q_111 | M | `v2x_externalsetpoint_accepted` | discrepancy | passes |
+| TC_Q_112 | M | `v2x_externallimits_accepted` | discrepancy | passes |
 | TC_Q_117 | C | `v2x_centralfrequency_pushed` | discrepancy | passes |
 | TC_Q_120 | C | `v2x_localfrequency_afrr` | discrepancy | passes |
 | TC_Q_121 | C | `v2x_localfrequency_transaction` | no endpoint | passes |
 | TC_Q_124 | M | `v2x_localloadbalancing_accepted` | discrepancy | passes |
+| TC_Q_125 | M | `v2x_idle_evsesleep` | no endpoint | passes |
 
 ## DER Control
 

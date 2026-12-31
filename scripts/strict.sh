@@ -19,13 +19,15 @@ set -euo pipefail
 
 readonly MAINTAINER="aasanchez"
 readonly LOCK="stable.lock"
-# The files that judge every rule. They are locked with the first stable file.
+# The files that judge every rule, and the ones that build and start the engine
+# and the CSMS: with another start, every rule can seem to pass. They are locked
+# with the first stable file.
 readonly JUDGES=(
-  ../scripts/strict.sh prove_e2e_test.go spec.commit station_e2e_test.go
+  ../scripts/strict-engine.sh ../scripts/strict.sh
+  certificates_e2e_test.go csms_e2e_test.go engine_e2e_test.go
+  prove_e2e_test.go spec.commit
+  station_e2e_test.go
 )
-# The files that start the engine and the CSMS. They follow the settings and
-# the API of the engine, so they are not locked.
-readonly STARTERS=(csms_e2e_test.go engine_e2e_test.go)
 
 cd "${STRICT_DIR:-$(dirname "${BASH_SOURCE[0]}")/../strict}"
 
@@ -107,8 +109,13 @@ verify() {
     [[ "${file}" != *.go ]] || files+=("${file}")
   done < <(locked_files)
 
+  # The hashes do not cover the code of a module. go.sum does, but not for a
+  # module that comes from another place.
+  ! grep -qE '^[[:space:]]*replace([[:space:]]|\()' ../go.mod ||
+    fail "go.mod must not replace a module"
+
   # A helper in a file that is not locked could change a stable rule.
-  go vet -tags=e2e "${files[@]}" "${STARTERS[@]}" ||
+  go vet -tags=e2e "${files[@]}" ||
     fail "a stable file uses a file that is not stable"
   echo "strict: $(locked_files | wc -l | tr -d ' ') files are as signed"
 }
@@ -160,7 +167,7 @@ go_test() {
 # run keeps the stable rules apart from the candidates, so that the code of a
 # candidate cannot change how a stable rule runs.
 run() {
-  local file stable=() open=() helpers=("${STARTERS[@]}") status=0
+  local file stable=() open=() helpers=() status=0
   mkdir -p ../reports
 
   if [[ -f "${LOCK}" ]]; then
@@ -168,8 +175,7 @@ run() {
       [[ -f "${file}" ]] || fail "strict/${file} is gone"
       stable+=("${file}")
     done < <(locked_files | grep '\.go$')
-    go_test ../reports/strict-stable.json "${stable[@]}" "${STARTERS[@]}" ||
-      status=$?
+    go_test ../reports/strict-stable.json "${stable[@]}" || status=$?
     report ../reports/strict-stable.json
   fi
 

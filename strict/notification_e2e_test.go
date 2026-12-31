@@ -133,11 +133,12 @@ func TestNotifyEventGetsEmptyAnswer(t *testing.T) {
 // TestUnknownVendor checks the answer to a DataTransfer of a vendor that
 // nobody knows. The enumeration (section 7.23) has the name UnknownVendorId.
 func TestUnknownVendor(t *testing.T) {
+	const text = "If the recipient of the request has no implementation for " +
+		"the specific vendorId it SHALL return a status ‘UnknownVendor’ and " +
+		"the data element SHALL not be present."
+
 	prove(t, rule{
-		version: ocpp16, source: "section 4.3",
-		text: "If the recipient of the request has no implementation for " +
-			"the specific vendorId it SHALL return a status ‘UnknownVendor’ " +
-			"and the data element SHALL not be present.",
+		version: ocpp16, source: "section 4.3", text: text,
 		check: func(p *probe) {
 			answer := accepted(p).result("DataTransfer",
 				`{"vendorId":"com.example.nobody","data":"x"}`)
@@ -149,6 +150,18 @@ func TestUnknownVendor(t *testing.T) {
 			}
 		},
 		fault: replace("UnknownVendorId", "Accepted"),
+	}, rule{
+		version: ocpp16, source: "section 4.3, data of the CSMS", text: text,
+		check: func(p *probe) {
+			_, got := accepted(p).call("DataTransfer",
+				`{"vendorId":"`+wrongVendor+`"}`)
+			if strings.Contains(got.text, `"data"`) {
+				p.fatalf("got %s, want no data", got.text)
+			}
+		},
+		fault: fault{receive: func(text string) []string {
+			return []string{strings.Replace(text, "{}", `{"data":"x"}`, 1)}
+		}},
 	})
 }
 

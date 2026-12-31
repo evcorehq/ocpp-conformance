@@ -38,4 +38,6 @@ signature is a visible act in any case.
 - A library change that breaks a stable rule fails before it is merged.
 - A new release of the spec text needs a signature too, because `spec.commit`
   is locked.
+- The files that start the engine are locked too, because they can fake a
+  result. So a new setting of the engine needs a signature.
 - An administrator can still remove the check itself.

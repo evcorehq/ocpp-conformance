@@ -12,11 +12,12 @@ setup_file() {
 
 setup() {
   mkdir -p "${BATS_TEST_TMPDIR}/repo/scripts" "${BATS_TEST_TMPDIR}/repo/strict"
-  cp "${BATS_TEST_DIRNAME}/strict.sh" "${BATS_TEST_TMPDIR}/repo/scripts"
+  cp "${BATS_TEST_DIRNAME}/strict.sh" "${BATS_TEST_DIRNAME}/strict-engine.sh" \
+    "${BATS_TEST_TMPDIR}/repo/scripts"
   cd "${BATS_TEST_TMPDIR}/repo"
 
   local file
-  for file in prove station engine csms; do
+  for file in prove station engine csms certificates; do
     printf '//go:build e2e\n\npackage strict_test\n' \
       > "strict/${file}_e2e_test.go"
   done
@@ -93,7 +94,7 @@ commit() {
   scripts/strict.sh sign strict/boot_e2e_test.go
   run scripts/strict.sh verify HEAD
   [ "${status}" -eq 0 ]
-  [[ "${output}" == *"5 files are as signed"* ]]
+  [[ "${output}" == *"9 files are as signed"* ]]
 }
 
 @test "verify fails on an edited rule" {
@@ -110,6 +111,28 @@ commit() {
   echo '// weaker' >> strict/prove_e2e_test.go
   run scripts/strict.sh verify
   [ "${status}" -eq 1 ]
+}
+
+# The TestMain of a starter can print that a rule passed and run nothing.
+@test "verify fails on an edited starter" {
+  local file
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  commit
+  for file in strict/{engine,csms,certificates}_e2e_test.go scripts/strict-engine.sh; do
+    echo '# weaker' >> "${file}"
+    run scripts/strict.sh verify
+    [ "${status}" -eq 1 ]
+    [[ "${output}" == *"${file##*/}: FAILED"* ]]
+    git checkout --quiet "${file}"
+  done
+}
+
+@test "verify fails when go.mod replaces a module" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  echo 'replace example.com/ocppapi => ./other' >> go.mod
+  run scripts/strict.sh verify
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"must not replace a module"* ]]
 }
 
 @test "verify fails on a deleted rule" {

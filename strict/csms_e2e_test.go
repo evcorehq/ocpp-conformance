@@ -29,6 +29,8 @@ const (
 	blockedToken = "BLOCKED"
 	// heldToken is good too, but the CSMS waits with its answer: see hold.
 	heldToken = "HELD"
+	// wrongVendor is the vendorId that the CSMS answers wrongly.
+	wrongVendor = "com.example.wrong"
 	// holdTime bounds that wait. The engine gives the CSMS 10 seconds.
 	holdTime = 8 * time.Second
 )
@@ -109,13 +111,21 @@ func (csms16) StartTransaction(
 	}, nil
 }
 
-// DataTransfer knows no vendor.
+// DataTransfer knows no vendor. For the vendor wrongVendor it breaks the rule and
+// sends data all the same.
 func (csms16) DataTransfer(
-	context.Context, *decider16.DataTransferRequest,
+	_ context.Context, request *decider16.DataTransferRequest,
 ) (*decider16.DataTransferResponse, error) {
-	return &decider16.DataTransferResponse{
+	response := &decider16.DataTransferResponse{
 		Status: types16.DataTransferStatus_DATA_TRANSFER_STATUS_UNKNOWN_VENDOR_ID,
-	}, nil
+	}
+
+	if request.GetVendorId() == wrongVendor {
+		data := "the station must not get this"
+		response.Data = &data
+	}
+
+	return response, nil
 }
 
 func (csms201) BootNotification(
