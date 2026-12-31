@@ -21,6 +21,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- The server certificate of the rig also has the name `host.docker.internal`, so
+  a station in a container can connect with security profiles 2 and 3.
 - The strictness suite in `strict/` proves 67 rules of OCPP 1.6, 2.0.1 and 2.1
   against the real core and gateway. The maintainer locks a file of rules with
   their GPG signature. The workflow `strict.yml` runs the suite for every
