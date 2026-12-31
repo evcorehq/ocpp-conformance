@@ -61,7 +61,9 @@ ExternalSetpoint is allowed (D-027). The three draft PICS name these programs.
 
 `octane compare` of 18f65f383dc545e5 against the CitrineOS run
 18f4793b537596dd reports the same stories as run 18f4795d636bb9d2 below. Against
-that run, no message of the engine is different but the free values.
+that run, one answer is different: in `transaction_reservation_parentidtag_accepted`
+the engine now sends the parentIdTag of the idTag, in the answers to Authorize and
+StartTransaction. The station also sends more: MeterValues with a transactionId.
 
 ## Runs 18f4a9b64bfea4a1, 18f4a9a846d0ebb2, 18f4ab58fdddde72 and 18f4ab4c2d6df062
 
@@ -72,7 +74,7 @@ job. Together they have 593 stories, and cover the 72 cases of
 [certification-ocpp-2.0.1.md](../../certification-ocpp-2.0.1.md) and the 314 of
 [certification-ocpp-2.1.md](../../certification-ocpp-2.1.md). Octane c037236
 differs from cf3dd30 in no story but the id of
-`chargingprofile_transaction_accepted`. The first draft PICS of
+`chargingprofile_transaction_accepted`. An earlier draft PICS of
 [OCPP 2.0.1](../../pics-ocpp-2.0.1.md) and [OCPP 2.1](../../pics-ocpp-2.1.md)
 named these programs.
 
@@ -116,7 +118,7 @@ run passed `TestEngineKeepsSocketWhileCoreRestarts` and
 The `Rig engine` workflow ran it by hand, with the `stories` input set to
 all 82 story paths. The two new ones renew the certificate of a station: the
 reference CSMS signs it with the root certificate of the rig. The programs
-are the ones that the first [draft PICS](../../pics-ocpp-1.6.md) named. The same
+are the ones that an earlier [draft PICS](../../pics-ocpp-1.6.md) named. The same
 CI run passed `TestEngineKeepsSocketWhileCoreRestarts` and
 `TestEngineKeepsSessionState`.
 
