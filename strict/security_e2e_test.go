@@ -116,27 +116,32 @@ func changesPassword(p *probe, status string) (string, door) {
 	one := takenAt(p, id, old)
 	one.boot()
 
-	const variable = `"component":{"name":"SecurityCtrlr"},` +
-		`"variable":{"name":"BasicAuthPassword"}`
-
-	done := one.command("SetVariables", `{"setVariableData":[{`+
-		`"attributeValue":"`+newPassword+`",`+variable+`}]}`)
-	one.answer(one.want("SetVariables"), `{"setVariableResult":[{`+
-		`"attributeStatus":"`+status+`",`+variable+`}]}`)
-
-	err := <-done
-	if err != nil {
-		p.fatalf("command: %v", err)
-	}
+	one.sets(`"component":{"name":"SecurityCtrlr"}`, newPassword, status)
 
 	return id, old
 }
 
-// second is a fault of the second connection.
-func second(changed door) fault {
-	return fault{door: func(_ *probe, number int, from door) door {
-		if number == 1 {
-			return from
+// sets sends a new password for the component. The station answers with the
+// status.
+func (s *station) sets(component, password, status string) {
+	variable := component + `,"variable":{"name":"BasicAuthPassword"}`
+
+	done := s.command("SetVariables", `{"setVariableData":[{`+
+		`"attributeValue":"`+password+`",`+variable+`}]}`)
+	s.answer(s.want("SetVariables"), `{"setVariableResult":[{`+
+		`"attributeStatus":"`+status+`",`+variable+`}]}`)
+
+	err := <-done
+	if err != nil {
+		s.probe.fatalf("command: %v", err)
+	}
+}
+
+// from is a fault of each connection from the one with the number first.
+func from(first int, changed door) fault {
+	return fault{door: func(_ *probe, number int, at door) door {
+		if number < first {
+			return at
 		}
 
 		return changed
@@ -154,7 +159,7 @@ func TestPasswordChange(t *testing.T) {
 			id, old := changesPassword(p, "Accepted")
 			refusedAt(p, id, old)
 		},
-		fault: second(door{password: newPassword}),
+		fault: from(2, door{password: newPassword}),
 	}, rule{
 		source: "A01.FR.04",
 		text: "The CSMS SHALL assume that the Charging Station has NOT " +
@@ -164,7 +169,47 @@ func TestPasswordChange(t *testing.T) {
 			id, old := changesPassword(p, "Rejected")
 			takenAt(p, id, old)
 		},
-		fault: second(door{password: newPassword}),
+		fault: from(2, door{password: newPassword}),
+	})
+}
+
+// keepsPasswordOfProfile gives network profile 1 the password of the whole
+// station. The station then connects through a profile without a password, so
+// it uses the one of the whole station (B09.FR.16). A new password for the
+// whole station clears only the password of the profile in use (B09.FR.27), so
+// the one of profile 1 stays right.
+func keepsPasswordOfProfile(p *probe) {
+	const (
+		profile = `"component":{"name":"NetworkConfiguration","instance":"1"}`
+		whole   = `"component":{"name":"SecurityCtrlr"}`
+		first   = "password-of-profile-1"
+	)
+
+	id := identity("accepted")
+	registerWith(p, id, `"securityProfile":1,"basicAuthPassword":"`+
+		oldPassword+`"`)
+
+	shared := door{password: oldPassword}
+	one := takenAt(p, id, shared)
+	one.boot()
+	one.sets(profile, first, "Accepted")
+	takenAt(p, id, door{password: first}).sets(profile, oldPassword, "Accepted")
+	takenAt(p, id, shared).sets(whole, newPassword, "Accepted")
+	takenAt(p, id, shared)
+}
+
+// TestPasswordOfNetworkProfile checks that the engine keeps the password of a
+// network profile that the station still has.
+func TestPasswordOfNetworkProfile(t *testing.T) {
+	const lastConnection = 4
+
+	prove(t, rule{
+		version: ocpp21, source: "A00.FR.207, shared password",
+		text: "The CSMS SHALL validate that Charging Station identity and " +
+			"the Basic Authentication password match with username and " +
+			"password in the authorization header of the connection request.",
+		check: keepsPasswordOfProfile,
+		fault: from(lastConnection, door{password: "a-password-of-nobody"}),
 	})
 }
 
