@@ -79,6 +79,13 @@ asked() {
   fi
 }
 
+# move_answer puts what TestBoot needs in a file that is not stable.
+move_answer() {
+  sed -i.bak '/^const answer/d' strict/station_e2e_test.go
+  printf '//go:build e2e\n\npackage strict_test\n\nconst answer = 1\n' \
+    > strict/open_e2e_test.go
+}
+
 commit() {
   git add --all
   git commit --quiet --message change
@@ -198,10 +205,12 @@ commit() {
 }
 
 @test "verify fails when a stable rule uses a file that is not stable" {
-  sed -i.bak '/^const answer/d' strict/station_e2e_test.go
-  printf '//go:build e2e\n\npackage strict_test\n\nconst answer = 1\n' \
-    > strict/open_e2e_test.go
-  scripts/strict.sh sign strict/boot_e2e_test.go
+  move_answer
+  # sign refuses this, so give it a go that finds nothing.
+  mkdir bin
+  printf '#!/bin/sh\n' > bin/go
+  chmod +x bin/go
+  PATH="${PWD}/bin:${PATH}" scripts/strict.sh sign strict/boot_e2e_test.go
   run scripts/strict.sh verify
   [ "${status}" -eq 1 ]
   [[ "${output}" == *"uses a file that is not stable"* ]]
@@ -251,6 +260,42 @@ commit() {
   [[ "${output}" == *"not signed"* ]]
   [ ! -f strict/stable.lock ]
   [ ! -f strict/stable.lock.new ]
+}
+
+@test "sign refuses a rule that uses a file that is not stable" {
+  move_answer
+  run scripts/strict.sh sign strict/boot_e2e_test.go
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"undefined: answer"* ]]
+  [[ "${output}" == *"not signed: a stable file uses"* ]]
+  [ ! -f strict/stable.lock ]
+  [ "$(asked)" -eq 0 ]
+  scripts/strict.sh sign strict/boot_e2e_test.go strict/open_e2e_test.go
+  scripts/strict.sh verify
+}
+
+@test "sign refuses a rule that a candidate uses" {
+  move_answer
+  run scripts/strict.sh sign strict/open_e2e_test.go
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"not signed: a candidate uses"* ]]
+  [ ! -f strict/stable.lock ]
+}
+
+@test "sign takes a file that is already stable" {
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  scripts/strict.sh sign strict/boot_e2e_test.go
+  scripts/strict.sh verify
+}
+
+@test "remove refuses to take out what a stable rule uses" {
+  move_answer
+  scripts/strict.sh sign strict/boot_e2e_test.go strict/open_e2e_test.go
+  cp strict/stable.lock before
+  run scripts/strict.sh remove strict/open_e2e_test.go
+  [ "${status}" -eq 1 ]
+  [[ "${output}" == *"not signed: a stable file uses"* ]]
+  cmp before strict/stable.lock
 }
 
 @test "remove takes a file out of the lock" {

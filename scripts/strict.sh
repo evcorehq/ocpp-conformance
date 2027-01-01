@@ -236,6 +236,30 @@ write_lock() {
   echo "strict: signed revision ${next}. Commit ${LOCK} and ${LOCK}.sig"
 }
 
+# check_apart <locked file ...> compiles the files as CI does: the stable files
+# without a candidate, and the candidates without a stable rule.
+check_apart() {
+  local file stable=() open=()
+  command -v go > /dev/null || fail "go is not on the PATH"
+
+  for file in "$@"; do
+    [[ "${file}" != *.go ]] || stable+=("${file}")
+  done
+  go vet -tags=e2e "${stable[@]}" ||
+    fail "not signed: a stable file uses a file that is not stable." \
+      "Name that file too"
+
+  for file in "${JUDGES[@]}"; do
+    [[ "${file}" != *.go ]] || open+=("${file}")
+  done
+  for file in *_test.go; do
+    [[ " $* ${JUDGES[*]} " == *" ${file} "* ]] || open+=("${file}")
+  done
+  go vet -tags=e2e "${open[@]}" ||
+    fail "not signed: a candidate uses a stable rule file." \
+      "Name that candidate too"
+}
+
 sign() {
   local file files=("${JUDGES[@]}")
 
@@ -253,21 +277,28 @@ sign() {
     git --no-pager diff origin/main -- "${files[@]}"
   fi
 
-  printf '%s\n' "${files[@]}" | sort -u | xargs shasum -a 256 | write_lock
+  # Each file once: go does not take a file twice.
+  # shellcheck disable=SC2046 # no name has a space
+  set -- $(printf '%s\n' "${files[@]}" | sort -u)
+  check_apart "$@"
+  shasum -a 256 "$@" | write_lock
 }
 
 # remove keeps the signed hashes of the other files. A new hash would accept a
 # change that nobody read.
 remove() {
-  local hash file rest=""
+  local hash file rest="" files=()
   (($# > 0)) || fail "name a file"
   [[ -f "${LOCK}" ]] || fail "no file is stable yet"
   check_signature
 
   while read -r hash file; do
-    [[ " ${*##*/} " == *" ${file} "* ]] || rest+="${hash}  ${file}"$'\n'
+    [[ " ${*##*/} " != *" ${file} "* ]] || continue
+    rest+="${hash}  ${file}"$'\n'
+    files+=("${file}")
   done < <(grep -E '^[0-9a-f]{64}  ' "${LOCK}")
 
+  check_apart "${files[@]}"
   printf '%s' "${rest}" | write_lock
 }
 
