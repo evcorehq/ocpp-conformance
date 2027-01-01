@@ -8,6 +8,11 @@ import (
 	"testing"
 )
 
+// pemCertificate is a JSON string with a certificate in PEM format. Its content
+// is an empty ASN.1 sequence, because the engine does not read it.
+const pemCertificate = `"-----BEGIN CERTIFICATE-----\nMAA=\n` +
+	`-----END CERTIFICATE-----\n"`
+
 // forbidden is a command that the spec does not allow.
 type forbidden struct {
 	// command and payload are the command of the CSMS.
@@ -73,7 +78,7 @@ func signedFirmware(missing string) forbidden {
 		place = `{"requestId":1,"firmware":{` +
 			`"location":"https://example.com/fw",` +
 			`"retrieveDateTime":"2027-01-02T00:00:00Z",`
-		certificate = `"signingCertificate":"-----BEGIN CERTIFICATE-----"`
+		certificate = `"signingCertificate":` + pemCertificate
 		signature   = `"signature":"c2ln"`
 	)
 
@@ -175,7 +180,7 @@ func TestHalfSignedFirmwareIsNeverSent(t *testing.T) {
 		open = `{"requestId":1,"firmware":{` +
 			`"location":"https://example.com/fw",` +
 			`"retrieveDateTime":"2027-01-02T00:00:00Z"`
-		certificate = `,"signingCertificate":"-----BEGIN CERTIFICATE-----"`
+		certificate = `,"signingCertificate":` + pemCertificate
 		signature   = `,"signature":"c2ln"`
 		update      = "UpdateFirmware"
 	)
