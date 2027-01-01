@@ -4,10 +4,12 @@ package strict_test
 
 import "testing"
 
-// pemKey is a JSON string with a private key, the worst text that a CSMS can
-// give as a certificate by mistake.
-const pemKey = `"-----BEGIN PRIVATE KEY-----\nMAA=\n` +
-	`-----END PRIVATE KEY-----\n"`
+// pemKey is a JSON string with a private key and a certificate, the worst text
+// that a CSMS can give as a certificate by mistake. The lines of the key are
+// indented, so some PEM readers do not see it.
+const pemKey = `"  -----BEGIN PRIVATE KEY-----\n  MAA=\n` +
+	`  -----END PRIVATE KEY-----\n-----BEGIN CERTIFICATE-----\nMAA=\n` +
+	`-----END CERTIFICATE-----\n"`
 
 // TestOnlyPEMCertificatesAreSent checks each request that has a certificate. It
 // gives the engine a certificate in PEM format, which must arrive, and then a

@@ -25,7 +25,10 @@ with the section names of Conventional Changelog. The project follows
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
 - 9 more rules in `strict/` for the certificates that the CSMS of OCPP 1.6, 2.0.1
-  and 2.1 sends: they are PEM encoded (A00.FR.507).
+  and 2.1 sends: they are PEM encoded (A00.FR.507). A PEM block that is no
+  certificate does not go out, also when its lines are indented.
+- 10 more rules in `strict/` for the location of a firmware and of a log: the CSMS
+  sends a URI.
 - 6 more rules in `strict/` for requests that the CSMS of OCPP 2.0.1 and 2.1 never
   sends: a firmware with only one of signature and certificate (L01.FR.09 and
   L01.FR.11), and a variable that is set twice (B05.FR.13).
