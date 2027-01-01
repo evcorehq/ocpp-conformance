@@ -1,6 +1,6 @@
 # The stable files of the strictness suite, with their SHA-256.
 # Only the maintainer can sign a change: see docs/strict.md.
-revision 5
+revision 6
 6b6e245d2d29d33e8a7ed8042147910a2420038e93c68fbf129577eb3f658165  ../scripts/strict-engine.sh
 52c7a1a5aab7ab88c31b5fb59deab46b057b991d1facd78e0615614a9c79983f  ../scripts/strict.sh
 34b6cab285258e66aae15b9a0f2487b37888cd433c9787e5080dee3dd877bc00  boot_e2e_test.go
@@ -17,4 +17,5 @@ ed84bee221833dca264c97040c3041155aca5a8e0ed498d9eaa3e529e112efec  prove_e2e_test
 e97a9599f572f8a91687a7ab8fa9dbb553690b496fc2235fb6af3b7e495a49d6  spec.commit
 de7754d084c9b809398c605d940ac7003f568e742037d14a53a7c59c27aabb83  station_e2e_test.go
 a7fa0c0bb744f7d7722dd2f861b2b57a5487654dbe7116d72c2391f52bfaa73d  transaction_e2e_test.go
+7e43d3a0e48256e1b9afbb9fb6b9f618150fe1e4013bfc1c5c99fbdee01c34c2  triggerevse_e2e_test.go
 f9835ad762d8684db42508b84a47cb983c52ab263edf39dc36ab645d68233b86  unconfirmed_e2e_test.go
