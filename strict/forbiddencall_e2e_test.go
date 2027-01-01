@@ -188,7 +188,8 @@ func TestHalfSignedFirmwareIsNeverSent(t *testing.T) {
 	half := func(field string) forbidden {
 		return forbidden{
 			command: update, action: update, answer: statusAccepted,
-			allowed: open + `}}`, payload: open + field + `}}`,
+			allowed: open + certificate + signature + `}}`,
+			payload: open + field + `}}`,
 		}
 	}
 
