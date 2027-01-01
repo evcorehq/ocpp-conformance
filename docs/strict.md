@@ -52,6 +52,10 @@ make test-strict MODULE_DIR=../ocpp201
 
 The second command tests the engine with your copy of a library.
 
+Most rules are not about security, and their stations have none. The core allows
+that in OCPP 2.0.1 and 2.1 only with `OCPP_ALLOW_SECURITY_PROFILE_0=true`, so
+`make` and the workflow set it.
+
 ## Write a rule
 
 Add a `rule` to a candidate file, or start a new file `strict/<topic>_e2e_test.go`.

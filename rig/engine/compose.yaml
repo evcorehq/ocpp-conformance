@@ -91,6 +91,8 @@ services:
       OCPP_API_TOKEN: *api-token
       # The Deciders of tcsms (gRPC, no TLS in the rig).
       OCPP_DECIDER_ADDRESS: "tcsms:8082"
+      # Most scenarios are not about security, and their stations have none.
+      OCPP_ALLOW_SECURITY_PROFILE_0: "true"
       OCPP_LOG_LEVEL: "debug"
     depends_on:
       database:
