@@ -70,7 +70,7 @@ func runWithEngine(m *testing.M) (int, error) {
 
 	database, remove, err := container(ctx, "5432",
 		"--env", "POSTGRES_USER=ocpp", "--env", "POSTGRES_PASSWORD=ocpp",
-		"postgres:19")
+		"postgres:16")
 	defer remove()
 
 	if err != nil {
