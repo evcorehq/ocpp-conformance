@@ -31,6 +31,8 @@ with the section names of Conventional Changelog. The project follows
 - The lock of the suite also holds the files that build and start the engine, and
   refuses a `replace` in `go.mod`. The text of a rule must be in the requirement
   that its source names.
+- `strict.sh sign` and `remove` refuse a lock that CI would refuse: one where a
+  stable file uses a candidate, or a candidate uses a stable rule file.
 - The workflow `Rig engine` runs all stories against `main` of the engine once a
   week, and by hand with `all`.
 - The rig makes a certificate revocation list, which the gateway needs for

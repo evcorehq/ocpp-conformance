@@ -92,6 +92,10 @@ The script shows what changed in the files that are already stable, renews every
 hash and signs. It uses `user.signingkey` of Git, or the default key of GPG.
 Commit `stable.lock` and `stable.lock.sig` with the change.
 
+Name all files that use each other in one command. The script refuses to sign
+when a stable file uses a candidate, or a candidate uses a stable rule file,
+because CI compiles the two groups apart.
+
 GPG asks for the passphrase each time. The script makes the GPG agent forget it
 before and after the signature, so a release tag of a moment ago does not open
 the lock. If your pinentry offers to save the passphrase in the keychain, do not
