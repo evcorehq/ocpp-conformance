@@ -76,6 +76,8 @@ with the section names of Conventional Changelog. The project follows
   with a comma.
 - CI shows the last diagnostic of a tool also when its output has no line break
   at the end.
+- The engine target of the rig runs on PostgreSQL 16, the oldest version that the
+  engine supports, in place of 19.
 
 ## [v0.1.0] - 2026-12-28
 
