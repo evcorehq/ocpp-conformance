@@ -35,9 +35,8 @@ with the section names of Conventional Changelog. The project follows
   week, and by hand with `all`.
 - The rig makes a certificate revocation list, which the gateway needs for
   security profile 3.
-- The engine target of the rig runs ocpp and ocppgateway at commits after v0.10.0
-  and v0.3.0, the tcsms with the shared API, and a Valkey server as the queue
-  between them.
+- The engine target of the rig runs ocpp v0.11.1 and ocppgateway v0.4.1, the
+  tcsms with the shared API, and a Valkey server as the queue between them.
 
 ### Bug Fixes
 
