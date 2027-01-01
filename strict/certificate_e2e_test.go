@@ -52,6 +52,8 @@ func withKey(command, open, end string) forbidden {
 		command: command, action: command,
 		allowed: open + pemCertificate + end, payload: open + pemKey + end,
 		answer: statusAccepted,
+		holds: "-----BEGIN CERTIFICATE-----\nMAA=\n" +
+			"-----END CERTIFICATE-----\n",
 	}
 }
 
