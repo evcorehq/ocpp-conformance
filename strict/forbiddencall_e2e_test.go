@@ -216,23 +216,28 @@ func TestHalfSignedFirmwareIsNeverSent(t *testing.T) {
 
 // TestVariableIsSetOnce checks a variable that is in one request twice, when
 // one entry has an empty instance and the other one has none. Both mean the
-// same (B06.FR.15).
+// same (B06.FR.15). The allowed request has an empty instance too, and two
+// entries, but for two variables.
 func TestVariableIsSetOnce(t *testing.T) {
 	const (
-		set      = "SetVariables"
-		open     = `{"setVariableData":[`
-		variable = `"variable":{"name":"HeartbeatInterval"}}`
-		none     = `"component":{"name":"OCPPCommCtrlr"},` + variable
-		empty    = `"component":{"name":"OCPPCommCtrlr","instance":""},` +
-			variable
-		one = `{"attributeValue":"300",` + none
+		set       = "SetVariables"
+		open      = `{"setVariableData":[{"attributeValue":"300",`
+		next      = `,{"attributeValue":"600",`
+		heartbeat = `"variable":{"name":"HeartbeatInterval"}}`
+		none      = `"component":{"name":"OCPPCommCtrlr"},` + heartbeat
+		empty     = `"component":{"name":"OCPPCommCtrlr","instance":""},` +
+			heartbeat
+		other = `"component":{"name":"OCPPCommCtrlr"},` +
+			`"variable":{"name":"OfflineThreshold"}}`
+		stored = `{"attributeStatus":"Accepted",`
 	)
 
 	twice := forbidden{
-		command: set, action: set, allowed: open + one + `]}`,
-		payload: open + one + `,{"attributeValue":"600",` + empty + `]}`,
-		answer: `{"setVariableResult":[{"attributeStatus":"Accepted",` +
-			none + `]}`,
+		command: set, action: set,
+		allowed: open + empty + next + other + `]}`,
+		payload: open + none + next + empty + `]}`,
+		answer: `{"setVariableResult":[` + stored + empty + `,` +
+			stored + other + `]}`,
 	}
 
 	var rules []rule
