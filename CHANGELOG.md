@@ -24,6 +24,9 @@ with the section names of Conventional Changelog. The project follows
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
+- 6 more rules in `strict/` for requests that the CSMS of OCPP 2.0.1 and 2.1 never
+  sends: a firmware with only one of signature and certificate (L01.FR.09 and
+  L01.FR.11), and a variable that is set twice (B05.FR.13).
 - 17 more rules in `strict/`, for deviations that an audit found. A station
   that refuses a new password of a network profile keeps the older one
   (A01.FR.04). A trigger for one certificate does not let a pending station ask
