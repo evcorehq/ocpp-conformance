@@ -1,7 +1,7 @@
 name: Rig engine
 
 # Runs the end-to-end tests (docs/testing.md section 6) against the engine
-# target: the gateway, the core, tcsms and PostgreSQL 19, each
+# target: the gateway, the core, tcsms and PostgreSQL 16, each
 # built from its repository at the commit that rig/engine/compose.yaml
 # pins. It keeps the run report.
 #

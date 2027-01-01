@@ -3,7 +3,7 @@
 #
 #   station (Octane) --ws--> ocpp-gateway --Valkey--> ocpp (core) --Decider--> tcsms
 #                                                          |                    |
-#                                                          '-- PostgreSQL 19 ---'
+#                                                          '-- PostgreSQL 16 ---'
 #
 # The gateway and the core are two programs (engine ADR 0009). The gateway
 # contract travels over a Valkey server (engine ADR 0043), so the gateway has
@@ -55,7 +55,7 @@ x-payment-secret: &payment-secret "rig-web-payment-secret-for-tests-only"
 
 services:
   database:
-    image: postgres:19
+    image: postgres:16
     environment:
       POSTGRES_DB: ocpp
       POSTGRES_USER: ocpp
