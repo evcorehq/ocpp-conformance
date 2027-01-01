@@ -24,6 +24,11 @@ with the section names of Conventional Changelog. The project follows
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
+- 4 more rules in `strict/`, for a trigger that is older than a reboot into
+  Pending (B02.FR.09). It allows nothing when the accepted station answered it,
+  and still counts when the station did not. The CSMS of the suite can now accept
+  a station first, and answer Pending to its next boot.
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - The server certificate of the rig also has the name `host.docker.internal`, so
   a station in a container can connect with security profiles 2 and 3.
 - The strictness suite in `strict/` proves 117 rules of OCPP 1.6, 2.0.1 and 2.1

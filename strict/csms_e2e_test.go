@@ -62,6 +62,22 @@ func (s *station) hold() func() {
 	return func() { close(release) }
 }
 
+// waiting has each station that gets Pending from now on.
+var waiting sync.Map
+
+// mustWait makes the CSMS answer Pending to the next boots of the station, for
+// example after it accepted the station.
+func (s *station) mustWait() {
+	waiting.Store(s.id, true)
+}
+
+// waits reports whether the CSMS answers Pending to a boot of the station.
+func waits(id string) bool {
+	_, ok := waiting.Load(id)
+
+	return ok || strings.HasPrefix(id, "pending")
+}
+
 // serveCSMS starts the CSMS of the tests and returns its address.
 func serveCSMS() (string, error) {
 	listener, err := (&net.ListenConfig{}).Listen(
@@ -87,7 +103,7 @@ func (csms16) BootNotification(
 	status := types16.RegistrationStatus_REGISTRATION_STATUS_ACCEPTED
 
 	switch {
-	case strings.HasPrefix(request.GetStationId(), "pending"):
+	case waits(request.GetStationId()):
 		status = types16.RegistrationStatus_REGISTRATION_STATUS_PENDING
 	case strings.HasPrefix(request.GetStationId(), "rejected"):
 		status = types16.RegistrationStatus_REGISTRATION_STATUS_REJECTED
@@ -140,7 +156,7 @@ func (csms201) BootNotification(
 	status := ok
 
 	switch {
-	case strings.HasPrefix(request.GetStationId(), "pending"):
+	case waits(request.GetStationId()):
 		status = wait
 	case strings.HasPrefix(request.GetStationId(), "rejected"):
 		status = no
@@ -188,7 +204,7 @@ func (csms21) BootNotification(
 	status := ok
 
 	switch {
-	case strings.HasPrefix(request.GetStationId(), "pending"):
+	case waits(request.GetStationId()):
 		status = wait
 	case strings.HasPrefix(request.GetStationId(), "rejected"):
 		status = no
