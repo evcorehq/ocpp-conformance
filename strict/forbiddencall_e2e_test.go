@@ -3,6 +3,7 @@
 package strict_test
 
 import (
+	"cmp"
 	"strings"
 	"testing"
 )
@@ -16,6 +17,9 @@ type forbidden struct {
 	allowed string
 	// action is the Action on the wire.
 	action string
+	// answer is what the station answers to the allowed one. It is empty for
+	// status Accepted.
+	answer string
 }
 
 // neverSent gives the engine a command that the spec allows and then one that it
@@ -25,7 +29,7 @@ func neverSent(command forbidden) func(*probe) {
 		one := accepted(p)
 
 		one.command(command.command, command.allowed)
-		one.gets(command.action)
+		one.gets(command.action, cmp.Or(command.answer, statusAccepted))
 
 		err := <-one.command(command.command, command.payload)
 		if err == nil || !strings.Contains(err.Error(), "400 Bad Request") {
@@ -34,18 +38,18 @@ func neverSent(command forbidden) func(*probe) {
 		}
 
 		one.command("ClearCache", `{}`)
-		one.gets("ClearCache")
+		one.gets("ClearCache", statusAccepted)
 	}
 }
 
-// gets ends the check when the next CALL has another Action, and accepts it.
-func (s *station) gets(action string) {
+// gets ends the check when the next CALL has another Action, and answers it.
+func (s *station) gets(action, answer string) {
 	got := s.want(action)
 	if got.action != action {
 		s.probe.fatalf("want %s, but the station got %s", action, got.text)
 	}
 
-	s.answer(got, statusAccepted)
+	s.answer(got, answer)
 }
 
 // sendsIt is the fault of a CSMS that sends the command all the same.
@@ -161,4 +165,86 @@ func TestWrongDERControlIsNeverSent(t *testing.T) {
 	}
 
 	prove(t, rules...)
+}
+
+// TestHalfSignedFirmwareIsNeverSent checks a firmware with a signature and no
+// certificate, and the reverse. A firmware with neither is another use case
+// (L02), which the spec allows.
+func TestHalfSignedFirmwareIsNeverSent(t *testing.T) {
+	const (
+		open = `{"requestId":1,"firmware":{` +
+			`"location":"https://example.com/fw",` +
+			`"retrieveDateTime":"2027-01-02T00:00:00Z"`
+		certificate = `,"signingCertificate":"-----BEGIN CERTIFICATE-----"`
+		signature   = `,"signature":"c2ln"`
+		update      = "UpdateFirmware"
+	)
+
+	half := func(field string) forbidden {
+		return forbidden{
+			command: update, action: update, answer: statusAccepted,
+			allowed: open + `}}`, payload: open + field + `}}`,
+		}
+	}
+
+	var rules []rule
+
+	for _, version := range releases2x() {
+		rules = append(rules, rule{
+			version: version, source: "L01.FR.11",
+			text: "For security purposes the CSMS SHALL include the Firmware " +
+				"Signing certificate (see Keys used in OCPP) in the " +
+				"UpdateFirmwareRequest.",
+			check: neverSent(half(signature)), fault: sendsIt(half(signature)),
+		}, rule{
+			version: version, source: "L01.FR.09",
+			text: "Firmware updates SHALL be digitally protected to ensure " +
+				"authenticity and to provide proof of origin.",
+			check: neverSent(half(certificate)),
+			fault: sendsIt(half(certificate)),
+		})
+	}
+
+	prove(t, rules...)
+}
+
+// TestVariableIsSetOnce checks a variable that is in one request twice, when
+// one entry has an empty instance and the other one has none. Both mean the
+// same (B06.FR.15).
+func TestVariableIsSetOnce(t *testing.T) {
+	const (
+		set      = "SetVariables"
+		open     = `{"setVariableData":[`
+		variable = `"variable":{"name":"HeartbeatInterval"}}`
+		none     = `"component":{"name":"OCPPCommCtrlr"},` + variable
+		empty    = `"component":{"name":"OCPPCommCtrlr","instance":""},` +
+			variable
+		one = `{"attributeValue":"300",` + none
+	)
+
+	twice := forbidden{
+		command: set, action: set, allowed: open + one + `]}`,
+		payload: open + one + `,{"attributeValue":"600",` + empty + `]}`,
+		answer: `{"setVariableResult":[{"attributeStatus":"Accepted",` +
+			none + `]}`,
+	}
+
+	var rules []rule
+
+	for _, version := range releases2x() {
+		rules = append(rules, rule{
+			version: version, source: "B05.FR.13, empty instance",
+			text: "The CSMS SHALL NOT include multiple SetVariableData " +
+				"elements, in a single SetVariablesRequest, with the same " +
+				"Component, Variable and AttributeType combination.",
+			check: neverSent(twice), fault: sendsIt(twice),
+		})
+	}
+
+	prove(t, rules...)
+}
+
+// releases2x returns the versions with the messages of OCPP 2.x.
+func releases2x() []string {
+	return []string{ocpp201, ocpp21}
 }
