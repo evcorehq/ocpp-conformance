@@ -10,12 +10,22 @@ func valuesOf(evse string) string {
 		`","sampledValue":[{"value":1}]}]}`
 }
 
-// rebootsAfterTrigger triggers the MeterValues of every EVSE of an accepted
-// station, and the station accepts that. The EVSEs in sent send them. Then
-// the station reboots and gets Pending.
-func rebootsAfterTrigger(p *probe, sent ...string) *station {
+// eventOf is a TransactionEventRequest of one transaction. more holds the
+// fields that differ.
+func eventOf(eventType, number, more string) string {
+	return `{"eventType":"` + eventType + `","timestamp":"` + now() +
+		`","triggerReason":"Trigger","seqNo":` + number +
+		`,"transactionInfo":{"transactionId":"before-reboot"}` + more + `}`
+}
+
+// rebootsAfterTrigger triggers the message of every EVSE of an accepted
+// station, and the station accepts that. It sends the message with each payload
+// in sent. Then the station reboots and gets Pending.
+func rebootsAfterTrigger(p *probe, message string, sent ...string) *station {
 	one := accepted(p)
-	done := one.command("TriggerMessage", `{"requestedMessage":"MeterValues"}`)
+	done := one.command(
+		"TriggerMessage", `{"requestedMessage":"`+message+`"}`,
+	)
 
 	request := one.want("TriggerMessage")
 	if request.action != "TriggerMessage" {
@@ -30,8 +40,8 @@ func rebootsAfterTrigger(p *probe, sent ...string) *station {
 		p.fatalf("command: %v", err)
 	}
 
-	for _, evse := range sent {
-		one.result("MeterValues", valuesOf(evse))
+	for _, payload := range sent {
+		one.result(message, payload)
 	}
 
 	one.mustWait()
@@ -51,28 +61,48 @@ func rebootsAfterTrigger(p *probe, sent ...string) *station {
 }
 
 // TestTriggerBeforeReboot checks what a trigger of an accepted station allows
-// after a reboot into Pending. It allows nothing when the station answered it
-// before. It still allows the message of each EVSE when the station did not:
-// the CSMS asked for it, and the text has no limit in time.
+// after a reboot into Pending. It allows nothing to an EVSE that answered it
+// before. It still allows the message of each EVSE that did not: the CSMS asked
+// for it, and the text has no limit in time.
+//
+// The text does not say what an EVSE may send when only another one answered.
+// So no rule here asks for that.
 func TestTriggerBeforeReboot(t *testing.T) {
 	const (
 		first, second = "1", "2"
-		action        = "MeterValues"
+		values        = "MeterValues"
+		event         = "TransactionEvent"
 		code          = "SecurityError"
+		onFirst       = `,"evse":{"id":1}`
+		must          = "The CSMS SHALL respond with RPC Framework: " +
+			"CALLERROR: SecurityError."
 	)
 
 	var rules []rule
 
 	for _, version := range []string{ocpp201, ocpp21} {
 		rules = append(rules, rule{
-			version: version,
-			source:  "B02.FR.09, trigger answered while Accepted",
-			text: "The CSMS SHALL respond with RPC Framework: CALLERROR: " +
-				"SecurityError.",
+			version: version, text: must,
+			source: "B02.FR.09, trigger answered while Accepted",
 			check: func(p *probe) {
-				one := rebootsAfterTrigger(p, first)
-				one.refused(action, valuesOf(first), code)
-				one.refused(action, valuesOf(second), code)
+				one := rebootsAfterTrigger(
+					p, values, valuesOf(first), valuesOf(second),
+				)
+				one.refused(values, valuesOf(first), code)
+				one.refused(values, valuesOf(second), code)
+			},
+			fault: replace(code, "GenericError"),
+		}, rule{
+			// Only the first event of a transaction must name the EVSE
+			// (E01.FR.16). The CSMS knows it from there.
+			version: version, text: must,
+			source: "B02.FR.09, event without the EVSE that answered",
+			check: func(p *probe) {
+				one := rebootsAfterTrigger(p, event,
+					eventOf("Started", "0", onFirst),
+					eventOf("Updated", "1", onFirst),
+				)
+				one.refused(event, eventOf("Updated", "2", ""), code)
 			},
 			fault: replace(code, "GenericError"),
 		}, rule{
@@ -81,9 +111,9 @@ func TestTriggerBeforeReboot(t *testing.T) {
 				"TriggerMessageRequest, GetBaseReportRequest, " +
 				"GetReportRequest.",
 			check: func(p *probe) {
-				one := rebootsAfterTrigger(p)
-				one.result(action, valuesOf(first))
-				one.result(action, valuesOf(second))
+				one := rebootsAfterTrigger(p, values)
+				one.result(values, valuesOf(first))
+				one.result(values, valuesOf(second))
 			},
 			fault: fault{receive: refuseAnswer},
 		})
