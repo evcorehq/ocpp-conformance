@@ -2,7 +2,7 @@
 
 This target starts the evcore OCPP engine as an operator runs it: the
 gateway, the core, [`tcsms`](https://github.com/evcorehq/tcsms) as the CSMS,
-PostgreSQL 19 and a Valkey queue.
+PostgreSQL 16 and a Valkey queue.
 
 > **State:** the gateway, the core and tcsms are pinned
 > at merged commits. The control adapter does every operation of the control
@@ -12,7 +12,7 @@ PostgreSQL 19 and a Valkey queue.
 
 | Service | Repository | What it does |
 | --- | --- | --- |
-| `database` | `postgres:19` | The database of the core and of `tcsms` (engine ADR 0027). The gateway has none |
+| `database` | `postgres:16` | The database of the core and of `tcsms` (engine ADR 0027). The gateway has none |
 | `queue` | `valkey/valkey:9` | The queue between the gateways and the core (engine ADR 0043) |
 | `gateway` | [evcorehq/ocppgateway](https://github.com/evcorehq/ocppgateway) | Holds the station sockets on port 9000 and moves their frames to the core, unread |
 | `gateway-tls` | The same | A second gateway node, with TLS on port 9443: one gateway serves one port. It holds an RSA and an ECDSA certificate from [make-certificates.sh](../make-certificates.sh). It refuses a station certificate that the revocation list of that script holds |

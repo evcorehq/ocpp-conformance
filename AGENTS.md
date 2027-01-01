@@ -55,7 +55,7 @@ reading the spec.
   [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`).
 - For `make test-e2e` and the rig targets: Docker with Docker Compose v2.
 - For `make test-integration` and `make test-coverage`: Docker. The
-  integration tests start PostgreSQL 19 with Testcontainers
+  integration tests start PostgreSQL 16 with Testcontainers
   (docs/testing.md section 5).
 
 `make api-diff`, `make release-check`, `make test-coverage` and
@@ -73,7 +73,7 @@ adds `make test-e2e` and the rig targets.
 | `make check` | Lint, unit, functional and integration tests, and build: what CI checks |
 | `make test-unit` | Unit tests only (`*_test.go`, `-tags=unit`) |
 | `make test-functional` | Functional tests only (`*_functional_test.go`, `-tags=functional`) |
-| `make test-integration` | Integration tests only (`*_integration_test.go`, `-tags=integration`), on PostgreSQL 19 in Docker |
+| `make test-integration` | Integration tests only (`*_integration_test.go`, `-tags=integration`), on PostgreSQL 16 in Docker |
 | `make test-race` | Every level with the race detector |
 | `make test-coverage` | Every level under `-race`, each package held to its floor (70%, `cmd/*` 50%) |
 | `make test-coverage-html` | The coverage report, in `reports/coverage.html` |
@@ -90,7 +90,7 @@ adds `make test-e2e` and the rig targets.
 | `make lint-readmes` | Check that those READMEs are up to date |
 | `make format` | Format the code |
 | `make rig-citrineos` | The rig stories against CitrineOS v2.1.0, without the report check of `make test-e2e` |
-| `make rig-engine` | The rig stories against the engine (gateway, core, tcsms, PostgreSQL 19), without the report check |
+| `make rig-engine` | The rig stories against the engine (gateway, core, tcsms, PostgreSQL 16), without the report check |
 | `make rig-up`, `make rig-down` | Start the `RIG_TARGET` target (default `citrineos-v2.1.0`, or `engine`) and leave it running; stop it and remove its data |
 | `make api-diff` | Exported API changes compared with `origin/main` |
 | `make release-check` | Exported API changes since the latest release, and the suggested next version |
