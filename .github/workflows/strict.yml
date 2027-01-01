@@ -129,6 +129,9 @@ jobs:
           STRICT_GATEWAY: ${{ github.workspace }}/bin/gateway
           STRICT_SPEC: ${{ github.workspace }}/spec
           STRICT_LOGS: ${{ github.workspace }}/logs
+          # Most rules are not about security, and their stations have none. The
+          # core allows that in OCPP 2.0.1 and 2.1 only with this setting.
+          OCPP_ALLOW_SECURITY_PROFILE_0: "true"
         run: judge/strict.sh run
 
       - name: Keep the logs

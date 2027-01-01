@@ -109,7 +109,7 @@ test-strict: ## The strictness suite against ocpp and ocppgateway in the folders
 	@mkdir -p bin/strict
 	@scripts/strict-engine.sh bin/strict $(OCPP_DIR) $(GATEWAY_DIR) $(MODULE_DIR)
 	@STRICT_CORE=$(CURDIR)/bin/strict/core STRICT_GATEWAY=$(CURDIR)/bin/strict/gateway \
-		STRICT_SPEC=$(abspath $(SPEC_DIR)) $(MAKE) --no-print-directory strict-rules
+		STRICT_SPEC=$(abspath $(SPEC_DIR)) OCPP_ALLOW_SECURITY_PROFILE_0=true $(MAKE) --no-print-directory strict-rules
 
 strict-rules:
 	@echo -e "\n--- \033[1;32mStrictness\033[0m ---"
