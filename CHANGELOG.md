@@ -24,6 +24,13 @@ with the section names of Conventional Changelog. The project follows
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
+- 17 more rules in `strict/`, for deviations that an audit found. A station
+  that refuses a new password of a network profile keeps the older one
+  (A01.FR.04). A trigger for one certificate does not let a pending station ask
+  for another one (B02.FR.09). The engine never sends unsigned firmware
+  (L01.FR.09 and L01.FR.11) or a DER control that the spec forbids (R04.FR.12 and
+  errata 2026-09, item 2.30).
+  ([#81](https://github.com/evcorehq/ocpp-conformance/pull/81))
 - The server certificate of the rig also has the name `host.docker.internal`, so
   a station in a container can connect with security profiles 2 and 3.
 - The strictness suite in `strict/` proves 117 rules of OCPP 1.6, 2.0.1 and 2.1

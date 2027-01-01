@@ -1,0 +1,164 @@
+//go:build e2e
+
+package strict_test
+
+import (
+	"strings"
+	"testing"
+)
+
+// forbidden is a command that the spec does not allow.
+type forbidden struct {
+	// command and payload are the command of the CSMS.
+	command, payload string
+	// allowed is a payload of the same command that the spec allows. It shows
+	// that the engine refuses the other one for its content.
+	allowed string
+	// action is the Action on the wire.
+	action string
+}
+
+// neverSent gives the engine a command that the spec allows and then one that it
+// does not. The station gets only the first one, and then the next command.
+func neverSent(command forbidden) func(*probe) {
+	return func(p *probe) {
+		one := accepted(p)
+
+		one.command(command.command, command.allowed)
+		one.gets(command.action)
+
+		err := <-one.command(command.command, command.payload)
+		if err == nil || !strings.Contains(err.Error(), "400 Bad Request") {
+			p.fatalf("%s %s: got %v, want HTTP 400",
+				command.command, command.payload, err)
+		}
+
+		one.command("ClearCache", `{}`)
+		one.gets("ClearCache")
+	}
+}
+
+// gets ends the check when the next CALL has another Action, and accepts it.
+func (s *station) gets(action string) {
+	got := s.want(action)
+	if got.action != action {
+		s.probe.fatalf("want %s, but the station got %s", action, got.text)
+	}
+
+	s.answer(got, statusAccepted)
+}
+
+// sendsIt is the fault of a CSMS that sends the command all the same.
+func sendsIt(command forbidden) fault {
+	return fault{receive: func(text string) []string {
+		if !strings.Contains(text, `"ClearCache"`) {
+			return []string{text}
+		}
+
+		return []string{
+			`[2,"forbidden","` + command.action + `",` + command.payload + `]`,
+			text,
+		}
+	}}
+}
+
+// signedFirmware is the command for a SignedUpdateFirmware.req without one of
+// its fields.
+func signedFirmware(missing string) forbidden {
+	const (
+		place = `{"requestId":1,"firmware":{` +
+			`"location":"https://example.com/fw",` +
+			`"retrieveDateTime":"2027-01-02T00:00:00Z",`
+		certificate = `"signingCertificate":"-----BEGIN CERTIFICATE-----"`
+		signature   = `"signature":"c2ln"`
+	)
+
+	present := certificate
+	if missing == "signingCertificate" {
+		present = signature
+	}
+
+	return forbidden{
+		command: "UpdateFirmware",
+		payload: place + present + `,"` + missing + `":""}}`,
+		allowed: place + certificate + `,` + signature + `}}`,
+		action:  "SignedUpdateFirmware",
+	}
+}
+
+// TestUnsignedFirmwareIsNeverSent checks the two fields that let the Charge
+// Point verify its new firmware.
+func TestUnsignedFirmwareIsNeverSent(t *testing.T) {
+	noCertificate := signedFirmware("signingCertificate")
+	noSignature := signedFirmware("signature")
+
+	prove(t, rule{
+		version: ocpp16, source: "L01.FR.11",
+		text: "For security purposes the Central System SHALL include the " +
+			"Firmware Signing certificate (see Keys used in OCPP) in the " +
+			"SignedUpdateFirmware.req.",
+		check: neverSent(noCertificate), fault: sendsIt(noCertificate),
+	}, rule{
+		version: ocpp16, source: "L01.FR.09",
+		text: "Firmware updates SHALL be digitally protected to ensure " +
+			"authenticity and to provide proof of origin.",
+		check: neverSent(noSignature), fault: sendsIt(noSignature),
+	})
+}
+
+// TestWrongDERControlIsNeverSent checks the DER controls that the CSMS must not
+// send: a default with a schedule, and the curve that is no control.
+func TestWrongDERControlIsNeverSent(t *testing.T) {
+	const (
+		noSchedule = "CSMS SHALL not send a SetDERControlRequest that has " +
+			"isdefault = true for a control that has a startTime and/or " +
+			"duration field"
+		noControl = "Not valid as a DER control! The PowerMonitoringMustTrip " +
+			"DER control only exists as part of a LimitMaxDischarge DER " +
+			"control. It cannot be defined stand-alone."
+		set   = "SetDERControl"
+		curve = `{"priority":1,"yUnit":"Not_Applicable",` +
+			`"curveData":[{"x":1,"y":1}]`
+		limit = `{"controlId":"C1","isDefault":true,` +
+			`"controlType":"LimitMaxDischarge","limitMaxDischarge":{` +
+			`"priority":1,"pctMaxDischargePower":50,` +
+			`"powerMonitoringMustTrip":` + curve
+		alone = `"controlType":"PowerMonitoringMustTrip"`
+	)
+
+	var rules []rule
+
+	for _, one := range []struct {
+		source, text string
+		command      forbidden
+	}{
+		{"R04.FR.12, start of a nested curve", noSchedule, forbidden{
+			command: set, action: set, allowed: limit + `}}}`,
+			payload: limit + `,"startTime":"2027-01-02T00:00:00Z"}}}`,
+		}},
+		{"R04.FR.12, duration of a nested curve", noSchedule, forbidden{
+			command: set, action: set, allowed: limit + `}}}`,
+			payload: limit + `,"duration":60}}}`,
+		}},
+		{"errata 2026-09, item 2.30, SetDERControl", noControl, forbidden{
+			command: set, action: set, allowed: limit + `}}}`,
+			payload: `{"controlId":"C1","isDefault":true,` + alone +
+				`,"curve":` + curve + `}}`,
+		}},
+		{"errata 2026-09, item 2.30, GetDERControl", noControl, forbidden{
+			command: "GetDERControl", action: "GetDERControl",
+			allowed: `{"requestId":1}`, payload: `{"requestId":1,` + alone + `}`,
+		}},
+		{"errata 2026-09, item 2.30, ClearDERControl", noControl, forbidden{
+			command: "ClearDERControl", action: "ClearDERControl",
+			allowed: `{"isDefault":true}`, payload: `{"isDefault":true,` + alone + `}`,
+		}},
+	} {
+		rules = append(rules, rule{
+			version: ocpp21, source: one.source, text: one.text,
+			check: neverSent(one.command), fault: sendsIt(one.command),
+		})
+	}
+
+	prove(t, rules...)
+}
