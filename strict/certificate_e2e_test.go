@@ -4,12 +4,17 @@ package strict_test
 
 import "testing"
 
-// pemKey is a JSON string with a private key and a certificate, the worst text
-// that a CSMS can give as a certificate by mistake. The lines of the key are
-// indented, so some PEM readers do not see it.
-const pemKey = `"  -----BEGIN PRIVATE KEY-----\n  MAA=\n` +
-	`  -----END PRIVATE KEY-----\n-----BEGIN CERTIFICATE-----\nMAA=\n` +
-	`-----END CERTIFICATE-----\n"`
+const (
+	// pemKey is a JSON string with a private key, the worst text that a CSMS
+	// can give as a certificate by mistake.
+	pemKey = `"-----BEGIN PRIVATE KEY-----\nMAA=\n` +
+		`-----END PRIVATE KEY-----\n"`
+	// indentedKey has the key with indented lines, which some PEM readers do
+	// not see, and then a certificate.
+	indentedKey = `"  -----BEGIN PRIVATE KEY-----\n  MAA=\n` +
+		`  -----END PRIVATE KEY-----\n-----BEGIN CERTIFICATE-----\nMAA=\n` +
+		`-----END CERTIFICATE-----\n"`
+)
 
 // TestOnlyPEMCertificatesAreSent checks each request that has a certificate. It
 // gives the engine a certificate in PEM format, which must arrive, and then a
@@ -28,19 +33,24 @@ func TestOnlyPEMCertificatesAreSent(t *testing.T) {
 			update = "SignedUpdateFirmware"
 		}
 
-		for _, command := range []forbidden{
-			withKey("CertificateSigned", `{"certificateChain":`, `}`),
-			withKey("InstallCertificate", `{"certificateType":`+
-				`"ManufacturerRootCertificate","certificate":`, `}`),
-			withKey("UpdateFirmware", firmware, `}}`).as(update),
+		for name, key := range map[string]string{
+			"private key": pemKey, "indented private key": indentedKey,
 		} {
-			rules = append(rules, rule{
-				version: version, source: "A00.FR.507, " + command.action,
-				text: "The certificates SHALL be stored and transmitted in " +
-					"the X.509 format encoded in Privacy-Enhanced Mail (PEM) " +
-					"format.",
-				check: neverSent(command), fault: sendsIt(command),
-			})
+			for _, command := range []forbidden{
+				withKey("CertificateSigned", `{"certificateChain":`, key, `}`),
+				withKey("InstallCertificate", `{"certificateType":`+
+					`"ManufacturerRootCertificate","certificate":`, key, `}`),
+				withKey("UpdateFirmware", firmware, key, `}}`).as(update),
+			} {
+				rules = append(rules, rule{
+					version: version,
+					source:  "A00.FR.507, " + command.action + ", " + name,
+					text: "The certificates SHALL be stored and transmitted " +
+						"in the X.509 format encoded in Privacy-Enhanced " +
+						"Mail (PEM) format.",
+					check: neverSent(command), fault: sendsIt(command),
+				})
+			}
 		}
 	}
 
@@ -48,11 +58,11 @@ func TestOnlyPEMCertificatesAreSent(t *testing.T) {
 }
 
 // withKey is a command with a certificate between open and end, and the same
-// command with a private key in its place.
-func withKey(command, open, end string) forbidden {
+// command with key in its place.
+func withKey(command, open, key, end string) forbidden {
 	return forbidden{
 		command: command, action: command,
-		allowed: open + pemCertificate + end, payload: open + pemKey + end,
+		allowed: open + pemCertificate + end, payload: open + key + end,
 		answer: statusAccepted,
 		holds: "-----BEGIN CERTIFICATE-----\nMAA=\n" +
 			"-----END CERTIFICATE-----\n",
