@@ -45,6 +45,12 @@ func formedValues() []formed {
 		network = "SetNetworkProfile"
 		update  = "UpdateFirmware"
 
+		address = "URL of the CSMS(s) that this Charging Station " +
+			"communicates with"
+		connection = `{"configurationSlot":1,"connectionData":{` +
+			`"ocppInterface":"Wired0","ocppTransport":"JSON",` +
+			`"messageTimeout":30,"ocppVersion":"OCPP20",` +
+			`"securityProfile":2,"ocppCsmsUrl":"`
 		firmware = `{"requestId":1,"firmware":{` +
 			`"location":"https://example.com/fw",` +
 			`"retrieveDateTime":"2027-01-02T00:00:00Z",` +
@@ -65,15 +71,26 @@ func formedValues() []formed {
 		{
 			versions: releases2x(),
 			source:   "NetworkConnectionProfileType, ocppCsmsUrl",
-			text: "URL of the CSMS(s) that this Charging Station " +
-				"communicates with",
-			command: network, action: network,
-			open: `{"configurationSlot":1,"connectionData":{` +
-				`"ocppInterface":"Wired0","ocppTransport":"JSON",` +
-				`"messageTimeout":30,"ocppVersion":"OCPP20",` +
-				`"securityProfile":2,"ocppCsmsUrl":"`,
+			text:     address,
+			command:  network, action: network, open: connection,
 			right: "wss://csms.example.com/ocpp",
 			wrong: "csms.example.com/ocpp", end: `"}}`,
+		},
+		{
+			versions: releases2x(),
+			source:   "NetworkConnectionProfileType, ocppCsmsUrl, no host",
+			text:     address,
+			command:  network, action: network, open: connection,
+			right: "ws://[2001:db8::1]:8080/ocpp",
+			wrong: "wss:///ocpp", end: `"}}`,
+		},
+		{
+			versions: releases2x(), source: "Part 4 section 3.1.1",
+			text: `This OCPP-J endpoint URL can be any URL with a "ws" or ` +
+				`"wss" scheme.`,
+			command: network, action: network, open: connection,
+			right: "WSS://csms.example.com:443/ocpp",
+			wrong: "https://csms.example.com/ocpp", end: `"}}`,
 		},
 		{
 			versions: releases2x(), source: "FirmwareType, signature",
