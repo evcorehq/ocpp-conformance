@@ -106,3 +106,62 @@ func TestRefusedPasswordOfNetworkProfile(t *testing.T) {
 
 	prove(t, rules...)
 }
+
+// keepsNewerSlot changes the password of the station and the one of the network
+// profile in use with one request. The station stores both, in that order, and
+// its answer gets lost. Then it connects with the profile, with its own
+// password, and with the profile again.
+func keepsNewerSlot(p *probe) {
+	id := identity("accepted")
+	registerWith(p, id, `"securityProfile":1,"basicAuthPassword":"`+
+		ownPassword+`"`)
+
+	connect := func(password string) *station {
+		one, code, err := dialAt(p, id, p.version, door{password: password})
+		if err != nil {
+			p.fatalf("connect with %q: HTTP %d: %v", password, code, err)
+		}
+
+		one.boot()
+
+		return one
+	}
+	leave := func(one *station) { _ = one.socket.CloseNow() }
+
+	one := connect(ownPassword)
+	setsAll(one, change{slotVariable, slotPassword, "Accepted"})
+	leave(one)
+
+	one = connect(slotPassword)
+	one.command("SetVariables", `{"setVariableData":[`+
+		`{"attributeValue":"`+nextOwnPassword+`",`+ownVariable+`},`+
+		`{"attributeValue":"`+nextSlot+`",`+slotVariable+`}]}`)
+	one.want("SetVariables")
+	leave(one)
+
+	leave(connect(nextSlot))
+	leave(connect(nextOwnPassword))
+	connect(nextSlot)
+}
+
+// TestNewerPasswordOfNetworkProfile checks that the password of the station does
+// not end a password that the network profile got after it.
+func TestNewerPasswordOfNetworkProfile(t *testing.T) {
+	const last = 5
+
+	prove(t, rule{
+		version: ocpp21,
+		source:  "A00.FR.207, B09.FR.18, B09.FR.27, the answer got lost",
+		text: "The CSMS SHALL validate that Charging Station identity and " +
+			"the Basic Authentication password match with username and " +
+			"password in the authorization header of the connection request.",
+		check: keepsNewerSlot,
+		fault: fault{door: func(_ *probe, number int, at door) door {
+			if number < last {
+				return at
+			}
+
+			return door{password: "a-password-of-nobody"}
+		}},
+	})
+}

@@ -21,6 +21,54 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 4 more rules in `strict/`: a trigger of OCPP 2.0.1 and 2.1 from before the
+  status Pending is free when the event that seemed to answer it was of
+  another EVSE, also for an event that came in between. A third event still
+  gets `SecurityError` (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 6 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot
+  answer the triggers of two EVSEs with events of one transaction, and the event
+  of the other EVSE still gets its answer (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot
+  answer the trigger of one EVSE with an event of a transaction that the CSMS
+  knows on another EVSE (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`, for OCPP 2.0.1 and 2.1: the CSMS takes the new
+  password of a station, also when the request sets another Variable that is
+  named `BasicAuthPassword` (A01.FR.03).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 1 more rule in `strict/` for OCPP 2.1: an EV that asks for an energy transfer
+  of ISO 15118-20 and gets no charging schedule gets `NoChargingProfile`, also
+  without a controlMode (K18.FR.04).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
+  the event of a trigger again when it got no answer (E13.FR.02), also after
+  other messages that the CSMS asked for (Part 2, E, section 1.3.2).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot send
+  the event of an EVSE that no trigger names, also after an event without its
+  EVSE (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
+  every event that two triggers asked for, also when the events do not name their
+  EVSE (B02.FR.02).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 1 more rule in `strict/` for OCPP 2.1: a station that stored a new password for
+  itself and one for its network profile can connect with both, also when its
+  answer got lost (A00.FR.207, B09.FR.18).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 2 more rules in `strict/` for OCPP 2.1: an EV that gets no charging schedule
+  gets `Rejected` with ISO 15118-2 (K15.FR.04), and `NoChargingProfile` with ISO
+  15118-20 (K19.FR.04).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`, for OCPP 2.0.1 and 2.1: the CSMS takes WebSocket
+  compression, and declines each offer that RFC 7692 forbids (Part 4, section 3).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 1 more rule in `strict/` for OCPP 2.1: the CSMS gives a text in other languages
+  only together with the default language (I06.FR.02). The CSMS of the suite can
+  now give a chosen answer to a TransactionEventRequest.
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 4 more rules in `strict/` for the URL of a CSMS that an OCPP 2.0.1 or 2.1
   station gets: its port is a number, and it has only the characters of a URL
   (Part 4, section 3.1.1).
@@ -49,6 +97,12 @@ with the section names of Conventional Changelog. The project follows
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
+- 6 more rules in `strict/`, for a trigger that is older than a reboot into
+  Pending (B02.FR.09). It allows nothing to an EVSE that answered it, also when
+  a TransactionEvent names no EVSE. It still counts when the station did not
+  answer it. The CSMS of the suite can now accept
+  a station first, and answer Pending to its next boot.
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 9 more rules in `strict/` for fields that the CSMS of OCPP 2.0.1 and 2.1 sends:
   the checksum of a firmware has 32 hexadecimal digits, and only a VoltVar curve
   has `reactivePowerParams`.
