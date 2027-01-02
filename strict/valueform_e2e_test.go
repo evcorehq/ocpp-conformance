@@ -57,6 +57,8 @@ func formedValues() []formed {
 			`"retrieveDateTime":"2027-01-02T00:00:00Z",` +
 			`"signingCertificate":` + pemCertificate + `,"signature":"`
 		signature = "Base64 encoded firmware signature."
+		needsURL  = "To initiate a WebSocket connection, the Charging " +
+			"Station needs a URL ([RFC3986]) to connect to."
 	)
 
 	return []formed{
@@ -80,11 +82,26 @@ func formedValues() []formed {
 		{
 			versions: releases2x(),
 			source:   "Part 4 section 3.1.1, no host",
-			text: "To initiate a WebSocket connection, the Charging Station " +
-				"needs a URL ([RFC3986]) to connect to.",
-			command: network, action: network, open: connection,
+			text:     needsURL,
+			command:  network, action: network, open: connection,
 			right: "wss://[2001:db8::1]:8080/ocpp",
 			wrong: "wss:///ocpp", end: `"}}`,
+		},
+		{
+			versions: releases2x(),
+			source:   "Part 4 section 3.1.1, port",
+			text:     needsURL,
+			command:  network, action: network, open: connection,
+			right: "wss://csms.example.com:8443/ocpp",
+			wrong: "wss://csms.example.com:notaport/ocpp", end: `"}}`,
+		},
+		{
+			versions: releases2x(),
+			source:   "Part 4 section 3.1.1, characters",
+			text:     needsURL,
+			command:  network, action: network, open: connection,
+			right: "wss://csms.example.com/charging%20stations",
+			wrong: "wss://csms.example.com/charging stations", end: `"}}`,
 		},
 		{
 			versions: releases2x(), source: "Part 4 section 3.1.1, ws",
