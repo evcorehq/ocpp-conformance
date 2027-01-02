@@ -33,7 +33,7 @@ func TestIntegersWithZeroFraction(t *testing.T) {
 					one.refused(action, status+`2.0}`, code)
 					one.result(action, status+evse+`}`)
 				},
-				fault: replace(code, "GenericError"),
+				fault: fault{receive: refuseAnswer},
 			})
 		}
 	}
