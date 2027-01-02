@@ -21,6 +21,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 2 more rules in `strict/` for OCPP 2.1: an EV that gets no charging schedule
+  gets `Rejected` with ISO 15118-2 (K15.FR.04), and `NoChargingProfile` with ISO
+  15118-20 (K19.FR.04).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 2 more rules in `strict/`, for OCPP 2.0.1 and 2.1: the CSMS takes WebSocket
   compression, and declines each offer that RFC 7692 forbids (Part 4, section 3).
   ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
