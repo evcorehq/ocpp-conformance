@@ -21,6 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 10 more rules in `strict/` for the names that an OCPP 2.0.1 or 2.1 station gets
+  to connect with: its identity has only the allowed characters and is not empty
+  (Part 4, section 3.1.1), and its preferred network is a network code (APNType).
 - 6 more rules in `strict/` for the URL of a CSMS that an OCPP 2.0.1 or 2.1
   station gets: it names a host, and has the scheme `ws` or `wss` (Part 4, section
   3.1.1).
