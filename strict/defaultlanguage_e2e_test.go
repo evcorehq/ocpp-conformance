@@ -56,9 +56,9 @@ func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
 				UpdatedPersonalMessageExtra: french,
 			})
 
-			_, answer := one.call("TransactionEvent", running)
-			if strings.Contains(answer.text, extra) {
-				p.fatalf("the station got %s", answer.text)
+			alone := string(one.result("TransactionEvent", running))
+			if strings.Contains(alone, extra) {
+				p.fatalf("the station got %s", alone)
 			}
 		},
 		fault: fault{receive: func(text string) []string {
