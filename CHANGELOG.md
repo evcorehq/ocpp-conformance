@@ -21,8 +21,8 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
-- 6 more rules in `strict/` for a pending station of OCPP 2.0.1 and 2.1 that gets a
-  trigger for TransactionEvent: it may send one event of each transaction
+- 6 more rules in `strict/` for a pending station of OCPP 2.0.1 and 2.1 that gets
+  a trigger for TransactionEvent: it may send one event of each transaction
   (F06.FR.11), and no second one (B02.FR.09).
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
