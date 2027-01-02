@@ -22,7 +22,13 @@ func textIn(language, content string) *types21.MessageContentType {
 // an answer to a TransactionEventRequest. The engine must not pass on other
 // languages without the default language.
 func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
-	const extra = `"updatedPersonalMessageExtra"`
+	const (
+		extra   = `"updatedPersonalMessageExtra"`
+		running = `{"eventType":"Updated","timestamp":"2026-12-25T10:00:00Z",` +
+			`"triggerReason":"ChargingStateChanged","seqNo":1,` +
+			`"transactionInfo":{"transactionId":"language",` +
+			`"chargingState":"Charging"}}`
+	)
 
 	french := []*types21.MessageContentType{textIn("fr", "0,30 EUR par kWh")}
 
@@ -35,14 +41,12 @@ func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
 			"of this in updatedPersonalMessageExtra fields.",
 		check: func(p *probe) {
 			one := accepted(p)
-			update := eventOf("language", "1", "")
-
 			chosen.Store(one.id, &messages21.TransactionEventResponse{
 				UpdatedPersonalMessage:      textIn("en", "0.30 EUR per kWh"),
 				UpdatedPersonalMessageExtra: french,
 			})
 
-			both := string(one.result("TransactionEvent", update))
+			both := string(one.result("TransactionEvent", running))
 			if !strings.Contains(both, extra) ||
 				!strings.Contains(both, `"updatedPersonalMessage"`) {
 				p.fatalf("the station did not get both languages: %s", both)
@@ -52,7 +56,7 @@ func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
 				UpdatedPersonalMessageExtra: french,
 			})
 
-			_, answer := one.call("TransactionEvent", update)
+			_, answer := one.call("TransactionEvent", running)
 			if strings.Contains(answer.text, extra) {
 				p.fatalf("the station got %s", answer.text)
 			}

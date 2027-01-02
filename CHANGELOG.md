@@ -21,6 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 2 more rules in `strict/`, for OCPP 2.0.1 and 2.1: the CSMS takes WebSocket
+  compression, and declines each offer that RFC 7692 forbids (Part 4, section 3).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 1 more rule in `strict/` for OCPP 2.1: the CSMS gives a text in other languages
   only together with the default language (I06.FR.02). The CSMS of the suite can
   now give a chosen answer to a TransactionEventRequest.
