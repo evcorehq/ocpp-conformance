@@ -5,6 +5,7 @@ package strict_test
 import (
 	"context"
 	"net/http"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -84,12 +85,25 @@ func wrongOffersAreDeclined(p *probe) {
 				deflate+wrong, taken)
 		}
 	}
+}
+
+// windowInAnswer is the parameter of an answer with a valid number of bits.
+var windowInAnswer = regexp.MustCompile(
+	`;[ \t]*` + serverWindow + `[ \t]*=[ \t]*"?([89]|1[0-5])"?[ \t]*(;|,|$)`,
+)
+
+// windowIsRepeated offers a limit for the window of the server. The engine may
+// decline it. To take it, the answer must have the parameter with a number from
+// 8 to 15 (RFC 7692, section 7.1.2.1).
+func windowIsRepeated(p *probe) {
+	id := identity("window")
+	register(p, id)
 
 	offer := deflate + "; " + serverWindow + "=15"
 
 	taken := handshake(p, id, offer)
-	if taken != "" && !strings.Contains(taken, serverWindow) {
-		p.fatalf("the offer %q: the answer %q has no %s",
+	if taken != "" && !windowInAnswer.MatchString(taken) {
+		p.fatalf("the offer %q: the answer %q has no valid %s",
 			offer, taken, serverWindow)
 	}
 }
@@ -104,11 +118,21 @@ func TestWrongCompressionOffersAreDeclined(t *testing.T) {
 		return []string{deflate + "; server_no_context_takeover"}
 	}}
 
+	tooWide := fault{receive: func(string) []string {
+		return []string{deflate + "; " + serverWindow + "=16"}
+	}}
+
 	prove(t, rule{
 		version: ocpp201, source: "Part 4 section 3.3", text: text,
 		check: wrongOffersAreDeclined, fault: takesAll,
 	}, rule{
+		version: ocpp201, source: "Part 4 section 3.3, server window",
+		text: text, check: windowIsRepeated, fault: tooWide,
+	}, rule{
 		version: ocpp21, source: "Part 4 section 3.4", text: text,
 		check: wrongOffersAreDeclined, fault: takesAll,
+	}, rule{
+		version: ocpp21, source: "Part 4 section 3.4, server window",
+		text: text, check: windowIsRepeated, fault: tooWide,
 	})
 }
