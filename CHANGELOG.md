@@ -21,8 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
-- 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
-  the event of a trigger again when it got no answer (E13.FR.02).
+- 4 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
+  the event of a trigger again when it got no answer (E13.FR.02), also after
+  other messages that the CSMS asked for (Part 2, E, section 1.3.2).
   ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot send
   the event of an EVSE that no trigger names, also after an event without its

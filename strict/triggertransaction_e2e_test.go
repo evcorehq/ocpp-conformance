@@ -194,3 +194,43 @@ func TestRepeatedEventOfATrigger(t *testing.T) {
 
 	prove(t, rules...)
 }
+
+// TestRepeatedEventAfterOtherMessages checks that a pending station can send
+// the event of a trigger again after other messages that the CSMS asked for.
+// The next event of the transaction is not asked for.
+func TestRepeatedEventAfterOtherMessages(t *testing.T) {
+	const event = "TransactionEvent"
+
+	var rules []rule
+
+	for _, version := range []string{ocpp201, ocpp21} {
+		rules = append(rules, rule{
+			version: version,
+			source: "Part 2, E, section 1.3.2, " +
+				"repeated TransactionEvent after other messages",
+			text: "When delivery of TransactionEventRequest messages fails " +
+				"and will be retried later, the result is that " +
+				"TransactionEventRequest messages may arrive in the CSMS in " +
+				"a different order from the one in which the transaction " +
+				"events occurred at the Charging Station.",
+			check: func(p *probe) {
+				one := pendingStation(p)
+				triggerEvents(one, `,"evse":{"id":1}`)
+				one.result(event, eventOf("one", "1", ""))
+
+				triggerEvents(one, `,"evse":{"id":2}`)
+				one.result(event, eventOf("two", "1", `,"evse":{"id":2}`))
+
+				one.command("TriggerMessage", `{"requestedMessage":"Heartbeat"}`)
+				one.answer(one.want("TriggerMessage"), statusAccepted)
+				one.result("Heartbeat", `{}`)
+
+				one.result(event, eventOf("one", "1", ""))
+				one.refused(event, eventOf("one", "2", ""), "SecurityError")
+			},
+			fault: fault{receive: refuseAnswer},
+		})
+	}
+
+	prove(t, rules...)
+}
