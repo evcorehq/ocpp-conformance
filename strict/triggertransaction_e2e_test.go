@@ -162,3 +162,35 @@ func TestTriggersOfOtherEVSE(t *testing.T) {
 
 	prove(t, rules...)
 }
+
+// TestRepeatedEventOfATrigger checks that a pending station can send the event
+// of a trigger again, with a new message ID, when it got no answer in time. The
+// next event of the transaction is not asked for.
+func TestRepeatedEventOfATrigger(t *testing.T) {
+	const event = "TransactionEvent"
+
+	var rules []rule
+
+	for _, version := range []string{ocpp201, ocpp21} {
+		rules = append(rules, rule{
+			version: version,
+			source:  "E13.FR.02, repeated TransactionEvent of a trigger",
+			text: "The Charging Station SHALL send this message again as long " +
+				"as it keeps resulting in a failure to process this message " +
+				"and it has not yet encountered as many failures to process " +
+				"this message for this message as specified in its " +
+				"MessageAttemptsTransactionEvent Configuration Variable.",
+			check: func(p *probe) {
+				one := pendingStation(p)
+				triggerEvents(one, `,"evse":{"id":1}`)
+
+				one.result(event, eventOf("one", "1", ""))
+				one.result(event, eventOf("one", "1", ""))
+				one.refused(event, eventOf("one", "2", ""), "SecurityError")
+			},
+			fault: fault{receive: refuseAnswer},
+		})
+	}
+
+	prove(t, rules...)
+}
