@@ -5,36 +5,26 @@ package strict_test
 import (
 	"strings"
 	"testing"
+
+	messages21 "github.com/evcorehq/ocppapi/ocpp21/messages"
+	types21 "github.com/evcorehq/ocppapi/ocpp21/types"
 )
 
-const (
-	// inEnglish is the text in the default language, in the JSON form of
-	// ocppapi and of OCPP.
-	inEnglish = `"updatedPersonalMessage":{"format":%s,` +
-		`"content":"0.30 EUR per kWh","language":"en"}`
-	// inFrench is the same text in another language.
-	inFrench = `"updatedPersonalMessageExtra":[{"format":%s,` +
-		`"content":"0,30 EUR par kWh","language":"fr"}]`
-)
-
-// withFormat puts the format UTF8 in the texts, in the form that its reader
-// needs.
-func withFormat(format string, texts ...string) string {
-	return "{" + strings.ReplaceAll(
-		strings.Join(texts, ","), "%s", format,
-	) + "}"
+// textIn is a text for the EV driver in the language.
+func textIn(language, content string) *types21.MessageContentType {
+	return &types21.MessageContentType{
+		Format:   types21.MessageFormatEnumType_MESSAGE_FORMAT_ENUM_TYPE_UTF8,
+		Language: &language, Content: content,
+	}
 }
 
 // TestExtraLanguagesComeWithTheDefaultLanguage checks the texts of the CSMS in
 // an answer to a TransactionEventRequest. The engine must not pass on other
 // languages without the default language.
 func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
-	const (
-		// enum is UTF8 in ocppapi.
-		enum  = `"MESSAGE_FORMAT_ENUM_TYPE_UTF8"`
-		utf8  = `"UTF8"`
-		extra = "updatedPersonalMessageExtra"
-	)
+	const extra = `"updatedPersonalMessageExtra"`
+
+	french := []*types21.MessageContentType{textIn("fr", "0,30 EUR par kWh")}
 
 	prove(t, rule{
 		version: ocpp21, source: "I06.FR.02",
@@ -47,15 +37,20 @@ func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
 			one := accepted(p)
 			update := eventOf("language", "1", "")
 
-			decided.Store(one.id, withFormat(enum, inEnglish, inFrench))
+			chosen.Store(one.id, &messages21.TransactionEventResponse{
+				UpdatedPersonalMessage:      textIn("en", "0.30 EUR per kWh"),
+				UpdatedPersonalMessageExtra: french,
+			})
 
 			both := string(one.result("TransactionEvent", update))
 			if !strings.Contains(both, extra) ||
-				!strings.Contains(both, `"updatedPersonalMessage":`) {
-				p.fatalf("the station got not both languages: %s", both)
+				!strings.Contains(both, `"updatedPersonalMessage"`) {
+				p.fatalf("the station did not get both languages: %s", both)
 			}
 
-			decided.Store(one.id, withFormat(enum, inFrench))
+			chosen.Store(one.id, &messages21.TransactionEventResponse{
+				UpdatedPersonalMessageExtra: french,
+			})
 
 			_, answer := one.call("TransactionEvent", update)
 			if strings.Contains(answer.text, extra) {
@@ -63,14 +58,13 @@ func TestExtraLanguagesComeWithTheDefaultLanguage(t *testing.T) {
 			}
 		},
 		fault: fault{receive: func(text string) []string {
-			if !strings.HasPrefix(text, "[3,") || !strings.HasSuffix(
-				text, ",{}]",
-			) {
+			empty, found := strings.CutSuffix(text, ",{}]")
+			if !found {
 				return []string{text}
 			}
 
-			return []string{strings.TrimSuffix(text, "{}]") +
-				withFormat(utf8, inFrench) + "]"}
+			return []string{empty + ",{" + extra + `:[{"format":"UTF8",` +
+				`"language":"fr","content":"0,30 EUR par kWh"}]}]`}
 		}},
 	})
 }

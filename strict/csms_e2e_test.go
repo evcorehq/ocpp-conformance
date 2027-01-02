@@ -62,6 +62,10 @@ func (s *station) hold() func() {
 	return func() { close(release) }
 }
 
+// chosen has the answer that a rule chose for the TransactionEventRequests of
+// its station of OCPP 2.1, by the identity of the station.
+var chosen sync.Map
+
 // waiting has each station that gets Pending from now on.
 var waiting sync.Map
 
@@ -223,12 +227,10 @@ func (csms21) TransactionEvent(
 		no = types21.AuthorizationStatusEnumType_AUTHORIZATION_STATUS_ENUM_TYPE_BLOCKED
 	)
 
-	// decided has the answer that a rule chose for its station.
-	if _, found := decided.Load(request.GetStationId()); found {
-		answer := &messages21.TransactionEventResponse{}
-		err := decision(request.GetStationId(), answer)
-
-		return &decider21.TransactionEventResponse{Response: answer}, err
+	if answer, found := chosen.Load(request.GetStationId()); found {
+		return &decider21.TransactionEventResponse{
+			Response: answer.(*messages21.TransactionEventResponse),
+		}, nil
 	}
 
 	token := request.GetRequest().GetIdToken()
