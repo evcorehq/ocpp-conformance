@@ -36,11 +36,11 @@ func TestNoScheduleFitsTheISO15118Version(t *testing.T) {
 	)
 
 	// unscheduled answers the needs of the EV with a status.
-	unscheduled := func(needs, right, wrong string) answering {
+	unscheduled := func(transfer, needs, right, wrong string) answering {
 		return answering{
 			action: "NotifyEVChargingNeeds",
 			request: `{"evseId":1,"chargingNeeds":{` +
-				`"requestedEnergyTransfer":"DC",` + needs + `}}`,
+				`"requestedEnergyTransfer":"` + transfer + `",` + needs + `}}`,
 			open: `{"status":"NOTIFY_EV_CHARGING_NEEDS_STATUS_ENUM_TYPE_`,
 			end:  `"}`, right: right, wrong: wrong,
 			named: func(value string) string {
@@ -50,14 +50,34 @@ func TestNoScheduleFitsTheISO15118Version(t *testing.T) {
 		}
 	}
 	part2 := unscheduled(
-		`"dcChargingParameters":{"evMaxCurrent":200,"evMaxVoltage":400}`,
+		"DC", `"dcChargingParameters":{"evMaxCurrent":200,"evMaxVoltage":400}`,
 		rejected, noProfile,
 	)
 	part20 := unscheduled(
-		`"controlMode":"DynamicControl",`+
+		"DC", `"controlMode":"DynamicControl",`+
 			`"v2xChargingParameters":{"maxChargePower":8000}`,
 		noProfile, rejected,
 	)
+	// The energy transfer is one of ISO 15118-20. Without a controlMode, the
+	// EV is in scheduled control mode (K17.FR.07).
+	scheduled := unscheduled(
+		"DC_ACDP",
+		`"dcChargingParameters":{"evMaxCurrent":200,"evMaxVoltage":400}`,
+		noProfile, rejected,
+	)
+	// keeps checks that the station gets NoChargingProfile when the CSMS
+	// decides that.
+	keeps := func(given answering) func(*probe) {
+		return func(p *probe) {
+			one := accepted(p)
+			decided.Store(one.id, given.with(noProfile))
+
+			got := string(one.result(given.action, given.request))
+			if !strings.Contains(got, `"`+noProfile+`"`) {
+				p.fatalf("the station got %s", got)
+			}
+		}
+	}
 
 	prove(
 		t,
@@ -73,16 +93,15 @@ func TestNoScheduleFitsTheISO15118Version(t *testing.T) {
 			text: "If the CSMS is not going to provide a charging schedule, " +
 				"it SHALL indicate this by setting the status field in the " +
 				"NotifyEVChargingNeedsResponse to NoChargingProfile.",
-			check: func(p *probe) {
-				one := accepted(p)
-				decided.Store(one.id, part20.with(noProfile))
-
-				got := string(one.result(part20.action, part20.request))
-				if !strings.Contains(got, `"`+noProfile+`"`) {
-					p.fatalf("the station got %s", got)
-				}
-			},
-			fault: confused(noProfile, rejected),
+			check: keeps(part20), fault: confused(noProfile, rejected),
+		},
+		rule{
+			version: ocpp21,
+			source:  "K18.FR.04, energy transfer of ISO 15118-20, no controlMode",
+			text: "If the CSMS is not able to provide a charging schedule, " +
+				"it SHALL indicate this by setting the status field in the " +
+				"NotifyEVChargingNeedsResponse to NoChargingProfile.",
+			check: keeps(scheduled), fault: confused(noProfile, rejected),
 		},
 	)
 }

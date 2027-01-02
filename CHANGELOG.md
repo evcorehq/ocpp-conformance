@@ -21,6 +21,22 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 6 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot
+  answer the triggers of two EVSEs with events of one transaction, and the event
+  of the other EVSE still gets its answer (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot
+  answer the trigger of one EVSE with an event of a transaction that the CSMS
+  knows on another EVSE (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/`, for OCPP 2.0.1 and 2.1: the CSMS takes the new
+  password of a station, also when the request sets another Variable that is
+  named `BasicAuthPassword` (A01.FR.03).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 1 more rule in `strict/` for OCPP 2.1: an EV that asks for an energy transfer
+  of ISO 15118-20 and gets no charging schedule gets `NoChargingProfile`, also
+  without a controlMode (K18.FR.04).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 4 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
   the event of a trigger again when it got no answer (E13.FR.02), also after
   other messages that the CSMS asked for (Part 2, E, section 1.3.2).
