@@ -21,6 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 4 more rules in `strict/`: the CSMS of OCPP 2.0.1 and 2.1 reads an integer
+  such as `1.0` in the message that it asked a pending station for (B02.FR.02).
+  In JSON Schema draft 6, a number with a zero fraction is an integer.
 - 6 more rules in `strict/` for a pending station of OCPP 2.0.1 and 2.1 that gets
   a trigger for TransactionEvent: it may send one event of each transaction
   (F06.FR.11), and no second one (B02.FR.09).
