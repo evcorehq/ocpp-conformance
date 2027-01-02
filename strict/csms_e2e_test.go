@@ -223,6 +223,14 @@ func (csms21) TransactionEvent(
 		no = types21.AuthorizationStatusEnumType_AUTHORIZATION_STATUS_ENUM_TYPE_BLOCKED
 	)
 
+	// decided has the answer that a rule chose for its station.
+	if _, found := decided.Load(request.GetStationId()); found {
+		answer := &messages21.TransactionEventResponse{}
+		err := decision(request.GetStationId(), answer)
+
+		return &decider21.TransactionEventResponse{Response: answer}, err
+	}
+
 	token := request.GetRequest().GetIdToken()
 	if token == nil {
 		return &decider21.TransactionEventResponse{

@@ -4,10 +4,11 @@ go 1.26.0
 
 require (
 	github.com/coder/websocket v1.8.17
-	github.com/evcorehq/ocpp16types v1.2.0
+	github.com/evcorehq/ocpp16types v1.2.1
 	github.com/evcorehq/ocppapi v0.10.2
 	github.com/evcorehq/octaneadapters v0.4.0
 	google.golang.org/grpc v1.86.0
+	google.golang.org/protobuf v1.36.12
 )
 
 require github.com/evcorehq/ocpp21types v1.1.0 // indirect
@@ -20,7 +21,6 @@ require (
 	golang.org/x/text v0.45.0 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261214173527-5f09e1c32006 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261208174415-ec42e8b014cb // indirect
-	google.golang.org/protobuf v1.36.12 // indirect
 )
 
 tool github.com/evcorehq/octaneadapters/cmd/lab

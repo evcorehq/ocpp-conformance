@@ -21,6 +21,35 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 1 more rule in `strict/` for OCPP 2.1: the CSMS gives a text in other languages
+  only together with the default language (I06.FR.02). The CSMS of the suite can
+  now give a chosen answer to a TransactionEventRequest.
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 4 more rules in `strict/` for the URL of a CSMS that an OCPP 2.0.1 or 2.1
+  station gets: its port is a number, and it has only the characters of a URL
+  (Part 4, section 3.1.1).
+- 10 more rules in `strict/` for the names that an OCPP 2.0.1 or 2.1 station gets
+  to connect with: its identity has only the allowed characters and is not empty
+  (Part 4, section 3.1.1), and its preferred network is a network code (APNType).
+- 6 more rules in `strict/` for the URL of a CSMS that an OCPP 2.0.1 or 2.1
+  station gets: it names a host, and has the scheme `ws` or `wss` (Part 4, section
+  3.1.1).
+- 3 more rules in `strict/` for a charging schedule in local time of OCPP 2.1: it
+  starts at the hour that the operator gave, with any offset (K01.FR.90).
+- 43 more rules in `strict/` for the form of the values that the CSMS of OCPP
+  1.6, 2.0.1 and 2.1 sends:
+  - a language is an RFC 5646 tag, and the content of a message in the format URI
+    is a URI;
+  - a currency is an ISO 4217 code, a URL has a scheme, and a signature, a digest
+    and an OCSP result are Base64;
+  - a charging schedule has one kind of price schedule (K17.FR.19);
+  - an answer of a person's program in a wrong form does not reach the station.
+- 4 more rules in `strict/`: the CSMS of OCPP 2.0.1 and 2.1 reads an integer
+  such as `1.0` in the message that it asked a pending station for (B02.FR.02).
+  In JSON Schema draft 6, a number with a zero fraction is an integer.
+- 6 more rules in `strict/` for a pending station of OCPP 2.0.1 and 2.1 that gets
+  a trigger for TransactionEvent: it may send one event of each transaction
+  (F06.FR.11), and no second one (B02.FR.09).
 - The engine rig and the strictness suite set `OCPP_ALLOW_SECURITY_PROFILE_0`, so
   stations of OCPP 2.0.1 and 2.1 without security can still connect there.
   ([#79](https://github.com/evcorehq/ocpp-conformance/pull/79))
@@ -30,6 +59,24 @@ with the section names of Conventional Changelog. The project follows
   answer it. The CSMS of the suite can now accept
   a station first, and answer Pending to its next boot.
   ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
+- 9 more rules in `strict/` for fields that the CSMS of OCPP 2.0.1 and 2.1 sends:
+  the checksum of a firmware has 32 hexadecimal digits, and only a VoltVar curve
+  has `reactivePowerParams`.
+- 18 more rules in `strict/` for the certificates that the CSMS of OCPP 1.6, 2.0.1
+  and 2.1 sends: they are PEM encoded (A00.FR.507). A PEM block that is no
+  certificate does not go out, also when its lines are indented.
+- 10 more rules in `strict/` for the location of a firmware and of a log: the CSMS
+  sends a URI.
+- 6 more rules in `strict/` for requests that the CSMS of OCPP 2.0.1 and 2.1 never
+  sends: a firmware with only one of signature and certificate (L01.FR.09 and
+  L01.FR.11), and a variable that is set twice (B05.FR.13).
+- 17 more rules in `strict/`, for deviations that an audit found. A station
+  that refuses a new password of a network profile keeps the older one
+  (A01.FR.04). A trigger for one certificate does not let a pending station ask
+  for another one (B02.FR.09). The engine never sends unsigned firmware
+  (L01.FR.09 and L01.FR.11) or a DER control that the spec forbids (R04.FR.12 and
+  errata 2026-09, item 2.30).
+  ([#81](https://github.com/evcorehq/ocpp-conformance/pull/81))
 - The server certificate of the rig also has the name `host.docker.internal`, so
   a station in a container can connect with security profiles 2 and 3.
 - The strictness suite in `strict/` proves 117 rules of OCPP 1.6, 2.0.1 and 2.1

@@ -10,9 +10,9 @@ func valuesOf(evse string) string {
 		`","sampledValue":[{"value":1}]}]}`
 }
 
-// eventOf is a TransactionEventRequest of one transaction. more holds the
+// eventBefore is a TransactionEventRequest of one transaction. more holds the
 // fields that differ.
-func eventOf(eventType, number, more string) string {
+func eventBefore(eventType, number, more string) string {
 	return `{"eventType":"` + eventType + `","timestamp":"` + now() +
 		`","triggerReason":"Trigger","seqNo":` + number +
 		`,"transactionInfo":{"transactionId":"before-reboot"}` + more + `}`
@@ -99,10 +99,10 @@ func TestTriggerBeforeReboot(t *testing.T) {
 			source: "B02.FR.09, event without the EVSE that answered",
 			check: func(p *probe) {
 				one := rebootsAfterTrigger(p, event,
-					eventOf("Started", "0", onFirst),
-					eventOf("Updated", "1", onFirst),
+					eventBefore("Started", "0", onFirst),
+					eventBefore("Updated", "1", onFirst),
 				)
-				one.refused(event, eventOf("Updated", "2", ""), code)
+				one.refused(event, eventBefore("Updated", "2", ""), code)
 			},
 			fault: replace(code, "GenericError"),
 		}, rule{
