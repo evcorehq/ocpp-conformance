@@ -79,9 +79,10 @@ func formedValues() []formed {
 		},
 		{
 			versions: releases2x(),
-			source:   "NetworkConnectionProfileType, ocppCsmsUrl, no host",
-			text:     address,
-			command:  network, action: network, open: connection,
+			source:   "Part 4 section 3.1.1, no host",
+			text: "To initiate a WebSocket connection, the Charging Station " +
+				"needs a URL ([RFC3986]) to connect to.",
+			command: network, action: network, open: connection,
 			right: "wss://[2001:db8::1]:8080/ocpp",
 			wrong: "wss:///ocpp", end: `"}}`,
 		},
