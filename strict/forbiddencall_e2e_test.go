@@ -4,6 +4,8 @@ package strict_test
 
 import (
 	"cmp"
+	"encoding/json"
+	"fmt"
 	"strings"
 	"testing"
 )
@@ -25,6 +27,8 @@ type forbidden struct {
 	// answer is what the station answers to the allowed one. It is empty for
 	// status Accepted.
 	answer string
+	// holds is a text that the allowed one must still have on the wire.
+	holds string
 }
 
 // neverSent gives the engine a command that the spec allows and then one that it
@@ -34,7 +38,10 @@ func neverSent(command forbidden) func(*probe) {
 		one := accepted(p)
 
 		one.command(command.command, command.allowed)
-		one.gets(command.action, cmp.Or(command.answer, statusAccepted))
+		got := one.gets(command.action, cmp.Or(command.answer, statusAccepted))
+		if !holds(got.text, command.holds) {
+			p.fatalf("the station got another value: %s", got.text)
+		}
 
 		err := <-one.command(command.command, command.payload)
 		if err == nil || !strings.Contains(err.Error(), "400 Bad Request") {
@@ -47,14 +54,27 @@ func neverSent(command forbidden) func(*probe) {
 	}
 }
 
-// gets ends the check when the next CALL has another Action, and answers it.
-func (s *station) gets(action, answer string) {
+// holds reports whether a value of the frame text has want. It decodes the text,
+// because JSON can write one text in more than one way.
+func holds(text, want string) bool {
+	var values []any
+
+	err := json.Unmarshal([]byte(text), &values)
+
+	return err == nil && strings.Contains(fmt.Sprint(values...), want)
+}
+
+// gets ends the check when the next CALL has another Action, answers it, and
+// returns it.
+func (s *station) gets(action, answer string) frame {
 	got := s.want(action)
 	if got.action != action {
 		s.probe.fatalf("want %s, but the station got %s", action, got.text)
 	}
 
 	s.answer(got, answer)
+
+	return got
 }
 
 // sendsIt is the fault of a CSMS that sends the command all the same.
