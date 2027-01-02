@@ -21,6 +21,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 1 more rule in `strict/` for OCPP 2.1: a station that stored a new password for
+  itself and one for its network profile can connect with both, also when its
+  answer got lost (A00.FR.207, B09.FR.18).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 2 more rules in `strict/` for OCPP 2.1: an EV that gets no charging schedule
   gets `Rejected` with ISO 15118-2 (K15.FR.04), and `NoChargingProfile` with ISO
   15118-20 (K19.FR.04).
