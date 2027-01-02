@@ -19,13 +19,8 @@ func eventOf(transaction, seqNo, evse string) string {
 // asksForEvents boots a pending station, which accepts a trigger for the
 // TransactionEventRequest of every EVSE.
 func asksForEvents(p *probe) *station {
-	one := connect(p, "pending")
-	if got := one.boot(); got != "Pending" {
-		p.fatalf("boot: got status %s, want Pending", got)
-	}
-
-	one.command("TriggerMessage", `{"requestedMessage":"TransactionEvent"}`)
-	one.answer(one.want("TriggerMessage"), statusAccepted)
+	one := pendingStation(p)
+	triggerEvents(one, "")
 
 	return one
 }
@@ -79,20 +74,32 @@ func TestTriggerForEachTransaction(t *testing.T) {
 	prove(t, rules...)
 }
 
-// sendsForBothTriggers boots a pending station, which accepts a trigger for the
-// event of EVSE 2 and then one for the event of every EVSE. It sends the three
-// events, and the one of EVSE 1 first.
-func sendsForBothTriggers(p *probe) {
+// triggerEvents makes the station accept a trigger for the event of each EVSE.
+// An empty one stands for every EVSE.
+func triggerEvents(one *station, evses ...string) {
+	for _, evse := range evses {
+		one.command("TriggerMessage",
+			`{"requestedMessage":"TransactionEvent"`+evse+`}`)
+		one.answer(one.want("TriggerMessage"), statusAccepted)
+	}
+}
+
+// pendingStation boots a station that stays pending.
+func pendingStation(p *probe) *station {
 	one := connect(p, "pending")
 	if got := one.boot(); got != "Pending" {
 		p.fatalf("boot: got status %s, want Pending", got)
 	}
 
-	for _, evse := range []string{`,"evse":{"id":2}`, ""} {
-		one.command("TriggerMessage",
-			`{"requestedMessage":"TransactionEvent"`+evse+`}`)
-		one.answer(one.want("TriggerMessage"), statusAccepted)
-	}
+	return one
+}
+
+// sendsForBothTriggers boots a pending station, which accepts a trigger for the
+// event of EVSE 2 and then one for the event of every EVSE. It sends the three
+// events, and the one of EVSE 1 first.
+func sendsForBothTriggers(p *probe) {
+	one := pendingStation(p)
+	triggerEvents(one, `,"evse":{"id":2}`, "")
 
 	const event = "TransactionEvent"
 
@@ -117,6 +124,39 @@ func TestTwoTriggersForEvents(t *testing.T) {
 				"GetBaseReportRequest, GetReportRequest.",
 			check: sendsForBothTriggers,
 			fault: fault{receive: refuseAnswer},
+		})
+	}
+
+	prove(t, rules...)
+}
+
+// TestTriggersOfOtherEVSE checks that a pending station cannot send the event of
+// an EVSE that no trigger names. An event without its EVSE came before, so
+// nobody can tell which of the two triggers is over.
+func TestTriggersOfOtherEVSE(t *testing.T) {
+	const (
+		event = "TransactionEvent"
+		code  = "SecurityError"
+	)
+
+	var rules []rule
+
+	for _, version := range []string{ocpp201, ocpp21} {
+		rules = append(rules, rule{
+			version: version,
+			source:  "B02.FR.09, TransactionEvent of an EVSE without a trigger",
+			text: "The CSMS SHALL respond with RPC Framework: " +
+				"CALLERROR: SecurityError.",
+			check: func(p *probe) {
+				one := pendingStation(p)
+				triggerEvents(one, `,"evse":{"id":1}`, `,"evse":{"id":2}`)
+
+				one.result(event, eventOf("one", "1", ""))
+				one.refused(event,
+					eventOf("three", "1", `,"evse":{"id":3}`), code)
+				one.result(event, eventOf("two", "1", `,"evse":{"id":2}`))
+			},
+			fault: replace(code, "GenericError"),
 		})
 	}
 

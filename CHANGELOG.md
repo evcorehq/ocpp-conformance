@@ -21,6 +21,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot send
+  the event of an EVSE that no trigger names, also after an event without its
+  EVSE (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
   every event that two triggers asked for, also when the events do not name their
   EVSE (B02.FR.02).
