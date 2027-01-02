@@ -21,6 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 6 more rules in `strict/` for the URL of a CSMS that an OCPP 2.0.1 or 2.1
+  station gets: it names a host, and has the scheme `ws` or `wss` (Part 4, section
+  3.1.1).
 - 3 more rules in `strict/` for a charging schedule in local time of OCPP 2.1: it
   starts at the hour that the operator gave, with any offset (K01.FR.90).
 - 43 more rules in `strict/` for the form of the values that the CSMS of OCPP
