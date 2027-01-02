@@ -92,6 +92,9 @@ linters:
             - github.com/evcorehq/ocppapi
             # The client of that API.
             - google.golang.org/grpc
+            # The messages of the CSMS in the strictness suite: a rule fills them
+            # from JSON.
+            - google.golang.org/protobuf
             # The websocket of the raw station of the strictness suite, which
             # the gateway of the engine uses too.
             - github.com/coder/websocket

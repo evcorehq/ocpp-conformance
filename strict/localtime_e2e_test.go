@@ -39,7 +39,8 @@ func TestLocalTimeKeepsItsHour(t *testing.T) {
 				one.command(action, open+local+zone+end)
 
 				got := one.gets(action, statusAccepted)
-				if !holds(got.text, local) {
+				if !holds(got.text, local) ||
+					!holds(got.text, "useLocalTime:true") {
 					p.fatalf("the schedule starts at another hour: %s",
 						got.text)
 				}

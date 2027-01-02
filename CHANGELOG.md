@@ -29,7 +29,7 @@ with the section names of Conventional Changelog. The project follows
     is a URI;
   - a currency is an ISO 4217 code, a URL has a scheme, and a signature, a digest
     and an OCSP result are Base64;
-  - a charging schedule has one kind of price schedule;
+  - a charging schedule has one kind of price schedule (K17.FR.19);
   - an answer of a person's program in a wrong form does not reach the station.
 - 4 more rules in `strict/`: the CSMS of OCPP 2.0.1 and 2.1 reads an integer
   such as `1.0` in the message that it asked a pending station for (B02.FR.02).

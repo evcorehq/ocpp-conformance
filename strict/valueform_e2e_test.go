@@ -99,16 +99,20 @@ func formedPrices() []formed {
 		change = "ChangeTransactionTariff"
 		set    = "SetChargingProfile"
 
-		profile = `{"evseId":1,"chargingProfile":{"id":1,"stackLevel":0,` +
-			`"chargingProfilePurpose":"TxDefaultProfile",` +
-			`"chargingProfileKind":"Absolute","chargingSchedule":[{"id":1,` +
+		begin = `{"evseId":1,"chargingProfile":{"id":1,"stackLevel":0,` +
+			`"chargingProfilePurpose":`
+		anySession  = begin + `"TxDefaultProfile",`
+		thisSession = begin + `"TxProfile","transactionId":"T1",`
+		schedule    = `"chargingProfileKind":"Absolute",` +
+			`"chargingSchedule":[{"id":1,` +
 			`"startSchedule":"2027-01-02T00:00:00Z","chargingRateUnit":"W",` +
 			`"chargingSchedulePeriod":[{"startPeriod":0,"limit":1000}],`
-		prices = profile + `"absolutePriceSchedule":{` +
+		price = schedule + `"absolutePriceSchedule":{` +
 			`"timeAnchor":"2027-01-02T00:00:00Z","priceScheduleID":1,` +
 			`"priceRuleStacks":[{"duration":60,"priceRule":[{` +
 			`"energyFee":{"exponent":0,"value":1},` +
 			`"powerRangeStart":{"exponent":0,"value":0}}]}],`
+		prices    = anySession + price
 		currency  = `"currency":"EUR"`
 		language  = `"language":"en"`
 		algorithm = `"priceAlgorithm":"urn:example:power"`
@@ -143,7 +147,7 @@ func formedPrices() []formed {
 				"ISO 639.",
 			command: set, action: set,
 			open:  prices + currency + `,` + algorithm + `,"language":"`,
-			right: "en-US", wrong: "en_US", end: closed,
+			right: "eng", wrong: "en_US", end: closed,
 		},
 		{
 			versions: only21,
@@ -157,15 +161,19 @@ func formedPrices() []formed {
 		{
 			versions: only21, source: "ChargingScheduleType, digestValue",
 			text:    "Base64 encoded hash",
-			command: set, action: set, open: profile + `"digestValue":"`,
-			right: "c2hhMjU2", wrong: "!!", end: `"}]}}`,
+			command: set, action: set,
+			open:  anySession + schedule + `"digestValue":"`,
+			right: "X3IAXoHE7L1ao1iOgOPa8N8GjODPVjiURQigFl/qYJo=", wrong: "!!", end: `"}]}}`,
 		},
 		{
-			versions: only21, source: "ChargingScheduleType",
-			text: "An ISO 15118-20 session may provide either an " +
-				"absolutePriceSchedule or a priceLevelSchedule.",
+			versions: only21, source: "K17.FR.19",
+			text: "The CSMS SHALL send a SetChargingProfileRequest with " +
+				"chargingProfilePurpose = TxProfile and a transactionId and " +
+				"one chargingSchedule element with one or more " +
+				"chargingSchedulePeriods, and optionally an " +
+				"absolutePriceSchedule or priceLevelSchedule element",
 			command: set, action: set,
-			open:  prices + currency + `,` + language + `,"priceAlgorithm":"`,
+			open:  thisSession + price + currency + `,` + language + `,"priceAlgorithm":"`,
 			right: "urn:example:power",
 			wrong: `urn:example:power"},"priceLevelSchedule":{` +
 				`"timeAnchor":"2027-01-02T00:00:00Z","priceScheduleId":1,` +
