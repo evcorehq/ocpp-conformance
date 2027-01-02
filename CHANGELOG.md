@@ -21,6 +21,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 4 more rules in `strict/`: a trigger of OCPP 2.0.1 and 2.1 from before the
+  status Pending is free when the event that seemed to answer it was of
+  another EVSE, also for an event that came in between. A third event still
+  gets `SecurityError` (B02.FR.09).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 6 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 cannot
   answer the triggers of two EVSEs with events of one transaction, and the event
   of the other EVSE still gets its answer (B02.FR.09).
