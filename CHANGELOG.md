@@ -21,6 +21,10 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 2 more rules in `strict/`: a pending station of OCPP 2.0.1 and 2.1 can send
+  every event that two triggers asked for, also when the events do not name their
+  EVSE (B02.FR.02).
+  ([#82](https://github.com/evcorehq/ocpp-conformance/pull/82))
 - 1 more rule in `strict/` for OCPP 2.1: a station that stored a new password for
   itself and one for its network profile can connect with both, also when its
   answer got lost (A00.FR.207, B09.FR.18).
