@@ -21,6 +21,16 @@ with the section names of Conventional Changelog. The project follows
 
 ### Features
 
+- 3 more rules in `strict/` for a charging schedule in local time of OCPP 2.1: it
+  starts at the hour that the operator gave, with any offset (K01.FR.90).
+- 43 more rules in `strict/` for the form of the values that the CSMS of OCPP
+  1.6, 2.0.1 and 2.1 sends:
+  - a language is an RFC 5646 tag, and the content of a message in the format URI
+    is a URI;
+  - a currency is an ISO 4217 code, a URL has a scheme, and a signature, a digest
+    and an OCSP result are Base64;
+  - a charging schedule has one kind of price schedule (K17.FR.19);
+  - an answer of a person's program in a wrong form does not reach the station.
 - 4 more rules in `strict/`: the CSMS of OCPP 2.0.1 and 2.1 reads an integer
   such as `1.0` in the message that it asked a pending station for (B02.FR.02).
   In JSON Schema draft 6, a number with a zero fraction is an integer.

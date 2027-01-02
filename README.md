@@ -114,6 +114,7 @@ modules:
 | [github.com/evcorehq/ocpp16types](https://pkg.go.dev/github.com/evcorehq/ocpp16types) | The OCPP 1.6 types: the control contract uses them |
 | [github.com/evcorehq/ocppapi](https://pkg.go.dev/github.com/evcorehq/ocppapi) | The Administration API of the engine: the engine adapter registers the stations with it |
 | [google.golang.org/grpc](https://pkg.go.dev/google.golang.org/grpc) | The client of that API, and the server of the CSMS in the strictness suite |
+| [google.golang.org/protobuf](https://pkg.go.dev/google.golang.org/protobuf) | The messages of that CSMS: the strictness suite fills them from JSON |
 
 ## Documentation
 
