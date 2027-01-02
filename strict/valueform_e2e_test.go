@@ -81,7 +81,7 @@ func formedValues() []formed {
 			source:   "NetworkConnectionProfileType, ocppCsmsUrl, no host",
 			text:     address,
 			command:  network, action: network, open: connection,
-			right: "ws://[2001:db8::1]:8080/ocpp",
+			right: "wss://[2001:db8::1]:8080/ocpp",
 			wrong: "wss:///ocpp", end: `"}}`,
 		},
 		{
